@@ -1,0 +1,120 @@
+# Trilha ADS 🏝️
+
+Um jogo de estudo para o curso de **Análise e Desenvolvimento de Sistemas**. Cada módulo do curso vira uma ilha no mapa, e cada ilha tem uma trilha de desafios práticos: quiz, CSS e DOM ao vivo, funções com testes automáticos, ligar pares, ordenar etapas e mais. Erros voltam na revisão espaçada, o progresso vira um painel pronto para compartilhar, e todo o conteúdo mora num JSON que pode ser trocado por outro curso.
+
+**[▶ Jogar agora](https://majupmt.github.io/trilha-ads/)**
+
+![Resolvendo um desafio de CSS ao vivo](docs/demo.gif)
+
+## Por que fiz
+
+Eu queria um lugar para praticar o que estudo na faculdade de um jeito ativo, em vez de só reler material. A Trilha ADS transforma a grade do curso em desafios curtos, com feedback na hora, e me mostra o que eu já domino e o que preciso revisar.
+
+## Funcionalidades
+
+### 🗺️ Mapa de ilhas
+Cada módulo do curso é uma ilha com bandeira, cor própria e contador de desafios. O barquinho mostra onde você está, e dentro de cada ilha os desafios formam uma trilha que termina no projeto da ilha.
+
+![Mapa de ilhas e trilha de desafios](docs/mapa.png)
+
+### 🧩 10 formatos de desafio
+São 102 desafios em 10 formatos, cada um valendo um tanto de XP:
+
+| Formato | O que você faz | XP |
+|---|---|---|
+| Quiz | Escolhe a resposta certa, com explicação depois | 10 |
+| Complete o código | Preenche a lacuna num trecho de código | 10 |
+| Ligue os pares | Conecta conceitos às definições | 15 |
+| Separe nas caixas | Classifica itens em duas categorias | 15 |
+| Ponha em ordem | Ordena etapas de um processo | 15 |
+| Caça aos erros | Clica nos problemas de uma tela | 20 |
+| Relâmpago | Verdadeiro ou falso contra o relógio | 20 |
+| CSS ao vivo | Escreve CSS e vê o resultado mudar enquanto digita | 25 |
+| DOM ao vivo | Escreve JavaScript que mexe numa página de verdade | 25 |
+| Código com testes | Escreve uma função e roda uma bateria de testes | 25 |
+
+Os desafios de código são verificados no próprio navegador. Tem dicas em dois níveis, opção de ver a solução comentada (vale metade do XP) e um **Baú surpresa** que sorteia um desafio valendo XP em dobro.
+
+![Desafio de CSS ao vivo](docs/desafio-css.png)
+
+### 🔁 Revisão espaçada
+Errou um desafio ou precisou ver a solução? Ele entra numa fila de revisão e volta em 1, 3 e 7 dias. Acertando de primeira em cada volta, ele sai da fila. O menu mostra quantos itens estão para revisar hoje.
+
+### 📊 Painel de progresso
+XP, nível, sequência de dias seguidos, um mapa de calor das últimas 18 semanas e o domínio de cada módulo. O cartão foi pensado para virar print, e tem um botão que copia um texto pronto para postar no LinkedIn.
+
+![Painel de progresso](docs/progresso.png)
+
+### 📚 Módulos (teoria)
+Uma aba com 23 tópicos de backend, nuvem, DevOps e arquitetura, cada um com explicação, diagrama, código, caso real, armadilhas comuns e uma pergunta de entrevista. Cada tópico aponta para os desafios da trilha que praticam aquele assunto.
+
+![Aba de módulos](docs/modulos.png)
+
+### 🤖 Correção com IA
+Nos desafios e nos tópicos há um campo "Explique com suas palavras". Você escreve sua explicação e a IA devolve nota, o que está certo e o que falta, comparando com o material de referência. Essa parte usa a API de IA do ambiente de artifacts do Claude, então ela aparece quando o app roda como artifact no Claude. Na versão do GitHub Pages ela fica escondida e o resto funciona normalmente.
+
+### 🔌 Curso em JSON plugável
+Todo o conteúdo (módulos, desafios, tópicos, níveis e projetos) está em [`curso.json`](curso.json), no formato `trilha-curso/1`. No menu, **Importar outro curso (JSON)** carrega outro arquivo no mesmo formato, com progresso salvo separado. Dá para montar uma trilha de qualquer curso sem mexer no código.
+
+### 📱 Funciona no celular
+O layout se adapta a telas pequenas, com menu lateral recolhível e o mapa reorganizado na vertical.
+
+<img src="docs/mobile.png" alt="Versão no celular" width="300">
+
+## Como rodar
+
+Não tem build nem dependência: é um único arquivo HTML com CSS e JavaScript puros.
+
+```bash
+git clone https://github.com/majupmt/trilha-ads.git
+cd trilha-ads
+```
+
+Depois é só abrir o `index.html` no navegador. Se preferir um servidor local:
+
+```bash
+npx serve .
+# ou
+python3 -m http.server 8000
+```
+
+O progresso fica salvo no `localStorage` do navegador.
+
+## Formato do curso
+
+Um resumo dos campos principais do `curso.json`:
+
+```jsonc
+{
+  "formato": "trilha-curso/1",
+  "id": "meu-curso",              // separa o progresso de cada curso
+  "titulo": "Minha Trilha",
+  "curso": "Nome do curso",
+  "niveis": ["Iniciante", "..."], // um nome por nível de XP
+  "modulos": [
+    { "id": "1A", "n": "Nome do módulo", "sh": "Nome curto",
+      "d": "Disciplinas", "c": "#ff7a45", "t": "#fff",
+      "resumo": "...", "projeto": { "titulo": "...", "req": ["..."] } }
+  ],
+  "desafios": [
+    { "id": "1A-0", "m": "1A", "t": "quiz", "h": "Título",
+      "q": "Pergunta", "o": ["A", "B", "C"], "a": 1,
+      "w": "Explicação", "d": ["Dica 1", "Dica 2"] }
+  ],
+  "topicos": [ { "lv": "Grupo", "t": "Título", "d": "Resumo", "code": "...", "tips": ["..."], "rel": ["1A-0"] } ]
+}
+```
+
+O campo `t` de cada desafio define o formato (`quiz`, `lac`, `pares`, `sep`, `order`, `hunt`, `rel`, `css`, `js` ou `fn`), e cada formato tem seus próprios campos. O arquivo deste repositório serve de exemplo completo de todos eles.
+
+## Tecnologias
+
+- HTML, CSS e JavaScript puros, sem framework e sem build
+- SVG desenhado no código para o mapa e as trilhas
+- `localStorage` para salvar o progresso
+- Verificação dos desafios de código dentro do navegador
+- Feito em parceria com o Claude, da Anthropic
+
+## Licença
+
+[MIT](LICENSE)

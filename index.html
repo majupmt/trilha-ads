@@ -426,6 +426,26 @@ html.app #ia .ia-hd{padding-top:14px}
 .side2{gap:14px}
 .nv .nh{margin-top:14px}
 #curIsl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* bv: inicio (boas-vindas na primeira visita) */
+#bv{z-index:20}
+#bv .mpane{width:min(720px,100%)}
+.bv-k{margin:0;font:600 12px Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+#bv h2{margin:4px 0 6px;font:600 26px/1.2 Geist,sans-serif}
+.bv-lead{margin:0 0 14px;color:var(--mute)}
+.bv-st{margin:18px 0 8px;font:600 15px Geist,sans-serif}
+.bv-fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bv-fases label,.bv-cur label{display:grid;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:13px;color:var(--mute)}
+.bv-fases label b,.bv-cur label b{font-size:15px;color:var(--ink)}
+.bv-fases input,.bv-cur input{position:absolute;opacity:0;pointer-events:none}
+.bv-fases label:has(input:checked),.bv-cur label:has(input:checked){border-color:var(--gold)}
+.bv-fases label:has(input:focus-visible),.bv-cur label:has(input:focus-visible){outline:2px solid var(--mint)}
+.bv-cur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bv .pform{margin-top:4px}
+.bv-ft{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px}
+.bv-ft small{color:var(--mute);flex:1 1 240px}
+.bv-msg{color:var(--bad);font-size:13px;margin:8px 0 0}
+@media(max-width:640px){.bv-fases,.bv-cur{grid-template-columns:minmax(0,1fr)}}
+/* bv: fim */
 @media(min-width:901px){#iaFab{display:none!important}}
 </style>
 <script>if(!window.claude)document.documentElement.classList.add("web")</script>
@@ -476,6 +496,7 @@ html.app #ia .ia-hd{padding-top:14px}
 </div>
 <div id="side" role="dialog" aria-label="Módulos"><div class="shade" id="shade"></div><div class="pane"><nav id="snav"></nav><article id="sart"></article></div></div>
 <div id="prog" role="dialog" aria-label="Meu progresso" hidden><div class="shade"></div><div class="mbox"><div class="ptools"><input id="pnome" placeholder="Seu nome no cartão" aria-label="Seu nome"><button class="btn go" id="pcopy">Copiar texto para o LinkedIn</button><button class="btn" id="pclose">Fechar</button></div><section class="pcard" id="pcard"></section><p class="phint">Para postar: no Mac, ⌘⇧4 e depois espaço captura só o cartão.</p><textarea id="ptext" rows="9" hidden aria-label="Texto para o LinkedIn"></textarea></div></div>
+<!-- bv --><div id="bv" class="modal2" role="dialog" aria-modal="true" aria-labelledby="bvT" hidden><div class="shade"></div><div class="mpane" id="bvBox"></div></div><!-- bv: fim -->
 <div id="perf" class="modal2" role="dialog" aria-label="Meu perfil" hidden><div class="shade"></div><div class="mpane" id="perfBox"></div></div>
 <div id="lic" class="modal2" role="dialog" aria-label="Lições da ilha" hidden><div class="shade"></div><div class="mpane" id="licBox"></div></div>
 <button id="iaFab" type="button" aria-label="Abrir assistente"><span class="ia-dot"></span>Assistente<kbd>⌥⇧A</kbd></button>
@@ -498,8 +519,8 @@ html.app #ia .ia-hd{padding-top:14px}
 .gdB.pulse{border-color:var(--gold);box-shadow:0 0 0 0 #ff6b5799;animation:gdPulse 1.6s ease-out 3}
 @keyframes gdPulse{to{box-shadow:0 0 0 10px #ff6b5700}}
 .gd-hl{position:absolute;left:0;right:0;top:0;height:0;background:#7ee0c31f;border-left:2px solid var(--mint);pointer-events:none;opacity:0;transition:top .18s,height .18s,opacity .2s}
-.ed:has(.gd-on){border-color:#2f7d78}
-.gd{margin-top:-4px;background:#0b2a31;color:#e3efed;border:2px solid #2f7d78;border-top:0;border-radius:0 0 14px 14px;padding:12px 14px 12px;font:14px/1.55 Geist,sans-serif}
+.ed.gd-join{border-color:#2f7d78;border-bottom:1px solid #ffffff1f;border-radius:14px 14px 0 0}
+.gd{min-width:0;margin-top:0;background:#0b2a31;color:#e3efed;border:2px solid #2f7d78;border-top:0;border-radius:0 0 14px 14px;padding:12px 14px 12px;font:14px/1.55 Geist,sans-serif}
 .gd-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .gd-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mint);text-transform:uppercase}
 .gd-tag i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #ff6b5733}
@@ -667,7 +688,7 @@ function guiaStart(c){
   col.append(box);
   const b=$('gB');if(b){b.classList.remove('pulse');b.hidden=true}
   const vf=$('vf');if(vf)vf.hidden=true;
-  ed.readOnly=true;ed.classList.add('gd-on');
+  ed.readOnly=true;ed.classList.add('gd-on');ed.closest('.ed').classList.add('gd-join');
   GD={before:ed.value,c,g,k:0,head:'',tail:'',typing:false,auto:false,tm:0,ok:0,miss:0,nq,ans:null,hl,box,ed,cap:'',key:null,fim:false,from:0,to:0};
   tmp.guia=1;
   const isRev=!!(S.rev&&S.rev[c.id]&&S.rev[c.id].due<=today());
@@ -688,7 +709,7 @@ function gdPlay(){const p=$('gdPl');if(p){p.textContent=GD.auto?'Pausar':'Reprod
 function gdStop(){if(!GD)return;if(GD.auto){GD.auto=false;clearTimeout(GD.at);gdPlay()}}
 function gdShow(){if(!GD)return;const g=GD.g,n=g.passos.length;
   $('gdCap').innerHTML=GD.capHTML;
-  $('gdN').textContent=GD.fim?'Concluído':GD.k?`Linha ${GD.k} de ${n}`:'Antes de começar';
+  $('gdN').textContent=GD.fim?'Concluído':GD.k?`Passo ${GD.k} de ${n}`:'Antes de começar';
   $('gdBar').style.width=(GD.fim?100:GD.k/n*100)+'%';
   $('gdBk').disabled=GD.k===0&&!GD.fim;
   $('gdNx').hidden=GD.fim||!!GD.ans;$('gdPl').hidden=GD.fim;$('gdNx').disabled=!!GD.ans;
@@ -759,7 +780,7 @@ function guiaSolo(){if(!GD)return;if(GD.typing)gdFinishType();const done=GD.k>=G
   guiaExit(false);ed.focus();ed.setSelectionRange(pos,pos);
   fb(done?'Código completo no editor. Rode para verificar.':'Continue de onde o guia parou: o cursor está na próxima linha.',1)}
 function guiaExit(restore){if(!GD)return;clearTimeout(GD.tm);clearTimeout(GD.at);document.removeEventListener('keydown',GD.key);GD.ed.removeEventListener('scroll',gdHl);
-  GD.ed.readOnly=false;GD.ed.classList.remove('gd-on');GD.box.remove();GD.hl.remove();
+  GD.ed.readOnly=false;GD.ed.classList.remove('gd-on');GD.ed.closest('.ed').classList.remove('gd-join');GD.box.remove();GD.hl.remove();
   if(restore&&!GD.fim)tmp.setCode(GD.before);
   const b=$('gB');if(b)b.hidden=false;const vf=$('vf');if(vf)vf.hidden=false;GD=null}
 function gdAsk(){if(!GD||typeof iaSend!=='function')return;const p=GD.g.passos[Math.max(0,GD.k-1)],linha=p.c.replace(/^\n+/,'').replace(/\n$/,'');
@@ -1106,7 +1127,7 @@ $('nav').addEventListener('click',e=>{if(e.target.closest('#surp,#revB,#mods,#pr
 
 /* ===== v10: perfil, lição ao errar, ponte para outros blocos ===== */
 const FASES={junior:{n:'Júnior',d:'Aprende rápido com apoio: entrega tarefas bem definidas, pede ajuda do jeito certo e domina os fundamentos.'},pleno:{n:'Pleno',d:'Entrega funcionalidades de ponta a ponta com autonomia e ajuda a decidir como fazer.'},senior:{n:'Sênior',d:'Resolve problemas ambíguos, desenha sistemas, multiplica o time e pensa no negócio.'}};
-function pf(){if(!S.perfil||typeof S.perfil!=='object')S.perfil={nome:S.nome||'',fase:'junior',meta:'',foco:'',github:'',linkedin:'',avatar:'afro'};if(S.perfil.avatar===undefined)S.perfil.avatar='afro';if(!FASES[S.perfil.fase])S.perfil.fase='junior';return S.perfil}
+function pf(){if(!S.perfil||typeof S.perfil!=='object')S.perfil={nome:S.nome||'',fase:'junior',meta:'',foco:'',github:'',linkedin:'',avatar:''};if(S.perfil.avatar===undefined)S.perfil.avatar='afro';if(!FASES[S.perfil.fase])S.perfil.fase='junior';return S.perfil}
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const AVS={
  'afro':{n:'Black power',sk:'#6b3e26',hr:'#1b1210',st:'afro',bg:'#ff6b57',sh:'#0e4f5c',ear:1},
@@ -1556,11 +1577,33 @@ setInterval(()=>{document.documentElement.classList.toggle('ia-pan',!!iaView());
 (async()=>{const dk=await iaDesk();if(!dk?.childProcess)return;const fa=await iaFull();if(fa==='granted')await iaAppleProbe();else if(fa==='prompt'&&IA.via&&IA.pref!=='claude'){IA.need=true;if($('ia').classList.contains('on')&&!IA.cfg)iaRender()}iaKeys(false);if($('ia').classList.contains('on')&&!IA.cfg)iaTop()})();
 /* ia: fim do bloco */
 
+/* bv: inicio (boas-vindas para quem abre pela primeira vez) */
+const bvNovo=()=>!S.perfil&&!S.nome&&!(S.xp>0)&&!Object.keys(S.done||{}).length;
+function bvOpen(){const md=$('bv'),P=pf(),nd=C.length;
+  $('bvBox').innerHTML=`<p class="bv-k">Primeira vez aqui</p><h2 id="bvT">Boas-vindas à ${esc(CUR.titulo||'Trilha')}</h2>
+  <p class="bv-lead">Cada módulo do curso vira uma ilha com desafios curtos: quiz, CSS e JavaScript ao vivo, código com testes. Errou, volta na revisão. Conte um pouco sobre você para o app se ajustar.</p>
+  <form id="bvF">
+  <div class="pform"><label>Seu nome<input name="nome" autocomplete="given-name" placeholder="Como quer ser chamado(a)" value="${esc(P.nome||'')}"></label><label>Sua meta (opcional)<input name="meta" placeholder="Ex.: primeiro estágio em 2027" value="${esc(P.meta||'')}"></label>
+  <fieldset class="avpick"><legend>Avatar</legend>${Object.keys(AVS).map(k=>`<label title="${AVS[k].n}"><input type="radio" name="avatar" value="${k}">${avSVG(k,52)}<span>${AVS[k].n}</span></label>`).join('')}<label title="Iniciais"><input type="radio" name="avatar" value="" checked><span class="avt avlg ini">?</span><span>Iniciais</span></label></fieldset></div>
+  <p class="bv-st">Em que fase você está?</p>
+  <div class="bv-fases" role="radiogroup">${Object.entries(FASES).map(([k,f])=>`<label><input type="radio" name="fase" value="${k}" ${k==='junior'?'checked':''}><b>${f.n}</b><span>${esc(f.d)}</span></label>`).join('')}</div>
+  <p class="bv-st">Qual curso você quer praticar?</p>
+  <div class="bv-cur" role="radiogroup"><label><input type="radio" name="cur" value="padrao" checked><b>${esc(CUR.titulo||'Trilha')}</b><span>${esc(CUR.curso||'')}${CUR.curso?' · ':''}${M.length} módulos, ${nd} desafios</span></label><label><input type="radio" name="cur" value="json"><b>Importar meu curso</b><span>Um arquivo JSON no formato trilha-curso/1. O README explica como montar o seu.</span></label></div>
+  <p class="bv-msg" id="bvMsg" hidden></p>
+  <div class="bv-ft"><button class="btn go" type="submit">Começar</button><button class="lnk" type="button" id="bvSk">Pular por agora</button><small>Seu progresso fica salvo só neste navegador. Nada é enviado para um servidor.</small></div>
+  </form>`;
+  md.hidden=false;const f=$('bvF');f.nome.focus({preventScroll:true});
+  const nm=f.nome,ic=md.querySelector('.avpick .ini');nm.oninput=()=>ic.textContent=ini(nm.value);
+  const done=()=>{md.hidden=true;save();navList()};
+  $('bvSk').onclick=done;
+  f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),P=pf();P.nome=String(d.get('nome')||'').trim();P.meta=String(d.get('meta')||'').trim();P.fase=FASES[d.get('fase')]?d.get('fase'):'junior';P.avatar=AVS[d.get('avatar')]?d.get('avatar'):'';S.nome=P.nome;done();if(d.get('cur')==='json')$('cfile').click()}}
+/* bv: fim */
 function start(data){
-  loadState(data);applyCourse();
+  loadState(data);const bvN=bvNovo();applyCourse();
   const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);
   window.claude?.hot?.snapshot?.(()=>S);
   desk();
+  if(bvN)bvOpen();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

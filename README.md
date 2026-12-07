@@ -60,7 +60,7 @@ Errou? Além da explicação, aparece uma lição curta do conceito por trás da
 Cada ilha tem um painel **Aprofundar** com abas: visão geral, lições, e o que importa naquele módulo para quem é júnior, pleno ou sênior (o que saber, como provar que sabe, armadilhas, uma pergunta de entrevista e o sinal de que você chegou lá). Na aba de teoria, **Carreira por fase** resume o que se espera em cada etapa e liga cada fase aos tópicos e às ilhas.
 
 ### 🙋 Perfil e avatares
-Nome, fase atual (júnior, pleno ou sênior), meta, foco e um avatar ilustrado escolhido entre vários estilos. A fase do perfil marca o "você está aqui" nos painéis de carreira.
+Nome, fase atual (júnior, pleno ou sênior), meta, foco e um avatar ilustrado escolhido entre vários estilos. Na primeira visita, uma tela de boas-vindas pede esses dados e deixa escolher o curso. A fase do perfil marca o "você está aqui" nos painéis de carreira.
 
 ### 🤖 IA: correção e assistente
 Nos desafios e nos tópicos há um campo "Explique com suas palavras": a IA devolve nota, o que está certo e o que falta. Há também um **Assistente** lateral que sabe em qual desafio você está e se errou, e responde sobre o conteúdo aberto na tela. No app instalado no Mac ele pode usar a IA da Apple, rodando no próprio computador.
@@ -74,6 +74,46 @@ Todo o conteúdo (módulos, desafios, tópicos, níveis e projetos) está em [`c
 O layout se adapta a telas pequenas, com menu lateral recolhível e o mapa reorganizado na vertical.
 
 <img src="docs/mobile.png" alt="Versão no celular" width="300">
+
+## Usar a Trilha
+
+Dá para jogar direto no site, sem instalar nada, ou clonar o repositório e abrir no seu computador (veja [Como rodar](#como-rodar)).
+
+### Primeira visita
+Quem abre a Trilha pela primeira vez vê uma tela de boas-vindas: escolhe nome, avatar, fase (júnior, pleno ou sênior) e uma meta opcional, e decide entre praticar o curso de ADS que vem pronto ou importar o próprio curso em JSON. Dá para pular e preencher depois em **Meu perfil**.
+
+### Onde ficam seus dados
+Tudo fica no `localStorage` do seu navegador: perfil, XP, revisão e progresso de cada curso, separados. Não tem conta nem servidor, e nada é enviado para lugar nenhum. Por isso o progresso não passa sozinho de um aparelho para outro, e some se você limpar os dados do site no navegador.
+
+### O que funciona em cada lugar
+
+| | Site ou `index.html` clonado | Dentro do Claude (artifact) | App instalado no Mac |
+|---|---|---|---|
+| Mapa, desafios, revisão, progresso, perfil | ✅ | ✅ | ✅ |
+| Importar outro curso (JSON) | ✅ | ✅ | ✅ |
+| Correção com IA ("Explique com suas palavras") | escondida | ✅ com o Claude | ✅ com o Claude |
+| Assistente lateral | escondido | ✅ com o Claude | ✅ com a IA da Apple ou o Claude |
+
+A IA precisa do ambiente de artifacts do Claude, que não existe numa página comum. Fora dele, essas partes somem e o resto funciona igual.
+
+### Monte o seu curso
+1. Comece pelo [`exemplos/curso-minimo.json`](exemplos/curso-minimo.json): dois módulos e seis desafios em formatos diferentes. Para ver todos os formatos e campos, use o [`curso.json`](curso.json) completo e a seção [Formato do curso](#formato-do-curso).
+2. Troque `id`, `titulo` e `curso`. O `id` separa o progresso desse curso dos outros.
+3. Na Trilha, use **Importar outro curso (JSON)** no menu, ou **Importar meu curso** na tela de boas-vindas. Se algo estiver errado no arquivo, a Trilha diz qual campo falta.
+
+Para gerar um curso com ajuda de uma IA, mande para ela a ementa do seu curso, o arquivo de exemplo e um pedido como este:
+
+```text
+Monte um arquivo JSON no formato trilha-curso/1, igual ao exemplo anexo, para o curso abaixo.
+Cada disciplina vira um módulo com id curto (M1, M2...), nome, resumo de uma frase e cor.
+Crie de 6 a 10 desafios por módulo, misturando os tipos quiz, rel, pares, order, sep e fn,
+com explicação ("w") e duas dicas ("d") em cada um. Responda só com o JSON válido.
+
+Ementa:
+(cole aqui)
+```
+
+> **Cuidado ao importar arquivos de outras pessoas.** Desafios de código (`css`, `js`, `fn`) rodam no seu navegador o verificador que vem dentro do JSON. Importe só cursos que você mesmo montou ou de quem você confia.
 
 ## Como rodar
 

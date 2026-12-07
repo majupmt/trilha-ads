@@ -1,0 +1,68 @@
+{
+  "formato": "trilha-curso/1",
+  "id": "exemplo-minimo",
+  "titulo": "Minha Trilha",
+  "curso": "Curso de exemplo",
+  "niveis": ["Começando", "Pegando o jeito", "Mandando bem"],
+  "modulos": [
+    {
+      "id": "M1",
+      "n": "Lógica de programação",
+      "sh": "Lógica",
+      "d": "Variáveis, condições e laços",
+      "c": "#ff7a45",
+      "t": "#fff",
+      "resumo": "Lógica é a base de qualquer linguagem: guardar valores, decidir e repetir.",
+      "projeto": {
+        "titulo": "Calculadora de média",
+        "resumo": "Um programa que recebe notas e diz se a pessoa passou.",
+        "req": ["Ler três notas", "Calcular a média", "Mostrar aprovado ou reprovado"]
+      }
+    },
+    {
+      "id": "M2",
+      "n": "Web básico",
+      "sh": "Web",
+      "d": "HTML e CSS",
+      "c": "#4f7cff",
+      "t": "#fff",
+      "resumo": "HTML dá a estrutura da página e CSS a aparência."
+    }
+  ],
+  "desafios": [
+    {
+      "id": "M1-0", "m": "M1", "t": "quiz", "h": "Que valor sai?",
+      "q": "Depois deste código, quanto vale x?",
+      "code": "let x = 2;\nx = x * 3;",
+      "o": ["2", "5", "6", "23"], "a": 2,
+      "w": "x começa em 2 e é multiplicado por 3.",
+      "d": ["Leia linha por linha.", "A segunda linha usa o valor antigo de x."]
+    },
+    {
+      "id": "M1-1", "m": "M1", "t": "rel", "h": "Verdadeiro ou falso",
+      "s": [["5 > 3 é verdadeiro", 1], ["Um laço for nunca pode parar", 0, "Ele para quando a condição fica falsa."], ["!true é false", 1]]
+    },
+    {
+      "id": "M1-2", "m": "M1", "t": "fn", "h": "Dobro",
+      "q": "Escreva a função dobro(n), que devolve o dobro de n.",
+      "name": "dobro",
+      "start": "function dobro(n) {\n  // seu código\n}\n",
+      "tests": [[[2], 4], [[0], 0], [[-3], -6]],
+      "sol": "function dobro(n) {\n  return n * 2;\n}\n"
+    },
+    {
+      "id": "M2-0", "m": "M2", "t": "pares", "h": "Tags e funções",
+      "p": [["<h1>", "Título principal"], ["<p>", "Parágrafo"], ["<a>", "Link"]]
+    },
+    {
+      "id": "M2-1", "m": "M2", "t": "order", "h": "Do pedido à tela",
+      "q": "Ponha em ordem o que acontece quando você abre um site.",
+      "items": ["Digitar o endereço", "O navegador pede a página", "O servidor responde", "A página aparece"]
+    },
+    {
+      "id": "M2-2", "m": "M2", "t": "sep", "h": "HTML ou CSS?",
+      "b": ["HTML", "CSS"],
+      "i": [["Criar um botão", 0], ["Deixar o botão azul", 1], ["Adicionar um título", 0], ["Mudar a fonte", 1]]
+    }
+  ]
+}

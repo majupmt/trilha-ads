@@ -97,17 +97,31 @@ Tudo fica no `localStorage` do seu navegador: perfil, XP, revisão e progresso d
 A IA precisa do ambiente de artifacts do Claude, que não existe numa página comum. Fora dele, essas partes somem e o resto funciona igual.
 
 ### Monte o seu curso
-1. Comece pelo [`exemplos/curso-minimo.json`](exemplos/curso-minimo.json): dois módulos e seis desafios em formatos diferentes. Para ver todos os formatos e campos, use o [`curso.json`](curso.json) completo e a seção [Formato do curso](#formato-do-curso).
+1. Comece pelo [`exemplos/curso-minimo.json`](exemplos/curso-minimo.json): dois módulos com desafios em formatos diferentes, lições, tópicos de teoria e fases de carreira. Para ver todos os formatos e campos, use o [`curso.json`](curso.json) completo e a seção [Formato do curso](#formato-do-curso).
 2. Troque `id`, `titulo` e `curso`. O `id` separa o progresso desse curso dos outros.
-3. Na Trilha, use **Importar outro curso (JSON)** no menu, ou **Importar meu curso** na tela de boas-vindas. Se algo estiver errado no arquivo, a Trilha diz qual campo falta.
+3. O que vai além dos desafios é opcional e só aparece se estiver no arquivo:
+   - **Lições** (`licoes` dentro de cada módulo): explicações curtas que aparecem sozinhas quando você erra um desafio parecido, e na aba Lições do Aprofundar.
+   - **Teoria** (`topicos`): a aba Módulos, com tópicos agrupados por `lv`.
+   - **Fases de carreira** (`fases`): as abas Estágio, Júnior, Pleno e Sênior de cada ilha e a "Carreira por fase". Sem esse campo, elas não aparecem.
+
+   Um curso importado nunca mostra o conteúdo da Trilha ADS: só o que vem no próprio JSON.
+4. Na Trilha, use **Importar outro curso (JSON)** no menu, ou **Importar meu curso** na tela de boas-vindas. Se algo estiver errado no arquivo, a Trilha diz qual campo falta.
 
 Para gerar um curso com ajuda de uma IA, mande para ela a ementa do seu curso, o arquivo de exemplo e um pedido como este:
 
 ```text
 Monte um arquivo JSON no formato trilha-curso/1, igual ao exemplo anexo, para o curso abaixo.
 Cada disciplina vira um módulo com id curto (M1, M2...), nome, resumo de uma frase e cor.
-Crie de 6 a 10 desafios por módulo, misturando os tipos quiz, rel, pares, order, sep e fn,
-com explicação ("w") e duas dicas ("d") em cada um. Responda só com o JSON válido.
+Crie de 6 a 10 desafios por módulo, misturando os tipos quiz, rel, pares, order, sep e fn
+(use fn só se o curso tiver programação), com explicação ("w") e duas dicas ("d") em cada um.
+Em cada módulo, inclua de 2 a 4 lições em "licoes" (id, t, kw com palavras-chave, txt, ex, erro).
+Inclua de 4 a 8 tópicos de teoria em "topicos" (lv, t, d, why, real, traps, tips, iv, rel com
+ids de desafios).
+Inclua "fases" no formato trilha-fases/1: em "carreira", as fases estagio, junior, pleno e senior
+da área do curso (n, resumo, espera, tecnico, humano, sinais, armadilhas); em "modulos", para
+cada id de módulo, um "visao" e as fases estagio, junior, pleno e senior com foco, saber
+(pares [título, explicação]), pratica, traps, iv ([pergunta, resposta]) e sinal.
+Responda só com o JSON válido.
 
 Ementa:
 (cole aqui)
@@ -163,9 +177,16 @@ Um resumo dos campos principais do `curso.json`:
       "q": "Pergunta", "o": ["A", "B", "C"], "a": 1,
       "w": "Explicação", "d": ["Dica 1", "Dica 2"] }
   ],
-  "topicos": [ { "lv": "Grupo", "t": "Título", "d": "Resumo", "code": "...", "tips": ["..."], "rel": ["1A-0"] } ]
+  "topicos": [ { "lv": "Grupo", "t": "Título", "d": "Resumo", "code": "...", "tips": ["..."], "rel": ["1A-0"] } ],
+  "fases": {                      // opcional
+    "formato": "trilha-fases/1",
+    "carreira": [ { "id": "estagio", "n": "Estágio → Júnior", "resumo": "...", "espera": ["..."], "niveis": ["Grupo"] } ],
+    "modulos": { "1A": { "visao": "...", "estagio": { "foco": "...", "saber": [["Título", "Explicação"]], "pratica": "...", "traps": ["..."], "iv": ["Pergunta", "Resposta"], "sinal": "..." } } }
+  }
 }
 ```
+
+Num módulo, `licoes` é uma lista de `{ "id", "t", "kw", "txt", "ex", "erro" }`: `kw` são palavras-chave separadas por vírgula, usadas para achar a lição certa quando você erra. Em `fases`, as chaves de fase são `estagio`, `junior`, `pleno` e `senior`, todas opcionais, e `niveis` liga uma fase aos grupos (`lv`) de tópicos.
 
 O campo `t` de cada desafio define o formato (`quiz`, `lac`, `pares`, `sep`, `order`, `hunt`, `rel`, `css`, `js` ou `fn`), e cada formato tem seus próprios campos. O arquivo deste repositório serve de exemplo completo de todos eles.
 

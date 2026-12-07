@@ -403,7 +403,7 @@ html.ia-open #iaFab{display:none}
 #ia .ia-pane.cfg{grid-template-rows:auto minmax(0,1fr)}
 #ia .ia-pane.cfg>.ia-ctx,#ia .ia-pane.cfg>.ia-log,#ia .ia-pane.cfg>.ia-ft{display:none}
 @media(min-width:1000px){html.ia-open .shell{margin-right:440px}html.ia-open .side2{max-width:264px}html.ia-open #deep .dpane{right:440px;width:min(940px,calc(100% - 440px))}html.ia-open #deep .shade{right:440px}html.ia-open #side .pane{width:min(1080px,calc(100% - 440px))}html.ia-open #side .shade{right:440px}html.ia-open .modal2{right:440px}html.ia-open #prog{right:440px}}
-html.ia-pan:not(.ia-open) #iaFab{display:flex!important}
+html.ia-pan:not(.ia-open):not(.web) #iaFab{display:flex!important}
 .ia-set[hidden]{display:none!important}
 .ia-tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 10px;border-radius:9px;border:1px solid #ffffff26;background:#ffffff0d;color:#e9f4f2;font:500 13px Geist,sans-serif;line-height:1;cursor:pointer;position:relative}
 .ia-tb.ic{width:34px;padding:0}
@@ -470,7 +470,7 @@ html.app #ia .ia-hd{padding-top:14px}
     <button class="ni" id="goTrail"><span class="ic">◎</span>Trilha de desafios</button>
     <button class="ni" id="goLearn"><span class="ic">≡</span>Aprender a teoria</button>
     <button class="ni" id="goProj"><span class="ic">★</span>Projeto da ilha</button>
-    <p class="nh">Carreira</p>
+    <p class="nh" id="carH">Carreira</p>
     <button class="ni" id="mods"><span class="ic">⌁</span>Módulos por fase</button>
     <button class="ni" id="iaB"><span class="ic">◆</span>Assistente<em class="x2">⌥⇧A</em></button>
     <p class="nh">Você</p>
@@ -975,21 +975,21 @@ function open(id){
 
 const sideNav=()=>{let lv='';$('snav').innerHTML='<h2>Módulos</h2>'+TP.map((t,i)=>{let h='';if(t.lv!==lv){lv=t.lv;h=`<h3>${esc(lv)}</h3>`}return h+`<button data-i="${i}">${esc(t.t)}</button>`}).join('')};
 const relBtns=t=>t.rel.filter(id=>C.find(c=>c.id===id)).map(id=>{const c=C.find(x=>x.id===id);return `<button class="btn" data-go="${id}">${c.m} · ${esc(c.h)}${S.done[id]?' ✓':''}</button>`}).join('');
-const toc=t=>{const it=[['tw','Por quê',t.why],['tv','Visual',1],['ti','Por dentro',t.inside],['tc','Código',1],['tr','Caso real',t.real],['tt','Armadilhas',t.traps],['tb','Além',t.beyond],['tq','Entrevista',t.iv]].filter(x=>x[2]);return it.length>3?`<div class="toc">${it.map(x=>`<button data-sc="${x[0]}">${x[1]}</button>`).join('')}</div>`:''};
+const toc=t=>{const it=[['tw','Por quê',t.why],['tv','Visual',t.v],['ti','Por dentro',t.inside],['tc','Código',t.code],['tr','Caso real',t.real],['tt','Armadilhas',t.traps],['tb','Além',t.beyond],['tq','Entrevista',t.iv]].filter(x=>x[2]);return it.length>3?`<div class="toc">${it.map(x=>`<button data-sc="${x[0]}">${x[1]}</button>`).join('')}</div>`:''};
 function showTopic(i){const t=TP[i];$('snav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
   $('sart').innerHTML=`<div class="top"><div><span class="lvtag">${esc(t.lv)} · tópico ${i+1} de ${TP.length}</span><div class="tt">${esc(t.t)}</div></div><button class="btn" id="sx" aria-label="Fechar">Fechar</button></div>
   <p class="lead">${t.d}</p>${toc(t)}
   ${t.why?`<p class="sec" id="tw">Por que isso existe</p><p class="para">${t.why}</p>`:''}
-  <p class="sec" id="tv">Visual</p>${t.v}
+  ${t.v?`<p class="sec" id="tv">Visual</p>${t.v}`:''}
   ${t.inside?`<p class="sec" id="ti">Como funciona por dentro</p><p class="para">${t.inside}</p>`:''}
-  <p class="sec" id="tc">Na prática</p><pre class="code">${hl(t.code,'js')}</pre>
+  ${t.code?`<p class="sec" id="tc">Na prática</p><pre class="code">${hl(t.code,t.lang||'js')}</pre>`:''}
   ${t.real?`<div class="real" id="tr"><b>Na vida real</b><p>${t.real}</p></div>`:''}
   ${t.traps?`<p class="sec" id="tt">Armadilhas comuns</p><ul class="traps">${t.traps.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
-  <p class="sec">Para lembrar</p><ul class="tips">${t.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+  ${(t.tips||[]).length?`<p class="sec">Para lembrar</p><ul class="tips">${t.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   ${t.beyond?`<p class="sec" id="tb">Para ir além</p><ul class="beyond">${t.beyond.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   ${t.iv?`<p class="sec" id="tq">Pergunta de entrevista</p><details class="iv"><summary>${t.iv[0]}</summary><p>${t.iv[1]}</p></details>`:''}
   ${(t.next||[]).filter(j=>TP[j]).length?`<p class="sec">Conecta com</p><div class="rel">${t.next.filter(j=>TP[j]).map(j=>`<button class="btn" data-tp="${j}">${esc(TP[j].t)}</button>`).join('')}</div>`:''}
-  ${t.rel.length?`<p class="sec">Pratique na trilha</p><div class="rel">${relBtns(t)}</div>`:''}
+  ${(t.rel||[]).length?`<p class="sec">Pratique na trilha</p><div class="rel">${relBtns(t)}</div>`:''}
   <div class="aiOnly">${aiHTML('t:'+t.t,'Explique com suas palavras: '+strip(t.t)+'. O que é, para que serve e quando usar?')}</div>
   <div class="navx"><button class="btn" id="sp" ${i?'':'disabled'}>Anterior</button><button class="btn go" id="sn" ${i<TP.length-1?'':'disabled'}>Próximo tópico</button></div>`;
   $('sart').scrollTop=0;S.topic=i;save();bindAi($('sart').querySelector('.ai'),'Explique com suas palavras: '+strip(t.t)+'. O que é, para que serve e quando usar?',strip(t.d)+'\nPontos-chave: '+(t.tips||[]).map(strip).join(' | ')+'\nExemplo: '+String(t.code||'').slice(0,800));
@@ -1101,7 +1101,7 @@ function openProj(id){clearInterval(timer);const m=mod(id),p=m.projeto;if(!p)ret
 function freshS(){return{done:{},xp:0,mod:M[0].id,cur:C[0].id,dias:[],rev:{},dc:{},proj:{},projOk:{},projUrl:{},exp:{},err:{},hist:[],nome:S&&S.nome||'',perfil:S&&S.perfil||null}}
 function loadState(data){S=freshS();try{const s=data&&data.done?data:JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.done)S=Object.assign(S,s)}catch(e){}
   if(!C.find(c=>c.id===S.cur))S.cur=C[0].id;if(!mod(S.mod))S.mod=M[0].id}
-function applyCourse(){document.title=CUR.titulo||'Trilha';$('ttl').textContent=CUR.titulo||'Trilha';$('rodape').textContent=CUR.rodape||'';$('mods').hidden=!TP.length;$('world').setAttribute('aria-label',`Mapa com os ${M.length} módulos do curso`);$('crst').hidden=!CUSTOM;$('cnome').textContent=CUSTOM?`Curso: ${CUR.titulo||CUR.id}. `:''}
+function applyCourse(){document.title=CUR.titulo||'Trilha';$('ttl').textContent=CUR.titulo||'Trilha';$('rodape').textContent=CUR.rodape||'';$('mods').hidden=!TP.length;requestAnimationFrame(()=>{const ib=$('iaB'),h=$('carH');if(h)h.style.display=$('mods').hidden&&(!ib||ib.hidden||getComputedStyle(ib).display==='none')?'none':''});$('world').setAttribute('aria-label',`Mapa com os ${M.length} módulos do curso`);$('crst').hidden=!CUSTOM;$('cnome').textContent=CUSTOM?`Curso: ${CUR.titulo||CUR.id}. `:''}
 function switchCourse(k,custom){CUR=k;CUSTOM=custom;try{custom?localStorage.setItem('trilhaCurso',JSON.stringify(k)):localStorage.removeItem('trilhaCurso')}catch(e){}
   loadCourse(k);loadState();applyCourse();const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);badge();window.scrollTo({top:0})}
 $('cimp').onclick=()=>$('cfile').click();
@@ -1128,7 +1128,7 @@ $('goProj').onclick=()=>{closeNav();surprise=false;reviewing=false;openProj(S.mo
 $('nav').addEventListener('click',e=>{if(e.target.closest('#surp,#revB,#mods,#progB,#perfB,#meB,#iaB'))closeNav()});
 
 /* ===== v10: perfil, lição ao errar, ponte para outros blocos ===== */
-const FASES={estagio:{n:'Estágio',d:'Estuda e busca a primeira vaga ou está no estágio: aprende os fundamentos e mostra o que sabe com projetos.'},junior:{n:'Júnior',d:'Aprende rápido com apoio: entrega tarefas bem definidas, pede ajuda do jeito certo e domina os fundamentos.'},pleno:{n:'Pleno',d:'Entrega funcionalidades de ponta a ponta com autonomia e ajuda a decidir como fazer.'},senior:{n:'Sênior',d:'Resolve problemas ambíguos, desenha sistemas, multiplica o time e pensa no negócio.'}};
+const FASES={estagio:{n:'Estágio',d:'Estuda, faz estágio ou busca a primeira vaga: aprende os fundamentos e mostra o que sabe com projetos.'},junior:{n:'Júnior',d:'Primeiros anos na área: entrega tarefas bem definidas, pede ajuda do jeito certo e firma os fundamentos.'},pleno:{n:'Pleno',d:'Trabalha com autonomia: resolve problemas do começo ao fim e ajuda a decidir como fazer.'},senior:{n:'Sênior',d:'Resolve problemas ambíguos, orienta outras pessoas e pensa no impacto do trabalho.'}};
 function pf(){if(!S.perfil||typeof S.perfil!=='object')S.perfil={nome:S.nome||'',fase:'junior',meta:'',foco:'',github:'',linkedin:'',avatar:''};if(S.perfil.avatar===undefined)S.perfil.avatar='afro';if(!FASES[S.perfil.fase])S.perfil.fase='junior';return S.perfil}
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 const AVS={
@@ -1211,7 +1211,8 @@ window.openLesson=openLesson;window.lessonFor=lessonFor;
 const FZ=(()=>{try{const x=JSON.parse(document.getElementById('fases').textContent);return x&&x.modulos?x:null}catch(e){return null}})();
 const FZK=['estagio','junior','pleno','senior'],FZN={estagio:'Estágio',junior:'Júnior',pleno:'Pleno',senior:'Sênior'};
 const fzNow=()=>{let f;try{f=pf().fase}catch(e){f=S.perfil&&S.perfil.fase}return FZK.includes(f)?f:'junior'};
-const fzMod=id=>FZ&&FZ.modulos[id]||null;
+const fzSrc=()=>CUSTOM?(CUR.fases&&typeof CUR.fases==='object'&&CUR.fases.modulos?CUR.fases:null):FZ;
+const fzMod=id=>{const z=fzSrc();return z&&z.modulos&&z.modulos[id]||null};
 const fzTopics=id=>TP.map((t,i)=>[t,i]).filter(([t])=>(t.rel||[]).some(r=>String(r).startsWith(id+'-')));
 const flagSvg=m=>`<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><line x1="8" y1="4" x2="8" y2="31" stroke="#5b3a1e" stroke-width="3" stroke-linecap="round"/><path d="M8 5h20l-5 7 5 7H8z" fill="${m.c}" stroke="#0003"/></svg>`;
 let dpM=null,dpTab='visao',dpBack=null;
@@ -1241,8 +1242,8 @@ function fecharAprofundar(){const d=$('deep');if(!d||d.hidden)return;d.hidden=tr
 function dpShow(k,focus){const m=dpM;if(!m)return;dpTab=k;$('dpT').querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   const B=$('dpB'),fm=fzMod(m.id),now=fzNow();let h='';
   if(k==='visao'){const tps=fzTopics(m.id);
-    h=`<p class="dlead">${esc(m.resumo||'')}</p>${fm?`<p class="para">${fm.visao}</p>`:''}
-    ${fm?`<p class="sec">Do estágio ao sênior nesta ilha</p><div class="dlad">${FZK.filter(f=>fm[f]).map(f=>`<button class="dstep${f===now?' now':''}" data-tab="${f}"><b>${FZN[f]}${f===now?' · você está aqui':''}</b><span>${fm[f].foco}</span><em>Abrir aba →</em></button>`).join('')}</div>`:''}
+    h=`<p class="dlead">${esc(m.resumo||'')}</p>${fm?`<p class="para">${fm.visao||''}</p>`:''}
+    ${fm?`<p class="sec">Do estágio ao sênior nesta ilha</p><div class="dlad">${FZK.filter(f=>fm[f]).map(f=>`<button class="dstep${f===now?' now':''}" data-tab="${f}"><b>${FZN[f]}${f===now?' · você está aqui':''}</b><span>${fm[f].foco||''}</span><em>Abrir aba →</em></button>`).join('')}</div>`:''}
     ${tps.length?`<p class="sec">Teoria relacionada em Módulos</p><div class="rel">${tps.map(([t,i])=>`<button class="btn" data-dtp="${i}">${esc(t.t)}</button>`).join('')}</div>`:''}
     ${m.projeto?`<p class="sec">Projeto da ilha</p><div class="dproj"><div><b>${esc(m.projeto.titulo)}</b><span>${esc(m.projeto.resumo||'')}</span></div><button class="btn go" data-dproj="${esc(m.id)}">Abrir projeto</button></div>`:''}`}
   else if(k==='licoes'){const ls=m.licoes||[];
@@ -1250,11 +1251,11 @@ function dpShow(k,focus){const m=dpM;if(!m)return;dpTab=k;$('dpT').querySelector
   else if(FZK.includes(k)&&fm&&fm[k]){const f=fm[k],i=FZK.indexOf(k);
     h=`<div class="dfz"><span class="dkick2">${k==='estagio'?'O que aprender na faculdade e no estágio para chegar a júnior':k==='junior'?'O que dominar agora para chegar a pleno':k==='pleno'?'O que se espera de pleno, rumo a sênior':'Visão de sênior'}</span>${k===now?'<span class="dhere">Você está aqui</span>':''}</div>
     <p class="dlead">${f.foco}</p>
-    <p class="sec">O que saber</p><ol class="dsab">${f.saber.map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join('')}</ol>
-    <div class="real"><b>Prove que sabe</b><p>${f.pratica}</p></div>
-    <p class="sec">Armadilhas comuns</p><ul class="traps">${f.traps.map(x=>`<li>${x}</li>`).join('')}</ul>
-    <p class="sec">Pergunta de entrevista</p><details class="iv"><summary>${f.iv[0]}</summary><p>${f.iv[1]}</p></details>
-    <div class="dsig"><b>Você chegou lá quando</b><p>${f.sinal}</p></div>
+    <p class="sec">O que saber</p><ol class="dsab">${(f.saber||[]).map(([t,x])=>`<li><b>${t}</b><span>${x}</span></li>`).join('')}</ol>
+    ${f.pratica?`<div class="real"><b>Prove que sabe</b><p>${f.pratica}</p></div>`:''}
+    ${(f.traps||[]).length?`<p class="sec">Armadilhas comuns</p><ul class="traps">${f.traps.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    ${f.iv?`<p class="sec">Pergunta de entrevista</p><details class="iv"><summary>${f.iv[0]}</summary><p>${f.iv[1]}</p></details>`:''}
+    ${f.sinal?`<div class="dsig"><b>Você chegou lá quando</b><p>${f.sinal}</p></div>`:''}
     <div class="navx">${i?`<button class="btn" data-tab="${FZK[i-1]}">← ${FZN[FZK[i-1]]}</button>`:'<span></span>'}${i<FZK.length-1?`<button class="btn go" data-tab="${FZK[i+1]}">${FZN[FZK[i+1]]} →</button>`:'<span></span>'}</div>`}
   else{const cs=inMod(m.id);
     h=`<p class="dlead">Desafios desta ilha. Clique para praticar.</p><ul class="dch">${cs.map(c=>`<li><button data-dgo="${esc(c.id)}"><span class="dok">${S.done[c.id]?'✓':''}</span><span>${esc(c.h)}</span><small>${TN[c.t]||c.t}</small></button></li>`).join('')}</ul>${m.projeto?`<div class="dproj"><div><b>Projeto: ${esc(m.projeto.titulo)}</b><span>${esc(m.projeto.resumo||'')}</span></div><button class="btn go" data-dproj="${esc(m.id)}">Abrir projeto</button></div>`:''}`}
@@ -1271,19 +1272,19 @@ function dpPin(){const f=$('wf');if(!f)return;let b=$('dpPin');
 new MutationObserver(()=>requestAnimationFrame(dpPin)).observe($('world'),{childList:true});
 (()=>{const st=document.querySelector('.stage');if(st&&!$('dpSt')){const b=document.createElement('button');b.id='dpSt';b.type='button';b.className='btn';b.innerHTML='<span aria-hidden="true">≡</span> Aprofundar esta ilha';b.onclick=()=>abrirAprofundar(S.mod);st.appendChild(b)}})();
 /* carreira por fase dentro de Módulos (teoria) */
-function fzNavInject(){const n=$('snav');if(!n||!FZ||n.querySelector('.fzn'))return;const now=fzNow();
-  const box=document.createElement('div');box.className='fzn';
-  box.innerHTML='<h3>Carreira por fase</h3>'+FZ.carreira.map(c=>`<button data-fz="${c.id}">${esc(c.n)}${c.id===now?' <i class="dnow" title="Você está aqui"></i>':''}</button>`).join('');
+function fzNavInject(){const n=$('snav');if(!n)return;const z=fzSrc(),ck=String(KEY),old=n.querySelector('.fzn');if(old&&old.dataset.k===ck)return;if(old)old.remove();if(!z||!Array.isArray(z.carreira)||!z.carreira.length)return;const now=fzNow();
+  const box=document.createElement('div');box.className='fzn';box.dataset.k=ck;
+  box.innerHTML='<h3>Carreira por fase</h3>'+z.carreira.map(c=>`<button data-fz="${c.id}">${esc(c.n)}${c.id===now?' <i class="dnow" title="Você está aqui"></i>':''}</button>`).join('');
   const h2=n.querySelector('h2');h2?h2.after(box):n.prepend(box)}
 new MutationObserver(fzNavInject).observe($('snav'),{childList:true});
-function showCareer(id){const c=FZ.carreira.find(x=>x.id===id);if(!c)return;const now=fzNow();
+function showCareer(id){const c=(((fzSrc()||{}).carreira)||[]).find(x=>x.id===id);if(!c)return;const now=fzNow();
   $('snav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.fz===id));
   const tps=TP.map((t,i)=>[t,i]).filter(([t])=>(c.niveis||[]).some(n=>String(t.lv||'').startsWith(n+' ')||t.lv===n));
   const ul=a=>`<ul class="tips">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   $('sart').innerHTML=`<div class="top"><div><span class="lvtag">Carreira por fase${c.id===now?' · você está aqui':''}</span><div class="tt">${esc(c.n)}</div></div><button class="btn" id="sx" aria-label="Fechar">Fechar</button></div>
   <p class="lead">${c.resumo}</p>
-  <div class="cmp"><div><h4>O que se espera</h4>${ul(c.espera)}</div><div><h4>Técnico</h4>${ul(c.tecnico)}</div><div><h4>Comportamento</h4>${ul(c.humano)}</div><div><h4>Sinais de que você chegou</h4>${ul(c.sinais)}</div></div>
-  <p class="sec">Armadilhas desta fase</p><ul class="traps">${c.armadilhas.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="cmp"><div><h4>O que se espera</h4>${ul(c.espera||[])}</div><div><h4>Técnico</h4>${ul(c.tecnico||[])}</div><div><h4>Comportamento</h4>${ul(c.humano||[])}</div><div><h4>Sinais de que você chegou</h4>${ul(c.sinais||[])}</div></div>
+  <p class="sec">Armadilhas desta fase</p><ul class="traps">${(c.armadilhas||[]).map(x=>`<li>${x}</li>`).join('')}</ul>
   ${tps.length?`<p class="sec">Teoria desta fase</p><div class="rel">${tps.map(([t,i])=>`<button class="btn" data-tp="${i}">${esc(t.t)}</button>`).join('')}</div>`:''}
   <p class="sec">Esta fase em cada ilha</p><div class="rel fzm">${M.filter(m=>fzMod(m.id)).map(m=>`<button class="btn" data-fzm="${esc(m.id)}"><span class="dot" style="background:${m.c}"></span>${esc(m.id)} · ${esc(m.sh)}</button>`).join('')}</div>`;
   $('sart').scrollTop=0;$('sx').onclick=closeSide;
@@ -1371,7 +1372,7 @@ MÓDULO ATUAL: ${x?x.m.id+' '+x.m.n+'. '+(curto?'':x.m.d+'. ')+(x.m.resumo||''):
 ${!v&&x?iaDesafio(x):''}
 ${v?iaVista(v,curto):x?iaFase(x,curto):''}
 ${curto?'':'\nPROGRESSO: '+iaProg()}`.trim()}
-function iaFase(x,curto){try{const el=$('fases');if(!el)return '';IA.fs=IA.fs||JSON.parse(el.textContent);const p=typeof pf==='function'?pf():(S.perfil||{}),f=(IA.fs.modulos&&IA.fs.modulos[x.m.id]&&IA.fs.modulos[x.m.id][p.fase||'junior']);if(!f)return '';
+function iaFase(x,curto){try{IA.fs=typeof fzSrc==='function'?fzSrc():null;if(!IA.fs)return '';const p=typeof pf==='function'?pf():(S.perfil||{}),f=(IA.fs.modulos&&IA.fs.modulos[x.m.id]&&IA.fs.modulos[x.m.id][p.fase||'junior']);if(!f)return '';
   const L=['\nCARREIRA, o que importa neste módulo na fase dela: '+iaT(f.foco)];if(!curto){if(Array.isArray(f.saber))L.push('Saber: '+f.saber.map(s=>iaT(s[0])).join('; '));if(Array.isArray(f.traps))L.push('Armadilhas: '+f.traps.map(t=>iaT(Array.isArray(t)?t[0]:t)).join('; '));if(f.sinal)L.push('Sinal de que domina: '+iaT(Array.isArray(f.sinal)?f.sinal.join('; '):f.sinal))}return L.join('\n')}catch(e){return ''}}
 function iaHist(n){const h=[];IA.log.filter(m=>m.r==='u'||m.r==='a').slice(-(n||10)).forEach(m=>{const role=m.r==='u'?'user':'assistant';if(h.length&&h[h.length-1].role===role)h[h.length-1].content+='\n\n'+m.t;else h.push({role,content:m.t})});while(h.length&&h[0].role!=='user')h.shift();return h}
 
@@ -1582,15 +1583,15 @@ setInterval(()=>{document.documentElement.classList.toggle('ia-pan',!!iaView());
 /* bv: inicio (boas-vindas para quem abre pela primeira vez) */
 const bvNovo=()=>!S.perfil&&!S.nome&&!(S.xp>0)&&!Object.keys(S.done||{}).length;
 function bvOpen(){const md=$('bv'),P=pf(),nd=C.length;
-  $('bvBox').innerHTML=`<p class="bv-k">Primeira vez aqui</p><h2 id="bvT">Boas-vindas à ${esc(CUR.titulo||'Trilha')}</h2>
-  <p class="bv-lead">Cada módulo do curso vira uma ilha com desafios curtos: quiz, CSS e JavaScript ao vivo, código com testes. Errou, volta na revisão. Conte um pouco sobre você para o app se ajustar.</p>
+  $('bvBox').innerHTML=`<p class="bv-k">Primeira vez aqui</p><h2 id="bvT">Boas-vindas! Vamos montar sua trilha</h2>
+  <p class="bv-lead">Aqui cada módulo do seu curso vira uma ilha com desafios curtos, revisão do que você errou e teoria para aprofundar. Funciona com qualquer curso: comece por um que já vem pronto ou importe o seu. Conte um pouco sobre você para a trilha se ajustar.</p>
   <form id="bvF">
   <div class="pform"><label>Seu nome<input name="nome" autocomplete="given-name" placeholder="Como quer ser chamado(a)" value="${esc(P.nome||'')}"></label><label>Sua meta (opcional)<input name="meta" placeholder="Ex.: primeiro estágio em 2027" value="${esc(P.meta||'')}"></label>
   <fieldset class="avpick"><legend>Avatar</legend>${Object.keys(AVS).map(k=>`<label title="${AVS[k].n}"><input type="radio" name="avatar" value="${k}">${avSVG(k,52)}<span>${AVS[k].n}</span></label>`).join('')}<label title="Iniciais"><input type="radio" name="avatar" value="" checked><span class="avt avlg ini">?</span><span>Iniciais</span></label></fieldset></div>
   <p class="bv-st">Em que fase você está?</p>
   <div class="bv-fases" role="radiogroup">${Object.entries(FASES).map(([k,f])=>`<label><input type="radio" name="fase" value="${k}" ${k==='estagio'?'checked':''}><b>${f.n}</b><span>${esc(f.d)}</span></label>`).join('')}</div>
   <p class="bv-st">Qual curso você quer praticar?</p>
-  <div class="bv-cur" role="radiogroup"><label><input type="radio" name="cur" value="padrao" checked><b>${esc(CUR.titulo||'Trilha')}</b><span>${esc(CUR.curso||'')}${CUR.curso?' · ':''}${M.length} módulos, ${nd} desafios</span></label><label><input type="radio" name="cur" value="json"><b>Importar meu curso</b><span>Um arquivo JSON no formato trilha-curso/1. O README explica como montar o seu.</span></label></div>
+  <div class="bv-cur" role="radiogroup"><label><input type="radio" name="cur" value="padrao" checked><b>Curso pronto: ${esc(CUR.titulo||'Trilha')}</b><span>${esc(CUR.curso||'')}${CUR.curso?' · ':''}${M.length} módulos, ${nd} desafios</span></label><label><input type="radio" name="cur" value="json"><b>Importar meu curso</b><span>Qualquer área: um arquivo JSON com módulos, desafios e, se quiser, lições, teoria e fases. O README explica como gerar o seu com ajuda de uma IA.</span></label></div>
   <p class="bv-msg" id="bvMsg" hidden></p>
   <div class="bv-ft"><button class="btn go" type="submit">Começar</button><button class="lnk" type="button" id="bvSk">Pular por agora</button><small>Seu progresso fica salvo só neste navegador. Nada é enviado para um servidor.</small></div>
   </form>`;

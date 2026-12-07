@@ -3,7 +3,11 @@
   "id": "exemplo-minimo",
   "titulo": "Minha Trilha",
   "curso": "Curso de exemplo",
-  "niveis": ["Começando", "Pegando o jeito", "Mandando bem"],
+  "niveis": [
+    "Começando",
+    "Pegando o jeito",
+    "Mandando bem"
+  ],
   "modulos": [
     {
       "id": "M1",
@@ -16,8 +20,30 @@
       "projeto": {
         "titulo": "Calculadora de média",
         "resumo": "Um programa que recebe notas e diz se a pessoa passou.",
-        "req": ["Ler três notas", "Calcular a média", "Mostrar aprovado ou reprovado"]
-      }
+        "req": [
+          "Ler três notas",
+          "Calcular a média",
+          "Mostrar aprovado ou reprovado"
+        ]
+      },
+      "licoes": [
+        {
+          "id": "variaveis",
+          "t": "Variáveis guardam valores",
+          "kw": "variável,let,const,valor,x",
+          "txt": "Uma variável é um nome para um valor. Com <code>let</code> o valor pode mudar; com <code>const</code>, não. Quando você escreve <code>x = x * 3</code>, o lado direito é calculado primeiro, com o valor antigo de x.",
+          "ex": "let x = 2;\nx = x * 3; // agora x vale 6",
+          "erro": "Ler o código de baixo para cima ou esquecer que a linha usa o valor antigo da variável."
+        },
+        {
+          "id": "funcoes",
+          "t": "Funções devolvem valores",
+          "kw": "função,function,return,dobro",
+          "txt": "Uma função recebe dados (parâmetros) e devolve um resultado com <code>return</code>. Sem return, ela devolve <code>undefined</code>.",
+          "ex": "function dobro(n) {\n  return n * 2;\n}",
+          "erro": "Usar console.log no lugar de return: aparece na tela, mas a função não devolve nada."
+        }
+      ]
     },
     {
       "id": "M2",
@@ -26,43 +52,295 @@
       "d": "HTML e CSS",
       "c": "#4f7cff",
       "t": "#fff",
-      "resumo": "HTML dá a estrutura da página e CSS a aparência."
+      "resumo": "HTML dá a estrutura da página e CSS a aparência.",
+      "licoes": [
+        {
+          "id": "tags",
+          "t": "Cada tag tem um papel",
+          "kw": "tag,h1,p,a,html",
+          "txt": "HTML descreve o que cada parte da página é: <code>&lt;h1&gt;</code> é o título principal, <code>&lt;p&gt;</code> um parágrafo, <code>&lt;a&gt;</code> um link.",
+          "ex": "<h1>Meu site</h1>\n<p>Olá!</p>\n<a href=\"https://exemplo.com\">Um link</a>",
+          "erro": "Escolher a tag pela aparência, e não pelo significado."
+        }
+      ]
     }
   ],
   "desafios": [
     {
-      "id": "M1-0", "m": "M1", "t": "quiz", "h": "Que valor sai?",
+      "id": "M1-0",
+      "m": "M1",
+      "t": "quiz",
+      "h": "Que valor sai?",
       "q": "Depois deste código, quanto vale x?",
       "code": "let x = 2;\nx = x * 3;",
-      "o": ["2", "5", "6", "23"], "a": 2,
+      "o": [
+        "2",
+        "5",
+        "6",
+        "23"
+      ],
+      "a": 2,
       "w": "x começa em 2 e é multiplicado por 3.",
-      "d": ["Leia linha por linha.", "A segunda linha usa o valor antigo de x."]
+      "d": [
+        "Leia linha por linha.",
+        "A segunda linha usa o valor antigo de x."
+      ]
     },
     {
-      "id": "M1-1", "m": "M1", "t": "rel", "h": "Verdadeiro ou falso",
-      "s": [["5 > 3 é verdadeiro", 1], ["Um laço for nunca pode parar", 0, "Ele para quando a condição fica falsa."], ["!true é false", 1]]
+      "id": "M1-1",
+      "m": "M1",
+      "t": "rel",
+      "h": "Verdadeiro ou falso",
+      "s": [
+        [
+          "5 > 3 é verdadeiro",
+          1
+        ],
+        [
+          "Um laço for nunca pode parar",
+          0,
+          "Ele para quando a condição fica falsa."
+        ],
+        [
+          "!true é false",
+          1
+        ]
+      ]
     },
     {
-      "id": "M1-2", "m": "M1", "t": "fn", "h": "Dobro",
+      "id": "M1-2",
+      "m": "M1",
+      "t": "fn",
+      "h": "Dobro",
       "q": "Escreva a função dobro(n), que devolve o dobro de n.",
       "name": "dobro",
       "start": "function dobro(n) {\n  // seu código\n}\n",
-      "tests": [[[2], 4], [[0], 0], [[-3], -6]],
+      "tests": [
+        [
+          [
+            2
+          ],
+          4
+        ],
+        [
+          [
+            0
+          ],
+          0
+        ],
+        [
+          [
+            -3
+          ],
+          -6
+        ]
+      ],
       "sol": "function dobro(n) {\n  return n * 2;\n}\n"
     },
     {
-      "id": "M2-0", "m": "M2", "t": "pares", "h": "Tags e funções",
-      "p": [["<h1>", "Título principal"], ["<p>", "Parágrafo"], ["<a>", "Link"]]
+      "id": "M2-0",
+      "m": "M2",
+      "t": "pares",
+      "h": "Tags e funções",
+      "p": [
+        [
+          "<h1>",
+          "Título principal"
+        ],
+        [
+          "<p>",
+          "Parágrafo"
+        ],
+        [
+          "<a>",
+          "Link"
+        ]
+      ]
     },
     {
-      "id": "M2-1", "m": "M2", "t": "order", "h": "Do pedido à tela",
+      "id": "M2-1",
+      "m": "M2",
+      "t": "order",
+      "h": "Do pedido à tela",
       "q": "Ponha em ordem o que acontece quando você abre um site.",
-      "items": ["Digitar o endereço", "O navegador pede a página", "O servidor responde", "A página aparece"]
+      "items": [
+        "Digitar o endereço",
+        "O navegador pede a página",
+        "O servidor responde",
+        "A página aparece"
+      ]
     },
     {
-      "id": "M2-2", "m": "M2", "t": "sep", "h": "HTML ou CSS?",
-      "b": ["HTML", "CSS"],
-      "i": [["Criar um botão", 0], ["Deixar o botão azul", 1], ["Adicionar um título", 0], ["Mudar a fonte", 1]]
+      "id": "M2-2",
+      "m": "M2",
+      "t": "sep",
+      "h": "HTML ou CSS?",
+      "b": [
+        "HTML",
+        "CSS"
+      ],
+      "i": [
+        [
+          "Criar um botão",
+          0
+        ],
+        [
+          "Deixar o botão azul",
+          1
+        ],
+        [
+          "Adicionar um título",
+          0
+        ],
+        [
+          "Mudar a fonte",
+          1
+        ]
+      ]
     }
-  ]
+  ],
+  "topicos": [
+    {
+      "lv": "Base",
+      "t": "Como pensar um algoritmo",
+      "d": "Um algoritmo é uma receita: passos claros, em ordem, que resolvem um problema.",
+      "why": "Antes de qualquer linguagem, é preciso saber quebrar um problema em passos pequenos.",
+      "code": "// média de três notas\nconst media = (n1 + n2 + n3) / 3;\nconsole.log(media >= 6 ? 'aprovado' : 'reprovado');",
+      "real": "Uma receita de bolo é um algoritmo: ingredientes (entradas), modo de preparo (passos) e o bolo (saída).",
+      "traps": [
+        "Começar a programar sem saber o que precisa sair no fim."
+      ],
+      "tips": [
+        "Escreva os passos em português antes do código.",
+        "Teste com valores pequenos, de cabeça."
+      ],
+      "iv": [
+        "Como você explicaria um algoritmo para alguém que não programa?",
+        "Como uma receita: uma lista de passos, em ordem, que sempre leva ao mesmo resultado a partir das mesmas entradas."
+      ],
+      "rel": [
+        "M1-0",
+        "M1-2"
+      ]
+    },
+    {
+      "lv": "Web",
+      "t": "Do endereço à página",
+      "d": "Quando você abre um site, o navegador pede a página a um servidor e monta o que recebe.",
+      "tips": [
+        "GET busca, POST envia.",
+        "200 é sucesso, 404 não encontrado."
+      ],
+      "rel": [
+        "M2-1"
+      ]
+    }
+  ],
+  "fases": {
+    "formato": "trilha-fases/1",
+    "carreira": [
+      {
+        "id": "estagio",
+        "n": "Estágio → Júnior",
+        "resumo": "Quem está começando aprende os fundamentos e mostra o que sabe com projetos pequenos.",
+        "espera": [
+          "Concluir tarefas pequenas com acompanhamento."
+        ],
+        "tecnico": [
+          "Lógica e uma linguagem no básico."
+        ],
+        "humano": [
+          "Pedir ajuda depois de tentar."
+        ],
+        "sinais": [
+          "Você explica o seu código com as suas palavras."
+        ],
+        "armadilhas": [
+          "Colecionar cursos sem construir nada."
+        ],
+        "niveis": [
+          "Base"
+        ]
+      },
+      {
+        "id": "junior",
+        "n": "Júnior → Pleno",
+        "resumo": "Júnior entrega tarefas bem definidas; pleno resolve problemas de ponta a ponta.",
+        "espera": [
+          "Entregar tarefas médias sozinho, com testes."
+        ],
+        "tecnico": [
+          "Testes e Git no dia a dia."
+        ],
+        "humano": [
+          "Status claro e frequente."
+        ],
+        "sinais": [
+          "Suas estimativas costumam bater."
+        ],
+        "armadilhas": [
+          "Esconder que travou."
+        ],
+        "niveis": [
+          "Web"
+        ]
+      }
+    ],
+    "modulos": {
+      "M1": {
+        "visao": "Lógica é a base que não muda quando a linguagem muda.",
+        "estagio": {
+          "foco": "Resolver problemas pequenos com variáveis, condições, laços e funções.",
+          "saber": [
+            [
+              "Variáveis e tipos",
+              "Número, texto e booleano, e como eles se misturam."
+            ],
+            [
+              "Condições e laços",
+              "if/else para decidir, for para repetir."
+            ]
+          ],
+          "pratica": "Resolva 10 exercícios de lógica e explique 3 deles num README.",
+          "traps": [
+            "Copiar a resposta sem entender."
+          ],
+          "iv": [
+            "Como inverter uma string sem método pronto?",
+            "Percorrendo do último ao primeiro caractere e montando uma nova string."
+          ],
+          "sinal": "Você resolve um problema pequeno sozinho, mesmo que demore."
+        },
+        "junior": {
+          "foco": "Escrever funções pequenas, testadas e fáceis de ler.",
+          "saber": [
+            [
+              "Funções puras",
+              "Mesma entrada, mesma saída, sem efeitos escondidos."
+            ]
+          ],
+          "pratica": "Escreva testes para as funções de um projeto seu.",
+          "sinal": "Outras pessoas entendem seu código sem você explicar."
+        }
+      },
+      "M2": {
+        "visao": "A web é feita de pedidos e respostas.",
+        "estagio": {
+          "foco": "Montar páginas simples e entender o caminho do pedido até a tela.",
+          "saber": [
+            [
+              "Tags com significado",
+              "h1, p, a e listas."
+            ],
+            [
+              "HTTP básico",
+              "GET, POST e os códigos de status."
+            ]
+          ],
+          "pratica": "Publique uma página sobre você no GitHub Pages.",
+          "sinal": "Você monta uma página simples sem copiar de lugar nenhum."
+        }
+      }
+    }
+  }
 }

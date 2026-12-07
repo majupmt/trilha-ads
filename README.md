@@ -57,10 +57,10 @@ Nos desafios de código, o botão **Construir comigo** monta a solução linha a
 Errou? Além da explicação, aparece uma lição curta do conceito por trás da questão, escolhida pelo assunto do desafio. As lições de cada ilha também ficam reunidas numa aba própria.
 
 ### 🧭 Aprofundar a ilha e carreira por fase
-Cada ilha tem um painel **Aprofundar** com abas: visão geral, lições, e o que importa naquele módulo para quem é júnior, pleno ou sênior (o que saber, como provar que sabe, armadilhas, uma pergunta de entrevista e o sinal de que você chegou lá). Na aba de teoria, **Carreira por fase** resume o que se espera em cada etapa e liga cada fase aos tópicos e às ilhas.
+Cada ilha tem um painel **Aprofundar** com abas: visão geral, lições, e o que importa naquele módulo para quem está no estágio ou é júnior, pleno ou sênior (o que saber, como provar que sabe, armadilhas, uma pergunta de entrevista e o sinal de que você chegou lá). Na aba de teoria, **Carreira por fase** resume o que se espera em cada etapa e liga cada fase aos tópicos e às ilhas.
 
 ### 🙋 Perfil e avatares
-Nome, fase atual (júnior, pleno ou sênior), meta, foco e um avatar ilustrado escolhido entre vários estilos. Na primeira visita, uma tela de boas-vindas pede esses dados e deixa escolher o curso. A fase do perfil marca o "você está aqui" nos painéis de carreira.
+Nome, fase atual (estágio, júnior, pleno ou sênior), meta, foco e um avatar ilustrado escolhido entre vários estilos. Na primeira visita, uma tela de boas-vindas pede esses dados e deixa escolher o curso. A fase do perfil marca o "você está aqui" nos painéis de carreira.
 
 ### 🤖 IA: correção e assistente
 Nos desafios e nos tópicos há um campo "Explique com suas palavras": a IA devolve nota, o que está certo e o que falta. Há também um **Assistente** lateral que sabe em qual desafio você está e se errou, e responde sobre o conteúdo aberto na tela. No app instalado no Mac ele pode usar a IA da Apple, rodando no próprio computador.
@@ -80,7 +80,7 @@ O layout se adapta a telas pequenas, com menu lateral recolhível e o mapa reorg
 Dá para jogar direto no site, sem instalar nada, ou clonar o repositório e abrir no seu computador (veja [Como rodar](#como-rodar)).
 
 ### Primeira visita
-Quem abre a Trilha pela primeira vez vê uma tela de boas-vindas: escolhe nome, avatar, fase (júnior, pleno ou sênior) e uma meta opcional, e decide entre praticar o curso de ADS que vem pronto ou importar o próprio curso em JSON. Dá para pular e preencher depois em **Meu perfil**.
+Quem abre a Trilha pela primeira vez vê uma tela de boas-vindas: escolhe nome, avatar, fase (estágio, júnior, pleno ou sênior) e uma meta opcional, e decide entre praticar o curso de ADS que vem pronto ou importar o próprio curso em JSON. Dá para pular e preencher depois em **Meu perfil**.
 
 ### Onde ficam seus dados
 Tudo fica no `localStorage` do seu navegador: perfil, XP, revisão e progresso de cada curso, separados. Não tem conta nem servidor, e nada é enviado para lugar nenhum. Por isso o progresso não passa sozinho de um aparelho para outro, e some se você limpar os dados do site no navegador.

@@ -50,8 +50,22 @@ Uma aba com 23 tópicos de backend, nuvem, DevOps e arquitetura, cada um com exp
 
 ![Aba de módulos](docs/modulos.png)
 
-### 🤖 Correção com IA
-Nos desafios e nos tópicos há um campo "Explique com suas palavras". Você escreve sua explicação e a IA devolve nota, o que está certo e o que falta, comparando com o material de referência. Essa parte usa a API de IA do ambiente de artifacts do Claude, então ela aparece quando o app roda como artifact no Claude. Na versão do GitHub Pages ela fica escondida e o resto funciona normalmente.
+### 🔨 Construir comigo
+Nos desafios de código, o botão **Construir comigo** monta a solução linha a linha na sua frente, explica cada passo e às vezes para e pergunta qual é o próximo, para você pensar junto em vez de só copiar.
+
+### 💡 Lição ao errar
+Errou? Além da explicação, aparece uma lição curta do conceito por trás da questão, escolhida pelo assunto do desafio. As lições de cada ilha também ficam reunidas numa aba própria.
+
+### 🧭 Aprofundar a ilha e carreira por fase
+Cada ilha tem um painel **Aprofundar** com abas: visão geral, lições, e o que importa naquele módulo para quem é júnior, pleno ou sênior (o que saber, como provar que sabe, armadilhas, uma pergunta de entrevista e o sinal de que você chegou lá). Na aba de teoria, **Carreira por fase** resume o que se espera em cada etapa e liga cada fase aos tópicos e às ilhas.
+
+### 🙋 Perfil e avatares
+Nome, fase atual (júnior, pleno ou sênior), meta, foco e um avatar ilustrado escolhido entre vários estilos. A fase do perfil marca o "você está aqui" nos painéis de carreira.
+
+### 🤖 IA: correção e assistente
+Nos desafios e nos tópicos há um campo "Explique com suas palavras": a IA devolve nota, o que está certo e o que falta. Há também um **Assistente** lateral que sabe em qual desafio você está e se errou, e responde sobre o conteúdo aberto na tela. No app instalado no Mac ele pode usar a IA da Apple, rodando no próprio computador.
+
+Essas partes dependem do ambiente de artifacts do Claude ou do app para Mac. Na versão do GitHub Pages elas ficam escondidas e o resto funciona normalmente.
 
 ### 🔌 Curso em JSON plugável
 Todo o conteúdo (módulos, desafios, tópicos, níveis e projetos) está em [`curso.json`](curso.json), no formato `trilha-curso/1`. No menu, **Importar outro curso (JSON)** carrega outro arquivo no mesmo formato, com progresso salvo separado. Dá para montar uma trilha de qualquer curso sem mexer no código.
@@ -79,6 +93,14 @@ python3 -m http.server 8000
 ```
 
 O progresso fica salvo no `localStorage` do navegador.
+
+## Atualizando a versão do site
+
+O `index.html` e o `curso.json` deste repositório são gerados a partir do app completo pelo script [`ferramentas/publicar.py`](ferramentas/publicar.py), que aplica os ajustes da versão pública, esconde o que só funciona dentro do Claude e confere a saída antes de gravar:
+
+```bash
+python3 ferramentas/publicar.py caminho/do/app.html ajustes.json
+```
 
 ## Formato do curso
 

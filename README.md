@@ -18,7 +18,7 @@ Cada módulo do curso é uma ilha com bandeira, cor própria e contador de desaf
 ![Mapa de ilhas e trilha de desafios](docs/mapa.png)
 
 ### 🧩 10 formatos de desafio
-São 102 desafios em 10 formatos, cada um valendo um tanto de XP:
+São 135 desafios em 10 formatos, cada um valendo um tanto de XP:
 
 | Formato | O que você faz | XP |
 |---|---|---|
@@ -46,7 +46,7 @@ XP, nível, sequência de dias seguidos, um mapa de calor das últimas 18 semana
 ![Painel de progresso](docs/progresso.png)
 
 ### 📚 Módulos (teoria)
-Uma aba com 23 tópicos de backend, nuvem, DevOps e arquitetura, cada um com explicação, diagrama, código, caso real, armadilhas comuns e uma pergunta de entrevista. Cada tópico aponta para os desafios da trilha que praticam aquele assunto.
+Uma aba com 39 tópicos de backend, nuvem, DevOps e arquitetura (incluindo os grupos **Arquitetura a fundo**, com padrões de projeto, SOLID, hexagonal, DDD, microsserviços, cache e escala, e **AWS a fundo**, com infraestrutura global, EC2, S3, VPC, RDS, eventos, Well-Architected e um caminho de certificação), cada um com explicação, diagrama, código, caso real, armadilhas comuns e uma pergunta de entrevista. Cada tópico aponta para os desafios da trilha que praticam aquele assunto.
 
 ![Aba de módulos](docs/modulos.png)
 

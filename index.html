@@ -400,6 +400,8 @@ html.ia-open #iaFab{display:none}
 .ia-out{font:500 13px/1.55 "Geist Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:260px;overflow:auto}
 .ia-out[hidden]{display:none}
 @media(max-width:600px){#iaFab kbd{display:none}#iaFab{right:14px;bottom:14px}}
+@media(max-width:600px){.ia-hd{gap:6px;padding:12px 12px 10px}.ia-hd h2{font-size:16px}.ia-eng{white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis}#iaClr span{display:none}.ia-row textarea{font-size:16px}.ia-chips{-webkit-overflow-scrolling:touch}}
+html.iphone #ia{bottom:auto;height:var(--vvh,100dvh)}html.iphone .ia-ft{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 #ia .ia-pane.cfg{grid-template-rows:auto minmax(0,1fr)}
 #ia .ia-pane.cfg>.ia-ctx,#ia .ia-pane.cfg>.ia-log,#ia .ia-pane.cfg>.ia-ft{display:none}
 @media(min-width:1000px){html.ia-open .shell{margin-right:440px}html.ia-open .side2{max-width:264px}html.ia-open #deep .dpane{right:440px;width:min(940px,calc(100% - 440px))}html.ia-open #deep .shade{right:440px}html.ia-open #side .pane{width:min(1080px,calc(100% - 440px))}html.ia-open #side .shade{right:440px}html.ia-open .modal2{right:440px}html.ia-open #prog{right:440px}}
@@ -1589,7 +1591,9 @@ $('iaIn').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.
 if($('iaB'))$('iaB').onclick=()=>{if(typeof closeNav==='function')closeNav();iaOpen()};
 document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyA'){e.preventDefault();$('ia').classList.contains('on')?iaClose():iaOpen()}else if(e.key==='Escape'&&$('ia').classList.contains('on')&&$('ia').contains(document.activeElement))iaClose()});
 setInterval(()=>{document.documentElement.classList.toggle('ia-pan',!!iaView());const x=iaCtx();$('iaFab').classList.toggle('ia-err',!!(x&&x.err&&!x.dn));if($('ia').classList.contains('on')&&!IA.cfg&&!IA.busy&&iaSig()!==IA.sig)iaTop()},800);
-(async()=>{if(window.trilhaNativo){const hn=$('iaHint');if(hn)hn.textContent='Para ditar, toque no 🎤 do teclado do iPhone.';await iaAppleProbe();if($('ia').classList.contains('on')&&!IA.cfg)iaTop();return}const dk=await iaDesk();if(!dk?.childProcess)return;const fa=await iaFull();if(fa==='granted')await iaAppleProbe();else if(fa==='prompt'&&IA.via&&IA.pref!=='claude'){IA.need=true;if($('ia').classList.contains('on')&&!IA.cfg)iaRender()}iaKeys(false);if($('ia').classList.contains('on')&&!IA.cfg)iaTop()})();
+(async()=>{if(window.trilhaNativo){document.documentElement.classList.add('iphone');const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  const vv=window.visualViewport,ajVV=()=>{if(vv){document.documentElement.style.setProperty('--vvh',vv.height+'px');$('ia').style.top=vv.offsetTop+'px'}};if(vv){vv.addEventListener('resize',ajVV);vv.addEventListener('scroll',ajVV);ajVV()}
+  $('iaIn').placeholder='Pergunte sobre o desafio';const hn=$('iaHint');if(hn)hn.textContent='Para ditar, toque no 🎤 do teclado do iPhone.';await iaAppleProbe();if($('ia').classList.contains('on')&&!IA.cfg)iaTop();return}const dk=await iaDesk();if(!dk?.childProcess)return;const fa=await iaFull();if(fa==='granted')await iaAppleProbe();else if(fa==='prompt'&&IA.via&&IA.pref!=='claude'){IA.need=true;if($('ia').classList.contains('on')&&!IA.cfg)iaRender()}iaKeys(false);if($('ia').classList.contains('on')&&!IA.cfg)iaTop()})();
 /* ia: fim do bloco */
 
 /* bv: inicio (boas-vindas para quem abre pela primeira vez) */

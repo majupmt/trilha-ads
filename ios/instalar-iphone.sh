@@ -32,6 +32,7 @@ for d in json.load(open(sys.argv[1]))["result"]["devices"]:
     props = d.get("hardwareProperties", {})
     conn = d.get("connectionProperties", {})
     if props.get("platform") == "iOS" and props.get("deviceType") == "iPhone" \
+            and props.get("reality") == "physical" \
             and conn.get("pairingState") == "paired" and conn.get("tunnelState") != "unavailable":
         print(props.get("udid") or d["identifier"]); break
 ' "$list")"

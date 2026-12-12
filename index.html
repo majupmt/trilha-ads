@@ -492,9 +492,11 @@ html.app #ia .ia-hd{padding-top:14px}
   <section class="mapc sea"><div class="fig" id="wf"><svg id="world" role="img" aria-label="Mapa com as 10 ilhas do curso"></svg></div></section>
   <main>
     <div class="stage"><div><h2 id="mName"></h2><p id="mDisc"></p><span class="prov" id="mProv" hidden>Conteúdo provisório: o site da faculdade só mostra o nome deste módulo, então os temas vêm da grade anterior.</span></div></div>
+    <button class="pgbar" id="pgb" type="button" aria-expanded="false"><span class="pgt" id="pgt"></span><span class="pgm"><i id="pgf"></i></span><span class="pgv">Ver trilha ▾</span></button>
     <div class="trail" id="tf"><svg id="trail" role="img" aria-label="Estações do módulo"></svg></div>
     <article class="card" id="card"></article>
     <p class="foot"><span id="rodape"></span> Seu progresso fica salvo neste app.</p>
+<style>.pgbar,.mapT{display:none}.isl.breve{opacity:.5}@media(max-width:760px){.pgbar{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;width:100%;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font:inherit;color:inherit;text-align:left}.pgt{font-weight:600}.pgv{font-size:13px;color:var(--mut,#557)}.pgm{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.pgm i{display:block;height:100%;background:var(--mc);border-radius:9px}body:not(.trailOpen) #tf{display:none}.mapT{display:block;position:relative;margin:-16px 14px 4px auto;box-shadow:0 2px 6px #0003;z-index:2;border:0;border-radius:99px;padding:7px 12px;background:#ffffffe6;color:#0b2a31;font:600 13px Geist,sans-serif}#rodape{display:none}}</style>
   </main>
 </div>
 </div>
@@ -803,13 +805,13 @@ function header(){
   const st=streak().cur;revBtn();
   $('streak').textContent=st?`Sequência: ${st} ${st>1?'dias seguidos':'dia'}.`:'Complete um desafio hoje para começar sua sequência.';
   const m=mod(S.mod);document.documentElement.style.setProperty('--mc',m.c);document.documentElement.style.setProperty('--mt',m.t);
-  navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=!m.pv;
+  {const cs=inMod(S.mod),dn=cs.filter(c=>S.done[c.id]).length;$('pgt').textContent=`${dn} de ${cs.length} desafios nesta ilha`;$('pgf').style.width=(cs.length?dn/cs.length*100:0)+'%'}navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=!m.pv;
 }
 const route=(P,pad)=>{let d=`M${P[0].x} ${P[0].y}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.r===b.r)d+=` L${b.x} ${b.y}`;else{const o=a.r%2?-pad*.85:pad*.85;d+=` C${a.x+o} ${a.y} ${b.x+o} ${b.y} ${b.x} ${b.y}`}}return d};
 
 function drawWorld(){
   const f=$('wf'),W=f.clientWidth,nar=W<560,cols=nar?3:5,rows=Math.ceil(M.length/cols),rh=nar?106:150,pad=nar?44:76,H=rows*rh+10;
-  if(Math.abs(f.clientHeight-H)>1)f.style.height=H+'px';
+  if(!(nar&&!document.body.classList.contains('mapOpen'))&&Math.abs(f.clientHeight-H)>1)f.style.height=H+'px';
   const step=(W-pad*2)/(cols-1),R=Math.min(step*.3,rh*.27,46);
   const P=M.map((m,i)=>{const r=Math.floor(i/cols),k=i%cols,col=r%2?cols-1-k:k;return{x:pad+col*step,y:rh*.45+r*rh,r}});
   let s=hash('mar'),h='';
@@ -817,7 +819,7 @@ function drawWorld(){
   h+=`<circle cx="${P.length>2?(P[1].x+P[2].x)/2:W-pad}" cy="34" r="20" fill="#ffb199" opacity=".9"/>`;
   h+=`<path d="${route(P,pad)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/>`;
   h+=P.map((p,i)=>{const m=M[i],cs=inMod(m.id),dn=cs.filter(c=>S.done[c.id]).length,full=dn===cs.length,sel=m.id===S.mod,fx0=p.x-R*.2,fy=p.y-R*1.35;
-    return `<g class="isl" data-m="${m.id}" tabindex="0" role="button" aria-label="Módulo ${m.id} ${esc(m.n)}, ${dn} de ${cs.length}${m.pv?', provisório':''}">
+    return `<g class="isl${m.pv?' breve':''}" data-m="${m.id}" tabindex="0" role="button" aria-label="Módulo ${m.id} ${esc(m.n)}, ${dn} de ${cs.length}${m.pv?', provisório':''}">
     <ellipse cx="${p.x}" cy="${p.y+R*.42}" rx="${R*1.4}" ry="${R*.55}" fill="var(--deep)" opacity=".55"/>
     <ellipse class="sand" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.2}" ry="${R*.58}" fill="${m.pv?'#e6d3b4':'#f6d7a7'}"/>
     <ellipse cx="${p.x}" cy="${p.y}" rx="${R*.92}" ry="${R*.44}" fill="${m.pv?'#8fc2ad':'#5cc8a0'}"/>
@@ -828,11 +830,12 @@ function drawWorld(){
     <text x="${fx0+16}" y="${fy+16}" text-anchor="middle" font-family="Geist Mono,monospace" font-weight="600" font-size="12" fill="${m.t}">${m.id}</text>
     ${full?`<circle cx="${p.x+R*.95}" cy="${p.y-R*.7}" r="11" fill="#ff6b57" stroke="#c94534" stroke-width="2"/><path d="M${p.x+R*.95-5} ${p.y-R*.7} l3 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}
     <ellipse class="sel" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.55}" ry="${R*.85}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="${sel?1:0}"/>
-    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${nar?'':esc(m.sh)+(m.pv?'*':'')+' · '}${dn}/${cs.length}</text></g>`}).join('');
+    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${m.pv?(nar?'em breve':esc(m.sh)+' · em breve'):(nar?'':esc(m.sh)+' · ')+dn+'/'+cs.length}</text></g>`}).join('');
   const b=P[M.findIndex(m=>m.id===S.mod)];
   const bx=b.x+R*1.25+18>W?b.x-R*1.25:b.x+R*1.25;
   h+=`<g pointer-events="none" transform="translate(${bx} ${b.y-R*.15})"><g class="bob"><path d="M-16 0 h32 l-6 9 h-20 z" fill="#7a4a24"/><line x1="0" y1="0" x2="0" y2="-28" stroke="#5b3a1e" stroke-width="2.5"/><path d="M1 -27 l15 22 h-15 z" fill="#fff"/><path d="M-1 -24 l-11 19 h11 z" fill="#ff6b57"/></g></g>`;
-  const sv=$('world');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h;
+  const sv=$('world');const mini=nar&&!document.body.classList.contains('mapOpen');const r0=b.r;
+  if(mini){const mh=rh+4;if(Math.abs(f.clientHeight-mh)>1)f.style.height=mh+'px';sv.setAttribute('viewBox',`0 ${Math.max(0,r0*rh-2)} ${W} ${mh}`)}else sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h;
 }
 
 function drawTrail(){
@@ -855,6 +858,8 @@ function drawTrail(){
 }
 const roW=new ResizeObserver(()=>drawWorld());roW.observe($('wf'));
 const roT=new ResizeObserver(()=>drawTrail());roT.observe($('tf'));
+$('pgb').onclick=()=>{const o=document.body.classList.toggle('trailOpen');$('pgb').setAttribute('aria-expanded',o);$('pgb').lastChild.textContent=o?'Esconder trilha ▴':'Ver trilha ▾';drawTrail()};
+{const mb=document.createElement('button');mb.className='mapT';mb.type='button';mb.textContent='Mapa inteiro';document.querySelector('.mapc').after(mb);mb.onclick=()=>{const o=document.body.classList.toggle('mapOpen');mb.textContent=o?'Só minha ilha':'Mapa inteiro';drawWorld()}}
 const act=(sel,fn)=>e=>{const g=e.target.closest(sel);if(!g)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}fn(g)};
 const pickMod=g=>{surprise=false;reviewing=false;const id=g.dataset.m,c=nextIn(id)||inMod(id)[0];open(c.id)};
 const pickNode=g=>{surprise=false;reviewing=false;g.dataset.p?openProj(g.dataset.p):open(g.dataset.id)};

@@ -20,8 +20,9 @@ final class Navegador: NSObject, ObservableObject {
         let s = IAApple.status()
         if s == "ok" { return "Ligada. O assistente responde no próprio iPhone, sem internet." }
         if s.contains("NotEnabled") { return "Ative a Apple Intelligence em Ajustes › Apple Intelligence e Siri." }
-        if s.contains("NotReady") { return "A Apple Intelligence ainda está baixando o modelo. Tente de novo mais tarde." }
-        if s.hasPrefix("indisponivel") { return "Este iPhone não tem Apple Intelligence (precisa de iPhone 15 Pro ou mais novo). O resto da trilha funciona normalmente." }
+        if s.contains("NotReady") { return "A Apple Intelligence ainda está baixando o modelo (precisa de Wi-Fi). Tente de novo mais tarde." }
+        if s.contains("NotEligible") { return "Este iPhone não tem Apple Intelligence (precisa de iPhone 15 Pro ou mais novo). O resto da trilha funciona normalmente." }
+        if s.hasPrefix("indisponivel") { return "A Apple Intelligence está indisponível agora (\(s.dropFirst(14))). Confira em Ajustes › Apple Intelligence e Siri." }
         return "Precisa do iOS 26 ou mais novo. O resto da trilha funciona normalmente."
     }
 

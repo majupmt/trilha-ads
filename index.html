@@ -1405,8 +1405,9 @@ function iaPed(h){const t=h.slice(-5).map(m=>(m.role==='user'?'Estudante: ':'Ass
 async function iaClaudeRun(ins,h,onText){if(!SMP)throw{code:'claude_off'};
   const msgs=[{role:'user',content:ins+'\n\nUse o contexto acima nas respostas a seguir.'},{role:'assistant',content:'Certo, vou usar esse contexto.'},...h];
   const r=await SMP(msgs,{modelTier:'default',cache:false,signal:IA.ctl.signal,onText:({text})=>onText(text)});return r.text}
-function iaEngine(){if(IA.pref==='claude')return SMP?'claude':'off';if(IA.apple)return 'apple';if(IA.pref==='apple')return 'apple-off';return SMP?'claude':'off'}
-const iaErr=e=>{const c=e&&e.code;return c==='apple_unavailable'?'Apple Intelligence está desligada ou indisponível neste Mac':c==='rate_limited'?'muitas perguntas seguidas, espere um pouco':c==='session_expired'?'entre de novo no Claude':c==='not_granted'?'o uso do Claude não foi autorizado':(e&&e.message)?String(e.message).slice(0,160):'falha desconhecida'};
+/* no iPhone não existe Claude: a preferência "claude" que vem do Mac pelo sync é ignorada */
+function iaEngine(){if(IA.pref==='claude'&&SMP)return 'claude';if(IA.apple)return 'apple';if(IA.pref==='apple'&&!window.trilhaNativo)return 'apple-off';return SMP?'claude':'off'}
+const iaErr=e=>{const c=e&&e.code;if(window.trilhaNativo&&e&&e.message)return String(e.message).slice(0,240);return c==='apple_unavailable'?'Apple Intelligence está desligada ou indisponível neste Mac':c==='rate_limited'?'muitas perguntas seguidas, espere um pouco':c==='session_expired'?'entre de novo no Claude':c==='not_granted'?'o uso do Claude não foi autorizado':(e&&e.message)?String(e.message).slice(0,160):'falha desconhecida'};
 
 /* interface */
 function iaFmt(t){let h=esc(t);h=h.replace(/```[a-zA-Z]*\n?([\s\S]*?)```/g,(_,c)=>'<pre>'+c.replace(/\n$/,'')+'</pre>').replace(/<\/pre>\n/g,'</pre>').replace(/\n<pre>/g,'<pre>');
@@ -1446,12 +1447,12 @@ async function iaSend(text,label){text=String(text||'').trim();if(!text||IA.busy
   IA.log.push({r:'u',t:label?label:text,q:label?text:undefined});const h=iaHist(10);if(label)h[h.length-1].content=h[h.length-1].content.replace(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),text);
   iaRender();IA.busy=true;$('iaSend').textContent='Parar';$('iaIn').value='';
   const lg=$('iaLog'),th=document.createElement('div');th.className='ia-think';th.innerHTML='<i></i><i></i><i></i><span>Pensando…</span>';lg.append(th);lg.scrollTop=lg.scrollHeight;
-  const x=iaCtx(),v=iaView(),eng=iaEngine();let out='',used=eng,note='';IA.ctl=new AbortController();
-  try{if(eng==='off'&&window.trilhaNativo){IA.log.push({r:'s',t:'A IA da Apple não está disponível neste iPhone. Toque em ⚙ para ver o motivo.'});return}
+  const x=iaCtx(),v=iaView();if(window.trilhaNativo&&!IA.apple)await iaAppleProbe().catch(()=>{});const eng=iaEngine();let out='',used=eng,note='';IA.ctl=new AbortController();
+  try{if(eng==='off'&&window.trilhaNativo){IA.log.push({r:'s',t:'A IA da Apple ainda não está pronta neste iPhone. '+iaNatMsg(IA.nativo)});return}
     if(eng==='off'){IA.log.push({r:'s',t:'Nenhuma IA disponível aqui. Abra a configuração (⚙) para ligar a IA da Apple, ou use o app dentro do Claude.'});return}
     if(eng==='apple-off'){IA.log.push({r:'s',t:'A IA da Apple ainda não está pronta neste Mac. Abra a configuração (⚙) e siga o passo a passo, ou escolha o Claude.'});return}
     if(eng==='apple'){th.querySelector('span').textContent='IA da Apple pensando…';
-      try{out=await iaAppleRun(iaIns(x,true,v),iaPed(h))}catch(e){if(IA.pref==='apple'||!SMP)throw e;note=`A IA da Apple não respondeu (${iaErr(e)}). Respondi com o Claude.`;used='claude'}}
+      try{out=await iaAppleRun(iaIns(x,true,v),iaPed(h)).catch(e=>{if(e&&e.code==='apple_long')return iaAppleRun(iaIns(x,true,null),iaPed(h.slice(-1)));throw e})}catch(e){if(IA.pref==='apple'||!SMP)throw e;note=`A IA da Apple não respondeu (${iaErr(e)}). Respondi com o Claude.`;used='claude'}}
     if(used==='claude'){let bub=null;out=await iaClaudeRun(iaIns(x,false,v),h,t=>{if(!bub){th.remove();bub=document.createElement('div');bub.className='ia-m a';lg.append(bub)}bub.innerHTML=iaFmt(t);lg.scrollTop=lg.scrollHeight})}
     if(note)IA.log.push({r:'s',t:note});
     IA.log.push({r:'a',t:String(out||'').trim()||'(resposta vazia)',e:used})}
@@ -1517,14 +1518,20 @@ async function iaBuild(log){const dk=IA.dk,home=await dk.os.homedir(),dir=home+'
   try{return await iaAppleRun('Responda em uma frase curta, em português do Brasil.','Diga que a conexão com o Trilha ADS está funcionando.')}finally{clearInterval(tk)}}
 
 /* tela de configuração */
-async function iaCfgIphone(el){await iaAppleProbe();const s=IA.nativo||'';
-  const msg=s==='ok'?'A IA da Apple está ligada neste iPhone. As respostas são geradas no próprio aparelho, sem internet.'
-    :/NotEnabled/i.test(s)?'Ative a Apple Intelligence em Ajustes › Apple Intelligence e Siri e volte aqui.'
-    :/NotReady/i.test(s)?'A Apple Intelligence ainda está baixando o modelo. Tente de novo daqui a pouco.'
-    :/^indisponivel/.test(s)?'Este iPhone não tem Apple Intelligence (precisa de iPhone 15 Pro ou mais novo).'
-    :'A IA da Apple precisa do iOS 26 ou mais novo.';
-  el.innerHTML=`<div class="ia-m sys">${esc(msg)}</div><p><button type="button" class="ia-act go" id="iaNatAj">Sincronizar com o Mac</button></p>`;
-  $('iaNatAj').onclick=()=>window.trilhaNativo.ajustes()}
+function iaNatMsg(s){s=String(s||'');
+  return s==='ok'?'A IA da Apple está ligada neste iPhone. As respostas são geradas no próprio aparelho, sem internet.'
+    :/NotEnabled/i.test(s)?'Ligue em Ajustes › Apple Intelligence e Siri › Apple Intelligence, espere o download terminar e volte aqui.'
+    :/NotReady/i.test(s)?'A Apple Intelligence ainda está baixando o modelo (precisa de Wi-Fi e bateria acima de 20%, ou o iPhone carregando). Tente de novo daqui a pouco.'
+    :/NotEligible/i.test(s)?'Este iPhone não tem Apple Intelligence (precisa de iPhone 15 Pro ou mais novo).'
+    :/^indisponivel/.test(s)?'A Apple Intelligence está indisponível agora ('+s.replace(/^indisponivel:?\s*/,'')+'). Confira em Ajustes › Apple Intelligence e Siri.'
+    :s==='antigo'?'A IA da Apple precisa do iOS 26 ou mais novo.'
+    :'Não consegui falar com a IA do iPhone. Feche o app e abra de novo.'}
+async function iaCfgIphone(el){await iaAppleProbe();const s=IA.nativo||'',ok=s==='ok';
+  el.innerHTML=`<div class="ia-m sys">${esc(iaNatMsg(s))}</div><p>${ok?'':'<button type="button" class="ia-act go" id="iaNatDe">Verificar de novo</button> '}${ok?'<button type="button" class="ia-act go" id="iaNatT">Testar agora</button> ':''}<button type="button" class="ia-act" id="iaNatAj">Sincronizar com o Mac</button></p><div class="ia-m sys" id="iaNatR" hidden></div>`;
+  $('iaNatAj').onclick=()=>window.trilhaNativo.ajustes();
+  if($('iaNatDe'))$('iaNatDe').onclick=()=>iaCfgIphone(el);
+  if($('iaNatT'))$('iaNatT').onclick=async()=>{const r=$('iaNatR'),b=$('iaNatT');b.disabled=true;r.hidden=false;r.textContent='Testando…';
+    try{r.textContent='Funcionou: '+await iaAppleRun('Responda em uma frase curta, em português do Brasil.','Diga que a conexão com o Trilha ADS está funcionando.')}catch(e){r.textContent='Falhou: '+iaErr(e)}finally{b.disabled=false}}}
 async function iaCfg(){const el=$('iaSet');if(window.trilhaNativo)return iaCfgIphone(el);const dk=await iaDesk(),inApp=!!dk?.childProcess;
   const inst=!inApp&&dk?.install?await dk.install.state().catch(()=>'unavailable'):'unavailable';
   const full=inApp?await iaFull():'app';if(full==='granted')await iaAppleProbe();

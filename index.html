@@ -82,6 +82,8 @@ button{font-family:inherit}
 .tests li{padding:8px 12px;border-radius:10px;background:var(--soft);font-weight:600;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tests li.y{background:color-mix(in srgb,var(--ok) 18%,var(--panel))}.tests li.x{background:color-mix(in srgb,var(--bad) 15%,var(--panel))}
 pre.code{overflow-x:auto;font:14px/1.7 "Geist Mono",ui-monospace,monospace;background:#0b2a31;color:#d8ecea;padding:14px 16px;border-radius:14px;margin:0 0 16px}
+.kb{grid-column:1/-1;display:none;gap:6px;overflow-x:auto;padding:8px;background:#07222a;border-top:1px solid #1d4a52;-webkit-overflow-scrolling:touch;scrollbar-width:none}.kb::-webkit-scrollbar{display:none}.kb button{flex:0 0 auto;min-width:38px;height:38px;padding:0 10px;border:0;border-radius:9px;background:#1d4a52;color:#e8f4f1;font:600 16px "Geist Mono",ui-monospace,monospace;-webkit-user-select:none;user-select:none;touch-action:manipulation}.kb button:active{background:#7ee0c3;color:#0b2a31}
+@media(pointer:coarse){.kb{display:flex}.ed{font-size:16px}.gap{font-size:16px}}
 .gap{font:700 14px "Geist Mono",ui-monospace,monospace;width:9ch;background:#7ee0c322;color:#7ee0c3;border:0;border-bottom:2px solid #7ee0c3;padding:2px 4px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opts.one{grid-template-columns:minmax(0,1fr)}
@@ -884,15 +886,20 @@ function hl(code,lang){
   while((mt=rx.exec(code))){out+=esc(code.slice(last,mt.index));const cls=lang==='css'?(mt[1]?'c':mt[2]?'f':mt[3]?'p':'n'):(mt[1]?'c':mt[2]?'s':mt[3]?'k':mt[4]?'n':'f');out+=`<span class="${cls}">${esc(mt[0])}</span>`;last=mt.index+mt[0].length;if(!mt[0].length)rx.lastIndex++}
   return out+esc(code.slice(last))+'\n';
 }
-const edHTML=file=>`<div class="ed"><div class="bar"><i></i><i></i><i></i>${file}</div><div class="gut" id="gut"></div><div class="area"><pre id="hlp"></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div></div>`;
+const edHTML=file=>`<div class="ed"><div class="bar"><i></i><i></i><i></i>${file}</div><div class="gut" id="gut"></div><div class="area"><pre id="hlp"></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" inputmode="text" enterkeyhint="enter" aria-label="Editor de código"></textarea></div><div class="kb" id="kb" aria-label="Símbolos de código">${KB.map(k=>`<button type="button" tabindex="-1" data-k="${esc(k[1])}" aria-label="${esc(k[2]||k[0])}">${esc(k[0])}</button>`).join('')}</div></div>`;
+/* digitar codigo no celular: desfaz aspas curvas, travessao e reticencias do iOS */
+const KB=[['⇥','  ','Tab'],['{','{'],['}','}'],['(','('],[')',')'],['[','['],[']',']'],[';',';'],['=','='],['"','"'],["'","'"],['`','`'],['<','<'],['>','>'],['=>','=>'],['.','.'],[',',','],[':',':'],['+','+'],['-','-'],['*','*'],['/','/'],['!','!'],['&','&'],['|','|'],['$','$'],['_','_'],['#','#'],['←','L','Cursor para a esquerda'],['→','R','Cursor para a direita']];
+const codeNorm=s=>String(s).replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g,'"').replace(/[\u2018\u2019\u201A\u201B\u2032]/g,"'").replace(/\u2014/g,'--').replace(/\u2013/g,'-').replace(/\u2026/g,'...').replace(/[\u00A0\u202F]/g,' ');
+function fixTyping(el){const v=el.value,n=codeNorm(v);if(n===v)return;const p=codeNorm(v.slice(0,el.selectionStart)).length;el.value=n;try{el.setSelectionRange(p,p)}catch(e){}}
 function bindEd(c,lang,onInput){
   const ed=$('ed'),pre=$('hlp'),gut=$('gut');
   const sync=()=>{pre.innerHTML=hl(ed.value,lang);gut.textContent=ed.value.split('\n').map((_,i)=>i+1).join('\n')};
   ed.value=c.start;sync();
-  ed.addEventListener('input',()=>{sync();onInput&&onInput()});
+  ed.addEventListener('input',()=>{fixTyping(ed);sync();onInput&&onInput()});
+  const kb=$('kb');if(kb){kb.addEventListener('mousedown',e=>e.preventDefault());kb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,a=ed.selectionStart,z=ed.selectionEnd;if(k==='L'||k==='R'){const q=k==='L'?Math.max(0,a-1):Math.min(ed.value.length,z+1);ed.setSelectionRange(q,q)}else ed.setRangeText(k,a,z,'end');ed.focus({preventScroll:true});if(k!=='L'&&k!=='R')ed.dispatchEvent(new Event('input'))})}
   ed.addEventListener('scroll',()=>{pre.style.transform=`translate(${-ed.scrollLeft}px,${-ed.scrollTop}px)`;gut.scrollTop=ed.scrollTop});
   ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ed.setRangeText('  ',ed.selectionStart,ed.selectionEnd,'end');sync()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('vf').click()}});
-  return{get:()=>ed.value,set:v=>{ed.value=v;sync()}};
+  return{get:()=>codeNorm(ed.value),set:v=>{ed.value=v;sync()}};
 }
 function exec(code,palco,name){
   const logs=[],ol=console.log;console.log=(...a)=>{logs.push(a.map(v=>typeof v==='string'?v:JSON.stringify(v)).join(' '));ol(...a)};
@@ -915,7 +922,7 @@ function open(id){
   clearInterval(timer);missed=false;projView=false;const c=C.find(x=>x.id===id);S.cur=id;S.mod=c.m;tmp={};save();header();drawWorld();drawTrail();
   const idx=inMod(c.m).indexOf(c)+1,fut=M.findIndex(m=>m.id===c.m)>0;let body='',foot='';
   if(c.t==='quiz')body=`<p class="task">${esc(c.q)}</p>${c.code?`<pre class="code">${hl(c.code,'js')}</pre>`:''}<div class="opts">${shuf(c.o.map((o,k)=>[o,k]),c.id).map(([o,k])=>`<button class="opt" data-k="${k}"><code>${esc(o)}</code></button>`).join('')}</div><div id="why"></div>`;
-  if(c.t==='lac'){body=`<p class="task">${c.q}</p><pre class="code">${hl(c.code,'js').replace('____','<input class="gap" id="gap" aria-label="Lacuna" autocomplete="off" autocapitalize="off" spellcheck="false">')}</pre><div id="why"></div>`;foot='<button class="btn go" id="vf">Verificar</button>'}
+  if(c.t==='lac'){body=`<p class="task">${c.q}</p><pre class="code">${hl(c.code,'js').replace('____','<input class="gap" id="gap" aria-label="Lacuna" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">')}</pre><div id="why"></div>`;foot='<button class="btn go" id="vf">Verificar</button>'}
   if(c.t==='css'||c.t==='js'){body=`<p class="task">${c.q}</p><div class="duo"><div><p class="lab">${c.t==='css'?'Editor · CSS (o resultado muda enquanto você digita)':'Editor · JavaScript (o elemento palco é a área ao lado)'}</p>${edHTML(c.t==='css'?'estilo.css':'script.js')}</div><div><p class="lab">Resultado</p><div class="prev" id="pv"></div>${c.t==='js'?'<div class="cons" id="cons"><b>Console</b></div>':''}</div></div>`;foot='<button class="btn go" id="vf">Rodar e verificar</button><button class="btn" id="rs">Recomeçar</button>'}
   if(c.t==='fn'){body=`<p class="task">${c.q}</p><div class="duo"><div><p class="lab">Editor · JavaScript</p>${edHTML('solucao.js')}</div><div><p class="lab">Testes</p><ul class="tests" id="tl">${c.tests.map(([a,e])=>`<li><code>${esc(c.name)}(${esc(a.map(v=>JSON.stringify(v)).join(', '))})</code><span>espera ${esc(JSON.stringify(e))}</span></li>`).join('')}</ul><div class="cons" id="cons"><b>Console</b></div></div></div>`;foot='<button class="btn go" id="vf">Rodar testes</button><button class="btn" id="rs">Recomeçar</button>'}
   if(c.t==='hunt')body=`<p class="task">${esc(c.q)}</p><div class="duo"><div class="mock" id="mk">${HM}</div><div><p class="lab">Encontrados: <span id="hc">0</span> de ${HN}</p><ul id="hl" style="margin:0;padding-left:20px"></ul></div></div>`;
@@ -932,7 +939,7 @@ function open(id){
   $('nx2').onclick=()=>$('surp').click();
   const opts=[...$c.querySelectorAll('.opt')];
   if(c.t==='quiz')opts.forEach(b=>b.onclick=()=>{if(+b.dataset.k===c.a){b.classList.add('right');opts.forEach(x=>x.disabled=true);$('why').innerHTML=`<p class="why">${c.w}</p>`;win('Isso!')}else{b.classList.add('wrong');b.disabled=true;fb('Não é essa. Tente outra.',0)}});
-  if(c.t==='lac'){const g=$('gap'),go=()=>{if(c.ans.includes(g.value.trim().toLowerCase())){g.disabled=true;$('why').innerHTML=`<p class="why">${c.w}</p>`;win('Encaixou!')}else fb(g.value.trim()?`"${g.value.trim()}" não encaixa. Tente de novo.`:'Escreva algo na lacuna.',g.value.trim()?0:2)};$('vf').onclick=go;g.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+  if(c.t==='lac'){const g=$('gap'),go=()=>{fixTyping(g);if(c.ans.map(a=>codeNorm(a).toLowerCase()).includes(g.value.trim().toLowerCase())){g.disabled=true;$('why').innerHTML=`<p class="why">${c.w}</p>`;win('Encaixou!')}else fb(g.value.trim()?`"${g.value.trim()}" não encaixa. Tente de novo.`:'Escreva algo na lacuna.',g.value.trim()?0:2)};$('vf').onclick=go;g.addEventListener('input',()=>fixTyping(g));g.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
   if(c.t==='css'||c.t==='js'){const E=bindEd(c,c.t,()=>{if(c.t==='css')stage(c,E.get(),false)});stage(c,E.get(),false);tmp.setCode=v=>{E.set(v);stage(c,v,false)};
     $('vf').onclick=()=>{const r=stage(c,E.get(),true);if(c.t==='js')showLogs(r.logs,r.err);if(r.err)return fb('Erro no código: '+r.err,0);let res;try{res=c.ck(r.root)}catch(e){res=[0,'Algo quebrou na verificação: '+e.message]}res[0]?win(res[1]):fb(res[1],0)};$('rs').onclick=()=>{E.set(c.start);stage(c,c.start,false);fb('',1)}}
   if(c.t==='fn'){const E=bindEd(c,'js');tmp.setCode=E.set;

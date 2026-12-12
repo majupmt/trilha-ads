@@ -3108,6 +3108,155 @@
       "id": "2A-10"
     },
     {
+      "m": "2A",
+      "t": "quiz",
+      "h": "Qual é o padrão?",
+      "q": "O app precisa calcular frete por Correios, motoboy ou retirada, e amanhã vai entrar uma transportadora nova. Qual padrão evita um <code>switch</code> que cresce sem parar?",
+      "o": [
+        "Singleton",
+        "Strategy",
+        "Observer",
+        "Decorator"
+      ],
+      "a": 1,
+      "w": "Strategy: cada regra vira um objeto ou função com a mesma assinatura, guardada num mapa. Regra nova entra sem mexer nas antigas.",
+      "id": "2A-20",
+      "d": [
+        "O problema é escolher entre algoritmos intercambiáveis.",
+        "O nome do padrão em inglês é \"estratégia\"."
+      ]
+    },
+    {
+      "m": "2A",
+      "t": "pares",
+      "h": "Padrões no seu dia a dia",
+      "id": "2A-21",
+      "p": [
+        [
+          "addEventListener",
+          "Observer: quem quer saber se inscreve"
+        ],
+        [
+          "Middleware do Express",
+          "Chain of Responsibility: cada um passa adiante"
+        ],
+        [
+          "doGateway(resposta)",
+          "Adapter: converte a interface de fora"
+        ],
+        [
+          "withRetry(fn)",
+          "Decorator: embrulha e acrescenta comportamento"
+        ],
+        [
+          "criarConexao(tipo)",
+          "Factory: decide qual objeto criar"
+        ]
+      ],
+      "d": [
+        "Você já usa vários padrões sem saber o nome.",
+        "Pense: quem embrulha? quem traduz? quem avisa?"
+      ]
+    },
+    {
+      "m": "2A",
+      "t": "rel",
+      "h": "Relâmpago dos padrões",
+      "id": "2A-22",
+      "s": [
+        [
+          "Repository esconde o banco atrás de métodos como buscarPorId",
+          1
+        ],
+        [
+          "Singleton facilita os testes",
+          0,
+          "Singleton é estado global: dificulta isolar testes."
+        ],
+        [
+          "Em JS, uma Strategy pode ser só uma função",
+          1
+        ],
+        [
+          "Todo projeto deveria usar todos os padrões do livro",
+          0,
+          "Padrão é ferramenta para um problema que já existe."
+        ],
+        [
+          "Adapter protege seu código de mudanças numa API externa",
+          1
+        ],
+        [
+          "Observer acopla fortemente quem avisa a quem reage",
+          0,
+          "É o contrário: quem avisa não sabe quem está ouvindo."
+        ]
+      ],
+      "d": [
+        "Pense no problema que cada padrão resolve.",
+        "Observer e Adapter existem justamente para reduzir acoplamento."
+      ]
+    },
+    {
+      "m": "2A",
+      "t": "quiz",
+      "h": "Qual letra foi quebrada?",
+      "q": "A classe <code>Relatorio</code> busca dados no banco, calcula impostos, gera PDF e envia por e-mail. Qual princípio SOLID ela mais fere?",
+      "o": [
+        "S: responsabilidade única",
+        "L: substituição de Liskov",
+        "I: segregação de interfaces",
+        "O: aberto/fechado"
+      ],
+      "a": 0,
+      "w": "Ela tem quatro motivos para mudar (banco, regra fiscal, layout, e-mail). Separe em partes com um dono cada e um serviço que orquestra.",
+      "id": "2A-23",
+      "d": [
+        "Conte quantos motivos diferentes fariam essa classe mudar.",
+        "Se a descrição tem vários \"e\", desconfie."
+      ]
+    },
+    {
+      "m": "2A",
+      "t": "sep",
+      "h": "Ajuda ou atrapalha o teste?",
+      "id": "2A-24",
+      "b": [
+        "Facilita testar",
+        "Dificulta testar"
+      ],
+      "i": [
+        [
+          "Receber o repositório pelo construtor",
+          0
+        ],
+        [
+          "Criar a conexão com o banco dentro do método",
+          1
+        ],
+        [
+          "Regra de negócio numa função pura",
+          0
+        ],
+        [
+          "Ler process.env no meio da regra",
+          1
+        ],
+        [
+          "Depender de uma interface Notificador",
+          0
+        ],
+        [
+          "Chamar fetch direto dentro da entidade",
+          1
+        ]
+      ],
+      "d": [
+        "Inversão de dependência: quem precisa recebe, não cria.",
+        "Tudo que toca rede, banco ou ambiente dentro da regra precisa de mock pesado."
+      ]
+    },
+    {
       "m": "2B",
       "t": "fn",
       "h": "Filtro tipo SQL",
@@ -3670,6 +3819,315 @@
       "id": "3B-7"
     },
     {
+      "m": "3B",
+      "t": "order",
+      "h": "Do centro para fora",
+      "id": "3B-20",
+      "q": "Ordene as camadas da hexagonal do centro (domínio) para fora.",
+      "items": [
+        "Entidades e regras do domínio",
+        "Casos de uso",
+        "Portas (interfaces)",
+        "Adaptadores (HTTP, Postgres, S3)",
+        "Frameworks e drivers"
+      ],
+      "d": [
+        "As dependências apontam para dentro: o centro não conhece ninguém.",
+        "Framework é o detalhe mais externo."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "Onde mora a regra?",
+      "q": "Regra: \"pedido acima de R$ 200 tem frete grátis\". Onde ela deve ficar numa arquitetura hexagonal?",
+      "o": [
+        "No controller da rota HTTP",
+        "Numa trigger do Postgres",
+        "No domínio (entidade Pedido ou serviço de domínio)",
+        "No front, para responder mais rápido"
+      ],
+      "a": 2,
+      "w": "Regra de negócio fica no domínio, testável sem HTTP nem banco. O controller só traduz a requisição; o front pode repetir a regra para exibir, mas a fonte da verdade é o backend.",
+      "id": "3B-21",
+      "d": [
+        "Qual camada não depende de framework nem de banco?",
+        "Pense onde você testaria essa regra em milissegundos."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "sep",
+      "h": "Entidade ou value object?",
+      "id": "3B-22",
+      "b": [
+        "Entidade (tem identidade)",
+        "Value object (vale pelo valor)"
+      ],
+      "i": [
+        [
+          "Pedido #4821",
+          0
+        ],
+        [
+          "Dinheiro (R$ 19,90)",
+          1
+        ],
+        [
+          "Cliente com CPF",
+          0
+        ],
+        [
+          "Endereço de entrega",
+          1
+        ],
+        [
+          "Conta bancária",
+          0
+        ],
+        [
+          "Período (início e fim)",
+          1
+        ]
+      ],
+      "d": [
+        "Pergunta-chave: dois com os mesmos dados são a mesma coisa?",
+        "Duas notas de R$ 10 são iguais; dois clientes com o mesmo nome não."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "Contexto delimitado",
+      "q": "Numa loja, \"Produto\" no Catálogo tem fotos e descrição; no Estoque tem quantidade e posição no galpão. O que o DDD recomenda?",
+      "o": [
+        "Uma classe Produto única com todos os campos",
+        "Um modelo de Produto em cada contexto, ligados pelo id",
+        "Apagar um dos dois",
+        "Herança: ProdutoCatalogo extends ProdutoEstoque"
+      ],
+      "a": 1,
+      "w": "Cada bounded context tem seu modelo com o vocabulário dele. Eles conversam pelo id e por eventos, sem um modelo gigante compartilhado.",
+      "id": "3B-23",
+      "d": [
+        "A mesma palavra pode ter sentidos diferentes em áreas diferentes.",
+        "O DDD evita o \"modelo de 80 campos\" que serve a todos e a ninguém."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "Monolito distribuído",
+      "q": "Uma equipe separou o sistema em 8 serviços, mas todos leem e escrevem nas mesmas tabelas e precisam ser publicados juntos. O que isso é?",
+      "o": [
+        "Microsserviços bem feitos",
+        "Um monolito distribuído: o pior dos dois mundos",
+        "Arquitetura serverless",
+        "Um monolito modular"
+      ],
+      "a": 1,
+      "w": "Banco compartilhado e deploy em conjunto anulam as vantagens (independência) e mantêm os custos (rede, falhas parciais). Cada serviço deveria ser dono dos seus dados.",
+      "id": "3B-24",
+      "d": [
+        "Qual a principal vantagem de microsserviços? Ela existe aqui?",
+        "Serviços que precisam subir juntos não são independentes."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "sep",
+      "h": "Monolito modular ou microsserviços?",
+      "id": "3B-25",
+      "b": [
+        "Monolito modular",
+        "Microsserviços"
+      ],
+      "i": [
+        [
+          "Startup com 4 devs validando o produto",
+          0
+        ],
+        [
+          "20 times publicando várias vezes ao dia sem esperar os outros",
+          1
+        ],
+        [
+          "Precisa de transação entre pedido e estoque",
+          0
+        ],
+        [
+          "Um pedaço precisa escalar 100x mais que o resto",
+          1
+        ],
+        [
+          "Ainda não tem CI/CD nem logs centralizados",
+          0
+        ],
+        [
+          "Um módulo precisa de outra linguagem (ML em Python)",
+          1
+        ]
+      ],
+      "d": [
+        "Microsserviço resolve problemas de organização e escala desigual.",
+        "Sem plataforma madura, distribuir só aumenta a dor."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "sep",
+      "h": "Síncrono ou assíncrono?",
+      "id": "3B-26",
+      "b": [
+        "Síncrono (espera a resposta)",
+        "Assíncrono (fila ou evento)"
+      ],
+      "i": [
+        [
+          "Validar o cupom antes de mostrar o total",
+          0
+        ],
+        [
+          "Enviar e-mail de confirmação",
+          1
+        ],
+        [
+          "Consultar o saldo na tela",
+          0
+        ],
+        [
+          "Gerar a nota fiscal",
+          1
+        ],
+        [
+          "Login com usuário e senha",
+          0
+        ],
+        [
+          "Atualizar o painel de analytics",
+          1
+        ]
+      ],
+      "d": [
+        "A pessoa precisa do resultado para continuar? Então é síncrono.",
+        "O que pode terminar alguns segundos depois vai para fila."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "Retry com cuidado",
+      "q": "O serviço de pagamento está lento. Qual estratégia de retry é a mais segura?",
+      "o": [
+        "Repetir imediatamente até dar certo",
+        "Retry com backoff exponencial, jitter, limite de tentativas e chave de idempotência",
+        "Nunca repetir nada",
+        "Repetir 100 vezes em paralelo para ganhar tempo"
+      ],
+      "a": 1,
+      "w": "Backoff e jitter não martelam quem já está mal, o limite evita loop infinito e a chave de idempotência garante que a cobrança não duplica se a primeira tentativa tiver funcionado.",
+      "id": "3B-27",
+      "d": [
+        "Quem está lento piora quando recebe mais chamadas.",
+        "E se a primeira tentativa funcionou, mas a resposta se perdeu?"
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "order",
+      "h": "Cache-aside passo a passo",
+      "id": "3B-28",
+      "q": "Coloque em ordem uma leitura com cache-aside quando a chave NÃO está no cache.",
+      "items": [
+        "Procura a chave no Redis",
+        "Não encontra (miss)",
+        "Lê do banco",
+        "Grava no Redis com TTL",
+        "Devolve a resposta"
+      ],
+      "d": [
+        "O cache é consultado primeiro; o banco só no miss.",
+        "Antes de responder, guarda para a próxima vez."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "rel",
+      "h": "Relâmpago do cache",
+      "id": "3B-29",
+      "s": [
+        [
+          "Todo cache deveria ter TTL",
+          1
+        ],
+        [
+          "Ao atualizar o banco, é mais seguro apagar a chave do cache",
+          1
+        ],
+        [
+          "Cache resolve qualquer lentidão de banco",
+          0,
+          "Às vezes falta só um índice. Meça antes."
+        ],
+        [
+          "Cache-Control: max-age=60 permite guardar a resposta por 60 segundos",
+          1
+        ],
+        [
+          "Cache stampede é quando o cache enche",
+          0,
+          "É quando uma chave popular expira e muitas requisições vão ao banco juntas."
+        ],
+        [
+          "Dado de um usuário pode ir numa chave compartilhada",
+          0,
+          "Risco de mostrar dado de uma pessoa para outra."
+        ]
+      ],
+      "d": [
+        "Lembre: guardar é fácil, invalidar é difícil.",
+        "Stampede é sobre expiração ao mesmo tempo."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "Pronto para escalar?",
+      "q": "Ao subir uma segunda instância da API, os usuários começaram a ser deslogados aleatoriamente. Qual a causa mais provável?",
+      "o": [
+        "O banco está lento",
+        "A sessão está guardada na memória de cada instância",
+        "Faltou HTTPS",
+        "O load balancer está quebrado"
+      ],
+      "a": 1,
+      "w": "Cada instância tem sua memória; o balanceador alterna entre elas. Sessão vai para Redis ou JWT, e a aplicação fica stateless.",
+      "id": "3B-30",
+      "d": [
+        "O que muda quando a requisição cai em outra máquina?",
+        "Escala horizontal exige app sem estado."
+      ]
+    },
+    {
+      "m": "3B",
+      "t": "quiz",
+      "h": "CAP na prática",
+      "q": "Durante uma falha de rede entre data centers, o sistema de saldo bancário deve...",
+      "o": [
+        "Responder sempre, mesmo com saldo possivelmente desatualizado",
+        "Recusar ou adiar operações que não consegue confirmar, para não mostrar saldo errado",
+        "Apagar as réplicas",
+        "Ignorar: CAP só vale para NoSQL"
+      ],
+      "a": 1,
+      "w": "Dinheiro pede consistência (CP): melhor indisponível por alguns instantes do que permitir gastar duas vezes. Já um carrinho ou curtidas aceitam disponibilidade com consistência eventual (AP).",
+      "id": "3B-31",
+      "d": [
+        "Em uma partição, é consistência ou disponibilidade.",
+        "O que é pior para um banco: ficar fora um minuto ou deixar gastar o mesmo dinheiro duas vezes?"
+      ]
+    },
+    {
       "m": "4A",
       "t": "sep",
       "h": "Container ou máquina virtual?",
@@ -3799,6 +4257,444 @@
         "Imagem = classe, container = objeto. Build roda uma vez; o container roda muitas."
       ],
       "id": "4A-8"
+    },
+    {
+      "m": "4A",
+      "t": "sep",
+      "h": "Responsabilidade compartilhada",
+      "id": "4A-20",
+      "b": [
+        "AWS cuida",
+        "Você cuida"
+      ],
+      "i": [
+        [
+          "Segurança física do data center",
+          0
+        ],
+        [
+          "Permissões no IAM",
+          1
+        ],
+        [
+          "Hardware e rede física",
+          0
+        ],
+        [
+          "Criptografar os dados do bucket",
+          1
+        ],
+        [
+          "Virtualização por baixo da EC2",
+          0
+        ],
+        [
+          "Atualizar o sistema operacional da sua EC2",
+          1
+        ],
+        [
+          "Regras do security group",
+          1
+        ]
+      ],
+      "d": [
+        "A AWS cuida da segurança DA nuvem; você, da segurança NA nuvem.",
+        "Tudo que você configura é seu."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "pares",
+      "h": "Infraestrutura global",
+      "id": "4A-21",
+      "p": [
+        [
+          "Região",
+          "Área geográfica com várias zonas (ex.: sa-east-1)"
+        ],
+        [
+          "Zona de disponibilidade",
+          "Um ou mais data centers isolados dentro da região"
+        ],
+        [
+          "Edge location",
+          "Ponto da CDN perto do usuário"
+        ],
+        [
+          "IaaS",
+          "Você recebe a máquina (EC2)"
+        ],
+        [
+          "FaaS",
+          "Você entrega só a função (Lambda)"
+        ]
+      ],
+      "d": [
+        "Do maior para o menor: região, zona, data center.",
+        "Edge é onde o CloudFront guarda cópias."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Alta disponibilidade em EC2",
+      "q": "Qual desenho mantém a API no ar se uma zona de disponibilidade inteira cair?",
+      "o": [
+        "Uma EC2 grande com mais memória",
+        "Duas EC2 na mesma AZ",
+        "Auto Scaling Group com mínimo 2 em duas AZs atrás de um Application Load Balancer",
+        "Uma EC2 com IP elástico"
+      ],
+      "a": 2,
+      "w": "Espalhar por AZs remove o ponto único de falha, o ASG substitui instâncias doentes e o ALB só manda tráfego para alvos saudáveis.",
+      "id": "4A-22",
+      "d": [
+        "A falha é da zona inteira, não de uma máquina.",
+        "Quem distribui tráfego e quem repõe máquinas?"
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "pares",
+      "h": "Escolha a peça",
+      "id": "4A-23",
+      "p": [
+        [
+          "Application Load Balancer",
+          "Roteia HTTP por caminho e domínio, camada 7"
+        ],
+        [
+          "Network Load Balancer",
+          "TCP/UDP com volume altíssimo, camada 4"
+        ],
+        [
+          "Spot",
+          "Capacidade ociosa até 90% mais barata, pode ser interrompida"
+        ],
+        [
+          "Savings Plans",
+          "Desconto com compromisso de 1 ou 3 anos"
+        ],
+        [
+          "Launch template",
+          "Receita da instância: AMI, tipo, user data"
+        ]
+      ],
+      "d": [
+        "Camada 7 entende HTTP; camada 4, só conexões.",
+        "Spot é barato porque pode ser retomado."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Upload do jeito certo",
+      "q": "Usuários vão enviar vídeos de até 2 GB. Qual o melhor fluxo?",
+      "o": [
+        "O navegador envia para a API, que repassa ao S3",
+        "A API gera uma URL pré-assinada e o navegador envia direto ao S3 (multipart)",
+        "Deixar o bucket público para escrita",
+        "Salvar no disco da EC2 e copiar à noite"
+      ],
+      "a": 1,
+      "w": "A API só autoriza; o arquivo vai direto ao S3, sem ocupar memória e banda do servidor. O bucket continua privado e a URL expira em minutos.",
+      "id": "4A-24",
+      "d": [
+        "Quem precisa tocar nos bytes do vídeo?",
+        "Bucket público para escrita é convite para abuso."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "pares",
+      "h": "Classes do S3",
+      "id": "4A-25",
+      "p": [
+        [
+          "S3 Standard",
+          "Acesso frequente, menor latência"
+        ],
+        [
+          "Intelligent-Tiering",
+          "Move sozinho conforme o uso"
+        ],
+        [
+          "Standard-IA",
+          "Pouco acesso, mas precisa estar disponível na hora"
+        ],
+        [
+          "Glacier Deep Archive",
+          "Arquivo morto, recuperação em horas, mais barato"
+        ],
+        [
+          "Lifecycle rule",
+          "Muda a classe ou apaga por idade, automaticamente"
+        ]
+      ],
+      "d": [
+        "Quanto menos acesso, mais barato guardar e mais caro ler.",
+        "IA = infrequent access."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Banco escondido",
+      "q": "Onde deve ficar o RDS de produção e quem pode acessar a porta 5432?",
+      "o": [
+        "Subnet pública, aberto para 0.0.0.0/0 com senha forte",
+        "Subnet privada, liberando 5432 só para o security group da aplicação",
+        "Subnet pública, liberando só o IP de casa",
+        "Qualquer subnet: o RDS já é seguro sozinho"
+      ],
+      "a": 1,
+      "w": "Banco sem rota para a internet e liberado apenas para quem precisa (referência ao SG da app). Acesso humano via Session Manager ou bastion.",
+      "id": "4A-26",
+      "d": [
+        "Quem realmente precisa falar com o banco?",
+        "Em security group dá para referenciar outro security group."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "sep",
+      "h": "Security group ou NACL?",
+      "id": "4A-27",
+      "b": [
+        "Security group",
+        "NACL"
+      ],
+      "i": [
+        [
+          "Tem estado: a resposta volta sozinha",
+          0
+        ],
+        [
+          "Sem estado: libere ida e volta",
+          1
+        ],
+        [
+          "Só regras de permitir",
+          0
+        ],
+        [
+          "Aceita regras de negar",
+          1
+        ],
+        [
+          "Aplicado ao recurso (interface de rede)",
+          0
+        ],
+        [
+          "Aplicado à subnet inteira",
+          1
+        ]
+      ],
+      "d": [
+        "SG é o firewall de cada recurso; NACL é a cerca da subnet.",
+        "Só um dos dois permite \"deny\"."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Multi-AZ ou réplica?",
+      "q": "O banco caiu numa falha de zona e o time quer que isso não derrube o app de novo. O que ativar?",
+      "o": [
+        "Réplica de leitura",
+        "Multi-AZ",
+        "Snapshot diário",
+        "Classe maior"
+      ],
+      "a": 1,
+      "w": "Multi-AZ mantém uma standby síncrona em outra zona e faz failover automático. Réplica de leitura é para escalar leitura; snapshot é para restaurar dados, não para ficar no ar.",
+      "id": "4A-28",
+      "d": [
+        "O objetivo é disponibilidade, não desempenho.",
+        "Qual opção troca sozinha para outra zona?"
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "rel",
+      "h": "Relâmpago do RDS",
+      "id": "4A-29",
+      "s": [
+        [
+          "Réplica de leitura substitui backup",
+          0,
+          "Um DELETE acidental replica para ela também."
+        ],
+        [
+          "Point-in-time recovery restaura para um banco novo",
+          1
+        ],
+        [
+          "Muitas Lambdas abrindo conexões pedem RDS Proxy",
+          1
+        ],
+        [
+          "Multi-AZ clássico usa a standby para leituras",
+          0,
+          "A standby só assume no failover."
+        ],
+        [
+          "Backup que nunca foi restaurado é garantido",
+          0,
+          "Só dá para confiar depois de testar."
+        ],
+        [
+          "Aurora guarda 6 cópias dos dados em 3 AZs",
+          1
+        ]
+      ],
+      "d": [
+        "Separe: disponibilidade, leitura e backup são coisas diferentes.",
+        "Lembre do pool de conexões com Lambda."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "pares",
+      "h": "Qual serviço de mensagens?",
+      "id": "4A-30",
+      "p": [
+        [
+          "SQS",
+          "Fila: cada mensagem é processada por um consumidor"
+        ],
+        [
+          "SNS",
+          "Pub/sub: uma mensagem para vários assinantes"
+        ],
+        [
+          "EventBridge",
+          "Barramento com regras que roteiam pelo conteúdo"
+        ],
+        [
+          "Step Functions",
+          "Orquestra passos com estado, retry e espera"
+        ],
+        [
+          "DLQ",
+          "Guarda o que falhou várias vezes para análise"
+        ]
+      ],
+      "d": [
+        "Fila é trabalho; tópico é aviso; barramento é roteamento.",
+        "Fluxo com vários passos e compensação pede orquestrador."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Fan-out seguro",
+      "q": "Quando um pedido é pago, três sistemas precisam reagir e nenhum pode perder mensagem se estiver fora do ar. Qual desenho?",
+      "o": [
+        "O checkout chama os três em sequência",
+        "SNS ou EventBridge entregando para uma fila SQS por consumidor, cada uma com DLQ",
+        "Um cron que lê a tabela de pedidos a cada hora",
+        "Lambda direto do tópico, sem fila"
+      ],
+      "a": 1,
+      "w": "Cada consumidor tem sua fila: se um cai, as mensagens esperam por ele e os outros seguem. A DLQ guarda o que falhar repetidamente.",
+      "id": "4A-31",
+      "d": [
+        "O que segura as mensagens enquanto o consumidor está fora?",
+        "Um consumidor fora do ar não deveria atrasar os outros."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "pares",
+      "h": "Os 6 pilares",
+      "id": "4A-32",
+      "p": [
+        [
+          "Excelência operacional",
+          "Infra como código e mudanças pequenas e reversíveis"
+        ],
+        [
+          "Segurança",
+          "Menor privilégio e dados criptografados"
+        ],
+        [
+          "Confiabilidade",
+          "Sobreviver à queda de uma AZ e testar backup"
+        ],
+        [
+          "Eficiência de desempenho",
+          "Escolher o serviço pelo padrão de acesso"
+        ],
+        [
+          "Otimização de custos",
+          "Pagar pelo uso, com tags e budget"
+        ],
+        [
+          "Sustentabilidade",
+          "Usar bem o que está ligado e desligar o resto"
+        ]
+      ],
+      "d": [
+        "São seis pilares; o mais novo é sustentabilidade.",
+        "Confiabilidade é sobre falhar e se recuperar."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "RTO e RPO",
+      "q": "O negócio aceita ficar até 1 hora fora do ar e perder no máximo 5 minutos de dados. Esses números são...",
+      "o": [
+        "RPO = 1 hora e RTO = 5 minutos",
+        "RTO = 1 hora e RPO = 5 minutos",
+        "SLA e SLO",
+        "p95 e p99"
+      ],
+      "a": 1,
+      "w": "RTO (Recovery Time Objective) é quanto tempo posso ficar fora. RPO (Recovery Point Objective) é quanto dado posso perder, medido em tempo.",
+      "id": "4A-33",
+      "d": [
+        "T de time: tempo para voltar.",
+        "P de point: até que ponto no passado os dados precisam estar."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "order",
+      "h": "Seu caminho na AWS",
+      "id": "4A-34",
+      "q": "Ordene um caminho realista de estudo.",
+      "items": [
+        "Criar a conta com MFA e um alerta de Budget",
+        "Estudar fundamentos e fazer a Cloud Practitioner",
+        "Publicar uma API serverless (API Gateway, Lambda, DynamoDB)",
+        "Estudar para Solutions Architect Associate",
+        "Subir um projeto completo com VPC, ECS, RDS e IaC"
+      ],
+      "d": [
+        "Segurança e custo vêm antes de qualquer recurso.",
+        "Cada prova tem um projeto prático logo depois."
+      ]
+    },
+    {
+      "m": "4A",
+      "t": "quiz",
+      "h": "Palavra-chave da prova",
+      "q": "Numa questão da AWS aparece: \"a solução deve ter o MENOR esforço operacional\". O que isso costuma indicar?",
+      "o": [
+        "Instalar tudo em EC2 para ter controle total",
+        "Preferir serviços gerenciados ou serverless",
+        "Usar a região mais barata",
+        "Escrever scripts de manutenção"
+      ],
+      "a": 1,
+      "w": "Menor esforço operacional = a AWS cuida de servidores, patches e escala: Lambda, Fargate, DynamoDB, RDS, SQS. Aprender essas palavras-chave ajuda muito nas provas.",
+      "id": "4A-35",
+      "d": [
+        "Quem administra o servidor num serviço gerenciado?",
+        "Mais controle quase sempre significa mais trabalho."
+      ]
     },
     {
       "m": "4B",
@@ -5244,6 +6140,654 @@
         3,
         5,
         21
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Padrões de projeto que você vai usar de verdade",
+      "d": "Padrões de projeto são soluções com nome para problemas que se repetem. Os que mais aparecem no dia a dia de quem escreve JavaScript e TypeScript: Strategy, Factory, Adapter, Observer, Decorator e Repository. Saber o nome ajuda a conversar com o time; saber quando <b>não</b> usar ajuda mais ainda.",
+      "v": "<div class=\"cmp\"><div><h4>Problema</h4><ul><li>Vários jeitos de calcular o frete</li><li>Criar objetos diferentes conforme a entrada</li><li>API de terceiro com formato estranho</li><li>Avisar várias partes quando algo muda</li><li>Somar log ou cache sem mexer na função</li></ul></div><div><h4>Padrão</h4><ul><li>Strategy: um objeto por regra, troca em tempo de execução</li><li>Factory: uma função decide qual classe criar</li><li>Adapter: traduz a interface de fora para a sua</li><li>Observer: quem quer saber se inscreve (addEventListener!)</li><li>Decorator: embrulha a função e acrescenta comportamento</li></ul></div></div>",
+      "code": "// Strategy: cada regra de frete é intercambiável\ntype Frete = (pesoKg: number) => number;\nconst fretes: Record<string, Frete> = {\n  correios: (p) => 15 + p * 2,\n  motoboy:  (p) => (p > 5 ? Infinity : 12),\n  retirada: () => 0,\n};\nfunction total(itens: number, tipo: keyof typeof fretes, peso: number) {\n  return itens + fretes[tipo](peso);  // sem if/else gigante\n}\n\n// Adapter: a API de pagamento devolve { amt_cents, st }\nconst doGateway = (r: { amt_cents: number; st: 'OK' | 'ERR' }) =>\n  ({ valor: r.amt_cents / 100, aprovado: r.st === 'OK' });\n\n// Decorator: acrescenta medição de tempo sem tocar na função\nconst medir = <A extends unknown[], R>(fn: (...a: A) => Promise<R>) =>\n  async (...a: A) => { const t = performance.now(); try { return await fn(...a); }\n    finally { console.log(fn.name, Math.round(performance.now() - t), 'ms'); } };",
+      "lang": "js",
+      "tips": [
+        "Em JS, muitas vezes o padrão é só uma função ou um objeto, sem classe.",
+        "addEventListener é Observer; middleware do Express é Chain of Responsibility.",
+        "Primeiro o problema, depois o padrão. Nunca o contrário."
+      ],
+      "why": "Os mesmos problemas aparecem em todo sistema: trocar uma regra sem reescrever tudo, isolar uma biblioteca de terceiros, reagir a eventos. Os padrões do livro da \"Gangue dos Quatro\" (1994) deram nome a essas soluções. Hoje o valor maior é o vocabulário: dizer \"coloca um Adapter na frente do gateway\" resume dez minutos de explicação.",
+      "inside": "Cada padrão troca um tipo de acoplamento por outro. <b>Strategy</b> tira o <code>if/else</code> por tipo e deixa adicionar regra nova sem mexer nas antigas. <b>Factory</b> concentra o <code>new</code> num lugar só, útil quando a escolha depende de configuração. <b>Adapter</b> protege seu código do formato de outra pessoa: se trocar de fornecedor, muda só o adaptador. <b>Observer</b> desacopla quem avisa de quem reage (eventos do DOM, EventEmitter do Node, filas). <b>Decorator</b> empilha comportamentos (log, cache, retry) por fora. <b>Repository</b> esconde o banco atrás de métodos como <code>buscarPorId</code>, o que facilita testar com uma versão em memória. Em linguagens com funções de primeira classe, como JS, Python e Kotlin, vários padrões ficam bem mais curtos do que nos exemplos clássicos em Java.",
+      "real": "Um e-commerce tinha um <code>switch</code> de 400 linhas para calcular frete, e cada transportadora nova quebrava outra. Com Strategy (um arquivo por transportadora e um mapa de registro), a transportadora nova virou um PR de 40 linhas com testes próprios.",
+      "traps": [
+        "Criar interface, fábrica e classe abstrata para algo que tem uma implementação só.",
+        "Singleton como variável global disfarçada: difícil de testar.",
+        "Decorar o código com o nome do padrão em vez de nomes do negócio (FreteStrategyFactoryImpl).",
+        "Achar que padrão é regra. É ferramenta, e às vezes o if resolve."
+      ],
+      "beyond": [
+        "Livro: \"Use a Cabeça! Padrões de Projetos\" (leve e visual).",
+        "refactoring.guru: cada padrão com diagrama e código em TypeScript e Python.",
+        "Padrões de integração (Enterprise Integration Patterns): fila, roteador, tradutor.",
+        "Compare: o mesmo Strategy em TypeScript, Python e Java."
+      ],
+      "iv": [
+        "Me dê um exemplo de padrão de projeto que você usou.",
+        "Usei Strategy para regras de desconto: cada regra era uma função com a mesma assinatura num mapa. Adicionar uma regra nova não mexia nas outras e cada uma tinha teste isolado. Também uso Adapter sempre que integro uma API externa, para o resto do código não depender do formato dela."
+      ],
+      "next": [
+        24,
+        25,
+        3
+      ],
+      "rel": [
+        "2A-20",
+        "2A-21",
+        "2A-22"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "SOLID sem decoreba",
+      "d": "SOLID são cinco princípios para código que muda sem quebrar: responsabilidade única, aberto para extensão, substituição de Liskov, interfaces pequenas e inversão de dependência. A ideia por trás de todos é a mesma: depender de pouca coisa e de coisas estáveis.",
+      "v": "<div class=\"flow\"><span class=\"nd a\">S<small>um motivo para mudar</small></span><span class=\"ar\">→</span><span class=\"nd \">O<small>estende sem editar</small></span><span class=\"ar\">→</span><span class=\"nd \">L<small>filho cumpre o contrato do pai</small></span><span class=\"ar\">→</span><span class=\"nd \">I<small>interfaces pequenas</small></span><span class=\"ar\">→</span><span class=\"nd c\">D<small>dependa de abstrações</small></span></div>",
+      "code": "// D: o serviço recebe o que precisa, não cria sozinho\ninterface Notificador { enviar(para: string, msg: string): Promise<void>; }\n\nclass CadastroService {\n  constructor(private repo: UsuarioRepo, private notif: Notificador) {}\n  async cadastrar(email: string) {\n    const u = await this.repo.criar(email);          // S: só orquestra\n    await this.notif.enviar(email, 'Bem-vinda!');\n    return u;\n  }\n}\n\n// em produção\nnew CadastroService(new PgUsuarioRepo(pool), new EmailSES());\n// no teste: nada de banco nem e-mail de verdade\nnew CadastroService(new RepoEmMemoria(), { enviar: async () => {} });",
+      "tips": [
+        "S: se a descrição da classe tem \"e\", talvez sejam duas.",
+        "D é o que deixa o código testável.",
+        "L: se o filho lança erro onde o pai funcionava, quebrou o contrato."
+      ],
+      "why": "Código que nasce simples cresce: chegam regras, integrações, exceções. Sem cuidado, uma mudança pequena mexe em dez arquivos e quebra algo longe dali. Robert Martin juntou esses cinco princípios nos anos 2000 para reduzir esse efeito dominó. Eles valem para classes, mas também para módulos, funções e até serviços inteiros.",
+      "inside": "<b>S (Single Responsibility)</b>: um módulo deve ter um motivo para mudar, ou seja, um \"dono\" no negócio. Relatório e cálculo de imposto mudam por motivos diferentes, então moram separados. <b>O (Open/Closed)</b>: comportamento novo entra adicionando código (uma Strategy nova), não editando o que já funciona. <b>L (Liskov)</b>: onde se usa o tipo pai, qualquer filho deve funcionar. O exemplo clássico: Quadrado herdando de Retângulo quebra quem muda só a largura. <b>I (Interface Segregation)</b>: melhor várias interfaces pequenas do que uma enorme que obriga a implementar métodos vazios. <b>D (Dependency Inversion)</b>: a regra de negócio define a interface que precisa (Notificador) e a infraestrutura (SES, SMTP) implementa. Assim o núcleo não depende do detalhe, e o detalhe pode ser trocado ou falsificado no teste. Isso é injeção de dependência, e não exige framework: um parâmetro no construtor basta.",
+      "real": "Um time não conseguia testar o fluxo de cadastro porque o serviço criava a conexão com o banco e o cliente de e-mail lá dentro. Passando as dependências pelo construtor (o D), os testes de unidade rodaram em milissegundos e pegaram dois bugs de regra que só apareciam em produção.",
+      "traps": [
+        "Seguir SOLID ao pé da letra e criar uma interface para cada classe.",
+        "Confundir responsabilidade única com \"uma função por arquivo\".",
+        "Herança para reaproveitar código: prefira composição.",
+        "Injeção de dependência com container mágico que ninguém entende."
+      ],
+      "beyond": [
+        "Livro \"Código Limpo\" e \"Arquitetura Limpa\" (Robert C. Martin), com senso crítico.",
+        "Coesão e acoplamento: as duas métricas por trás de SOLID.",
+        "Composição em vez de herança.",
+        "Princípios de componentes: REP, CCP, CRP."
+      ],
+      "iv": [
+        "Explique o D do SOLID com um exemplo.",
+        "A regra de negócio depende de uma abstração, não de um detalhe. Meu serviço de cadastro recebe um Notificador pelo construtor; em produção passo o SES, no teste passo um falso. O núcleo não sabe qual é, e trocar de provedor não mexe na regra."
+      ],
+      "next": [
+        25,
+        23,
+        3
+      ],
+      "rel": [
+        "2A-23",
+        "2A-24"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Camadas, hexagonal e clean architecture",
+      "d": "Arquitetura em camadas separa entrada (HTTP), regras de negócio e acesso a dados. A hexagonal (ports and adapters) e a clean architecture levam isso adiante: o domínio fica no centro, sem saber de framework nem banco, e o mundo de fora se liga a ele por portas.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Adaptadores de entrada<small>HTTP, fila, CLI</small></span><span class=\"ar\">→</span><span class=\"nd a\">Casos de uso<small>CriarPedido</small></span><span class=\"ar\">→</span><span class=\"nd b\">Domínio<small>regras puras</small></span><span class=\"ar\">→</span><span class=\"nd \">Portas<small>interfaces</small></span><span class=\"ar\">→</span><span class=\"nd c\">Adaptadores de saída<small>Postgres, S3, e-mail</small></span></div>",
+      "code": "src/\n  dominio/           # regras puras, sem import de framework\n    pedido.ts        # entidade: valida, calcula total\n  aplicacao/         # casos de uso, usam portas\n    criar-pedido.ts\n    portas.ts        # interface PedidoRepo, interface Pagamentos\n  adaptadores/\n    http/rotas.ts    # Express/Fastify -> chama o caso de uso\n    pg/pedido-repo.ts    # implementa PedidoRepo com SQL\n    stripe/pagamentos.ts # implementa Pagamentos\n\n// regra de ouro: as setas de import apontam para dentro.\n// dominio não importa nada de adaptadores.",
+      "tips": [
+        "Dependências apontam para o centro.",
+        "Controller fino: valida entrada, chama caso de uso, devolve resposta.",
+        "Domínio sem banco é testado em milissegundos."
+      ],
+      "why": "Frameworks e bancos mudam; a regra \"pedido acima de R$ 200 tem frete grátis\" não. Quando a regra está espalhada no controller e na query, trocar o Express por Fastify ou testar o desconto exige subir tudo. Separar em camadas deixa cada parte mudar por conta própria, e deixa o coração do sistema testável sem infraestrutura.",
+      "inside": "Na versão clássica em <b>camadas</b> (apresentação, negócio, dados), cada camada só chama a de baixo. O problema é que o negócio acaba dependendo do banco. A <b>hexagonal</b> (Alistair Cockburn, 2005) inverte isso: o núcleo define <b>portas</b> (interfaces como <code>PedidoRepo</code>) e o lado de fora tem <b>adaptadores</b> que as implementam. Há adaptadores de entrada (uma rota HTTP, um consumidor de fila, um teste) e de saída (Postgres, Stripe). A <b>clean architecture</b> desenha o mesmo em círculos: entidades, casos de uso, adaptadores, frameworks, com a regra de que o import só aponta para dentro. Na prática, para uma API em TypeScript, três pastas (dominio, aplicacao, adaptadores) já dão 80% do ganho.",
+      "real": "Uma empresa precisou trocar o gateway de pagamento em duas semanas por causa de preço. Como o código só conhecia a porta <code>Pagamentos</code>, bastou escrever um adaptador novo e rodar os mesmos testes. Nenhum caso de uso mudou.",
+      "traps": [
+        "Criar quatro camadas e dez pastas num CRUD simples de cadastro.",
+        "Entidade \"anêmica\": só getters e setters, com a regra toda no service.",
+        "Domínio importando tipos do ORM (Prisma, TypeORM) \"só um pouquinho\".",
+        "Mapear objeto entre camadas sem necessidade, gerando código repetido."
+      ],
+      "beyond": [
+        "Vertical slices: organizar por funcionalidade em vez de por camada.",
+        "CQRS: modelos separados para escrita e leitura.",
+        "Artigo original de Alistair Cockburn sobre Hexagonal Architecture.",
+        "Testes de arquitetura que barram import proibido (dependency-cruiser)."
+      ],
+      "iv": [
+        "Por que separar o domínio da infraestrutura?",
+        "Porque as regras de negócio mudam por motivos diferentes da tecnologia. Com o domínio isolado por portas, eu testo regra sem banco, troco banco ou gateway escrevendo só um adaptador e o código conta a história do negócio em vez da do framework."
+      ],
+      "next": [
+        24,
+        26,
+        27
+      ],
+      "rel": [
+        "3B-20",
+        "3B-21"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "DDD: falar a língua do negócio",
+      "d": "Domain-Driven Design é desenhar o software a partir do domínio, junto de quem entende do negócio. A parte estratégica (linguagem ubíqua, subdomínios, contextos delimitados) ajuda a decidir onde cortar o sistema. A tática (entidades, value objects, agregados, eventos) ajuda a escrever as regras.",
+      "v": "<div class=\"cmp\"><div><h4>Estratégico: onde cortar</h4><ul><li>Linguagem ubíqua: o mesmo nome no código e na reunião</li><li>Subdomínio principal: o que diferencia a empresa</li><li>Contexto delimitado: dentro dele, cada palavra tem um só significado</li><li>Mapa de contextos: como eles conversam</li></ul></div><div><h4>Tático: como escrever</h4><ul><li>Entidade: tem identidade (Pedido #42)</li><li>Value object: vale pelo valor (Dinheiro, Email)</li><li>Agregado: grupo salvo junto, com uma raiz que garante as regras</li><li>Evento de domínio: PedidoPago aconteceu</li></ul></div></div>",
+      "code": "// Value object: imutável, valida na criação\nclass Dinheiro {\n  private constructor(readonly centavos: number) {}\n  static de(reais: number) {\n    if (reais < 0) throw new Error('valor negativo');\n    return new Dinheiro(Math.round(reais * 100));\n  }\n  somar(o: Dinheiro) { return new Dinheiro(this.centavos + o.centavos); }\n}\n\n// Agregado: Pedido é a raiz; ninguém mexe nos itens por fora\nclass Pedido {\n  private itens: { sku: string; preco: Dinheiro; qtd: number }[] = [];\n  status: 'aberto' | 'pago' = 'aberto';\n  adicionar(sku: string, preco: Dinheiro, qtd: number) {\n    if (this.status !== 'aberto') throw new Error('pedido já pago');\n    this.itens.push({ sku, preco, qtd });\n  }\n}",
+      "tips": [
+        "\"Cliente\" no Financeiro não é o mesmo \"cliente\" do Suporte: são contextos diferentes.",
+        "Value object acaba com bug de centavos e e-mail inválido.",
+        "Um agregado por transação."
+      ],
+      "why": "O bug mais caro não é de código: é construir a coisa errada porque dev e negócio usavam a mesma palavra com sentidos diferentes. Eric Evans (2003) propôs colocar o modelo do negócio no centro e conversar com especialistas até o código falar a língua deles. Hoje DDD é muito usado para decidir as fronteiras entre módulos e microsserviços.",
+      "inside": "A <b>linguagem ubíqua</b> é o glossário vivo: se o negócio diz \"assinatura cancelada\", o método é <code>cancelar()</code>, não <code>setStatus(3)</code>. Um <b>contexto delimitado</b> (bounded context) é a fronteira onde esse vocabulário vale. Em uma loja, \"Produto\" no Catálogo tem fotos e descrição; no Estoque, tem quantidade e endereço no galpão. Tentar um modelo único gera uma classe de 80 campos. Cada contexto tem o seu modelo e eles conversam por eventos ou APIs, com um tradutor na fronteira (anticorruption layer). No tático, o <b>agregado</b> define o que muda junto numa transação: o Pedido e seus itens. Outro agregado é referenciado só pelo id. <b>Event Storming</b> é a oficina com post-its onde negócio e devs descobrem eventos, comandos e fronteiras.",
+      "real": "Uma fintech tinha uma tabela <code>clientes</code> usada por crédito, cobrança e marketing, e cada time quebrava os outros. Depois de um Event Storming, separaram três contextos com modelos próprios, ligados por eventos como <code>ClienteAprovado</code>. Os deploys deixaram de exigir sincronizar três times.",
+      "traps": [
+        "Aplicar todo o DDD tático num CRUD sem regra nenhuma.",
+        "Agregado gigante que carrega metade do banco para mudar um campo.",
+        "Fazer DDD sem conversar com o negócio: vira só nomes bonitos.",
+        "Um microsserviço por entidade em vez de um por contexto."
+      ],
+      "beyond": [
+        "Livro \"Domain-Driven Design Distilled\" (Vaughn Vernon), curto e direto.",
+        "Event Storming (Alberto Brandolini).",
+        "Context mapping: parceria, cliente e fornecedor, conformista, anticorrupção.",
+        "Event sourcing: guardar os eventos em vez do estado."
+      ],
+      "iv": [
+        "O que é um bounded context e por que importa?",
+        "É a fronteira dentro da qual um modelo e suas palavras têm um único significado. Importa porque evita o modelo gigante compartilhado e indica onde cortar módulos ou serviços: cada contexto evolui sozinho e conversa com os outros por contratos."
+      ],
+      "next": [
+        27,
+        25,
+        19
+      ],
+      "rel": [
+        "3B-22",
+        "3B-23"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Monolito modular ou microsserviços?",
+      "d": "Monolito é um sistema publicado como uma peça só; microsserviços são vários serviços pequenos, cada um com seu deploy e seu banco. Microsserviço resolve problema de organização (muitos times) e de escala desigual, mas cobra caro em rede, consistência e operação. Para a maioria dos produtos, o melhor começo é um monolito modular bem dividido.",
+      "v": "<div class=\"cmp\"><div><h4>Monolito modular</h4><ul><li>Um deploy, um banco (schemas por módulo)</li><li>Chamada entre módulos é função: rápida e transacional</li><li>Debug e testes simples</li><li>Bom até dezenas de devs se os módulos forem respeitados</li></ul></div><div><h4>Microsserviços</h4><ul><li>Deploy independente por time</li><li>Escala só o pedaço que precisa</li><li>Rede no meio: latência, falhas, versionamento de API</li><li>Precisa de observabilidade, CI/CD e plataforma maduros</li></ul></div></div>",
+      "code": "// Monolito modular: módulos só conversam pela API pública\n// src/modulos/estoque/index.ts  (a \"porta\" do módulo)\nexport { reservar, liberar } from './servico';\nexport type { Reserva } from './tipos';\n\n// src/modulos/pedidos/criar.ts\nimport { reservar } from '../estoque';            // ok: API pública\n// import { tabelaEstoque } from '../estoque/db'; // proibido (lint barra)\n\n// No dia em que Estoque precisar virar serviço,\n// troca-se 'reservar' por uma chamada HTTP ou um evento\n// e o resto do código nem percebe.",
+      "tips": [
+        "Microsserviço é solução para problema de time, antes de ser de tecnologia.",
+        "Banco compartilhado entre serviços = monolito distribuído.",
+        "Comece modular, extraia quando doer."
+      ],
+      "why": "Por volta de 2015 a moda virou \"microsserviços em tudo\", inspirada em Netflix e Amazon. Muitas empresas pequenas trocaram um monolito simples por 30 serviços e passaram a gastar o tempo com rede, filas e deploys em vez de produto. Entender o trade-off é uma das perguntas mais comuns em entrevista de pleno e sênior.",
+      "inside": "O que torna um sistema difícil não é ser monolito, é ser <b>acoplado</b>. Um <b>monolito modular</b> divide o código por contexto (pedidos, estoque, pagamento), cada um com sua API pública e suas tabelas, e proíbe atalhos por lint. Você ganha fronteiras claras sem pagar pela rede. <b>Microsserviços</b> trazem deploy e escala independentes e isolamento de falhas, mas cada chamada pode falhar ou demorar, não há transação entre serviços (entra saga e consistência eventual) e você precisa de tracing, service discovery, contratos versionados e um pipeline por serviço. A Lei de Conway diz que o sistema copia a estrutura de comunicação da empresa: com 3 devs, 15 serviços é o oposto disso. O caminho comum é o <b>strangler fig</b>: extrair um módulo por vez para fora do monolito, começando pelo que tem necessidade real (escala diferente, time próprio).",
+      "real": "Em 2023, um time do Prime Video publicou que voltou um sistema de monitoramento de microsserviços serverless para um processo único e reduziu o custo daquela parte em cerca de 90%. A lição não é \"micro é ruim\": é medir antes de distribuir.",
+      "traps": [
+        "Separar em serviços que compartilham o mesmo banco e precisam subir juntos.",
+        "Cortar por camada técnica (serviço de \"banco\", serviço de \"validação\") em vez de por negócio.",
+        "Chamada síncrona em cadeia: A chama B que chama C. Se C cai, tudo cai.",
+        "Migrar para micro sem ter CI/CD, logs centralizados e tracing."
+      ],
+      "beyond": [
+        "Artigo \"MonolithFirst\", de Martin Fowler.",
+        "Padrão strangler fig para migrar aos poucos.",
+        "Sagas: coreografia (eventos) e orquestração (Step Functions).",
+        "Modular monolith com Spring Modulith ou regras do dependency-cruiser."
+      ],
+      "iv": [
+        "Quando você escolheria microsserviços?",
+        "Quando há vários times que precisam publicar sem depender uns dos outros, partes com necessidade de escala muito diferente ou isolamento de falha importante, e a empresa já tem CI/CD e observabilidade. Antes disso começo com um monolito modular e extraio um módulo quando houver motivo medido."
+      ],
+      "next": [
+        28,
+        26,
+        18
+      ],
+      "rel": [
+        "3B-24",
+        "3B-25"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Comunicação entre serviços: síncrona ou assíncrona",
+      "d": "Na comunicação síncrona (REST, gRPC) quem chama espera a resposta. Na assíncrona (filas, eventos) quem chama deixa a mensagem e segue a vida. Síncrona é simples e imediata; assíncrona desacopla, absorve picos e sobrevive a quedas, ao custo de consistência eventual.",
+      "v": "<div class=\"cmp\"><div><h4>Síncrona (REST, gRPC)</h4><ul><li>Precisa da resposta agora: consultar saldo</li><li>Se o outro lado cai, você cai junto</li><li>Timeouts, retry com backoff e circuit breaker</li><li>Fácil de entender e depurar</li></ul></div><div><h4>Assíncrona (fila, evento)</h4><ul><li>Pode terminar depois: enviar e-mail, gerar nota</li><li>Produtor e consumidor não precisam estar no ar juntos</li><li>Absorve picos: a fila segura</li><li>Mensagem duplicada e fora de ordem: precisa de idempotência</li></ul></div></div>",
+      "code": "// Síncrono com proteção: timeout + retry com backoff exponencial e jitter\nasync function comRetry<T>(fn: () => Promise<T>, tentativas = 3): Promise<T> {\n  for (let i = 0; ; i++) {\n    try {\n      return await fn();\n    } catch (e) {\n      if (i >= tentativas - 1) throw e;\n      const espera = 2 ** i * 200 + Math.random() * 100; // 200, 400, 800 ms + jitter\n      await new Promise((r) => setTimeout(r, espera));\n    }\n  }\n}\nconst frete = await comRetry(() =>\n  fetch(url, { signal: AbortSignal.timeout(2000) }).then((r) => r.json()));\n\n// Assíncrono: publica o fato e não espera ninguém\nawait eventos.publicar('PedidoPago', { pedidoId, valor });",
+      "tips": [
+        "Toda chamada de rede precisa de timeout.",
+        "Comando (\"faça X\") vai para uma fila; evento (\"X aconteceu\") vai para quem quiser ouvir.",
+        "Retry sem idempotência duplica cobrança."
+      ],
+      "why": "Quando o sistema vira vários serviços, a forma de conversar entre eles define o que acontece quando algo falha. Se o serviço de e-mail cai e o checkout chamava ele de forma síncrona, ninguém consegue comprar. Escolher síncrono ou assíncrono, e proteger cada chamada, é o que separa um sistema frágil de um resiliente.",
+      "inside": "No <b>síncrono</b>, REST com JSON é o padrão; <b>gRPC</b> usa HTTP/2 e Protocol Buffers (binário, contrato tipado, mais rápido), comum entre serviços internos. As proteções são <b>timeout</b> (nunca esperar para sempre), <b>retry com backoff exponencial e jitter</b> (não martelar quem já está mal) e <b>circuit breaker</b> (depois de muitas falhas, para de chamar por um tempo e responde um plano B). No <b>assíncrono</b>, uma <b>fila</b> (SQS, RabbitMQ) entrega cada mensagem a um consumidor: bom para tarefas. Um <b>tópico</b> ou barramento de eventos (SNS, EventBridge, Kafka) entrega a todos os inscritos: bom para avisar fatos. As garantias costumam ser \"pelo menos uma vez\", então o consumidor precisa ser idempotente e aguentar ordem trocada. A resposta ao usuário vira \"recebemos seu pedido\" e o estado final chega depois (consistência eventual), por polling, WebSocket ou notificação.",
+      "real": "Numa Black Friday, o serviço de nota fiscal ficou lento. Como o checkout publicava <code>PedidoPago</code> numa fila em vez de chamar a emissão direto, as vendas continuaram e as notas foram emitidas com 20 minutos de atraso, sem perder nenhuma.",
+      "traps": [
+        "fetch sem timeout: a requisição fica pendurada e trava a sua API.",
+        "Retry imediato e infinito: vira um ataque contra o serviço que já está caído.",
+        "Evento com o objeto inteiro e todos os campos internos: vira contrato difícil de mudar.",
+        "Achar que a fila garante ordem e entrega única. A maioria não garante."
+      ],
+      "beyond": [
+        "Circuit breaker com a biblioteca opossum (Node).",
+        "Kafka: log de eventos, partições e consumer groups.",
+        "AsyncAPI para documentar eventos como o OpenAPI documenta REST.",
+        "Bulkhead e rate limiting."
+      ],
+      "iv": [
+        "Como você evita que a queda de um serviço derrube os outros?",
+        "Timeout em toda chamada, retry com backoff e jitter só para operações idempotentes, circuit breaker com resposta de reserva, e o que não precisa ser imediato vai para uma fila, assim o produtor nem percebe a queda do consumidor."
+      ],
+      "next": [
+        7,
+        8,
+        36
+      ],
+      "rel": [
+        "3B-26",
+        "3B-27"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Cache: rápido, mas com prazo de validade",
+      "d": "Cache guarda uma cópia perto de quem lê para não refazer trabalho caro. Existe em várias camadas: navegador, CDN, memória da aplicação, Redis e o próprio banco. O difícil não é guardar: é decidir quando a cópia deixou de valer.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Navegador<small>Cache-Control</small></span><span class=\"ar\">→</span><span class=\"nd a\">CDN<small>CloudFront</small></span><span class=\"ar\">→</span><span class=\"nd \">App<small>memória</small></span><span class=\"ar\">→</span><span class=\"nd b\">Redis<small>cache-aside</small></span><span class=\"ar\">→</span><span class=\"nd c\">Banco<small>fonte da verdade</small></span></div>",
+      "code": "// Cache-aside com Redis (ioredis)\nasync function produto(id: string) {\n  const chave = `produto:${id}`;\n  const salvo = await redis.get(chave);\n  if (salvo) return JSON.parse(salvo);            // hit\n\n  const p = await db.produto.findUnique({ where: { id } }); // miss\n  await redis.set(chave, JSON.stringify(p), 'EX', 300);     // TTL 5 min\n  return p;\n}\n\n// Ao atualizar: grava no banco e APAGA o cache (não atualiza)\nasync function mudarPreco(id: string, preco: number) {\n  await db.produto.update({ where: { id }, data: { preco } });\n  await redis.del(`produto:${id}`);\n}",
+      "tips": [
+        "Todo cache precisa de TTL.",
+        "Na escrita, apague a chave em vez de reescrever.",
+        "Meça a taxa de acerto (hit rate): cache que nunca acerta é só custo."
+      ],
+      "why": "Ler do banco de novo uma página de produto que não muda há horas é desperdício. Um cache pode responder em menos de 1 ms o que o banco leva 50 ms, e protege o banco nos picos. A frase famosa de Phil Karlton resume o outro lado: \"só há duas coisas difíceis em computação, invalidar cache e dar nomes às coisas\".",
+      "inside": "No padrão <b>cache-aside</b> (o mais comum), a aplicação procura no cache; se não acha, lê do banco e guarda com <b>TTL</b>. No <b>write-through</b>, toda escrita passa pelo cache e vai para o banco junto. No <b>write-behind</b>, grava só no cache e o banco recebe depois (rápido e arriscado). Quando o cache enche, uma política como <b>LRU</b> descarta o menos usado. Na web, o cabeçalho <code>Cache-Control: max-age=60</code> deixa navegador e CDN guardarem a resposta; <code>ETag</code> permite perguntar \"mudou?\" e receber um 304 sem corpo. Um risco clássico é o <b>cache stampede</b>: a chave popular expira e mil requisições vão ao banco ao mesmo tempo. Resolve-se com trava (só uma recalcula), TTL com variação aleatória ou renovação antes de vencer.",
+      "real": "Um site de notícias caía toda vez que uma matéria viralizava. Colocar a página atrás de uma CDN com <code>max-age=30</code> fez 99% das leituras nem chegarem ao servidor. Para a manchete atualizar, bastou invalidar o caminho na CDN ao publicar.",
+      "traps": [
+        "Cache sem TTL: o dado errado fica para sempre.",
+        "Guardar dado de um usuário numa chave que outro usuário também lê.",
+        "Cachear antes de medir: às vezes faltava só um índice.",
+        "Atualizar o cache e o banco em ordens diferentes e ficar com valor antigo."
+      ],
+      "beyond": [
+        "Redis além de cache: filas, rate limit, ranking com sorted sets.",
+        "ElastiCache e CloudFront na AWS.",
+        "stale-while-revalidate: responde o antigo e atualiza por trás.",
+        "Cache de consultas no front com TanStack Query."
+      ],
+      "iv": [
+        "Como você invalida cache quando o dado muda?",
+        "Uso TTL como rede de segurança e, na escrita, apago a chave depois de gravar no banco, para a próxima leitura buscar o valor novo. Para chaves muito acessadas, evito stampede com trava ou TTL com variação. Na CDN, invalido o caminho ou uso nomes de arquivo com hash."
+      ],
+      "next": [
+        30,
+        2,
+        20
+      ],
+      "rel": [
+        "3B-28",
+        "3B-29"
+      ]
+    },
+    {
+      "lv": "Arquitetura a fundo",
+      "t": "Escalar e manter no ar: horizontal, réplicas e CAP",
+      "d": "Escalar vertical é uma máquina maior; horizontal é mais máquinas atrás de um balanceador, o que exige app sem estado. Para o banco há réplicas de leitura, particionamento e, no limite, o teorema CAP: numa falha de rede, escolher entre responder sempre ou responder sempre certo.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Usuários</span><span class=\"ar\">→</span><span class=\"nd a\">Load balancer<small>health check</small></span><span class=\"ar\">→</span><span class=\"nd b\">App x N<small>sem estado</small></span><span class=\"ar\">→</span><span class=\"nd c\">Banco primário<small>escritas</small></span><span class=\"ar\">→</span><span class=\"nd \">Réplicas<small>leituras</small></span></div>",
+      "code": "Contas de guardanapo (estimativa) antes de desenhar\n- 1 milhão de usuários ativos por dia, 10 requisições cada\n  = 10 milhões / 86.400 s ≈ 115 req/s em média\n- pico ≈ 3x a média ≈ 350 req/s\n- cada instância aguenta ~100 req/s => 4 instâncias + 1 de folga\n- 2 KB por registro x 1 milhão novos/dia ≈ 2 GB/dia ≈ 730 GB/ano\n\nDisponibilidade\n- 99,9%  => ~43 min fora do ar por mês\n- 99,99% => ~4 min por mês (exige redundância em tudo)",
+      "lang": "txt",
+      "tips": [
+        "Sessão no Redis ou em JWT, nunca na memória da instância.",
+        "Réplica de leitura tem atraso: não leia dela logo depois de escrever.",
+        "Cada 9 a mais na disponibilidade custa bem mais caro."
+      ],
+      "why": "Um app que funciona com 100 usuários pode cair com 100 mil. Saber como escalar, e quanto isso custa, é o que transforma \"funciona na minha máquina\" em \"aguenta a Black Friday\". E em sistemas distribuídos, falhas de rede vão acontecer: é preciso decidir antes o que o sistema faz quando elas chegam.",
+      "inside": "<b>Vertical</b> (scale up) é simples, mas tem teto e ponto único de falha. <b>Horizontal</b> (scale out) põe várias cópias atrás de um <b>load balancer</b> que só manda tráfego para quem passa no <b>health check</b>; o auto scaling adiciona cópias pela CPU ou pela fila. Para isso o app precisa ser <b>stateless</b>: arquivos no S3, sessão no Redis. O banco é a parte difícil: primeiro índices e cache, depois <b>réplicas de leitura</b> (com atraso de replicação), depois <b>particionamento</b> (sharding) por uma chave como o id do cliente. O <b>teorema CAP</b> diz que, durante uma partição de rede (P), um sistema distribuído escolhe entre <b>consistência</b> (C: recusa responder para não mentir) e <b>disponibilidade</b> (A: responde, talvez com dado velho). Banco de saldo tende a C; carrinho e curtidas toleram A com <b>consistência eventual</b>. O PACELC completa: mesmo sem falha, há troca entre latência e consistência.",
+      "real": "Um app de ingressos guardava a sessão na memória do servidor. Ao subir uma segunda instância, os usuários eram deslogados aleatoriamente porque o balanceador alternava entre elas. Mover a sessão para o Redis resolveu e liberou o auto scaling para os dias de venda.",
+      "traps": [
+        "Escalar a aplicação e esquecer que o banco aguenta poucas conexões (use pool ou proxy).",
+        "Ler da réplica logo após escrever e mostrar dado antigo para quem acabou de salvar.",
+        "Prometer 99,99% sem redundância em zona, banco e DNS.",
+        "Sharding cedo demais: é difícil de desfazer."
+      ],
+      "beyond": [
+        "Livro \"Designing Data-Intensive Applications\" (Martin Kleppmann): a bíblia do tema.",
+        "Consistent hashing para distribuir chaves.",
+        "Rate limiting e filas como amortecedor.",
+        "Repositório \"system-design-primer\" no GitHub."
+      ],
+      "iv": [
+        "O que é o teorema CAP? Dê um exemplo.",
+        "Num sistema distribuído, se a rede entre os nós falha, preciso escolher entre consistência e disponibilidade. Um sistema de saldo bancário prefere recusar a operação a mostrar saldo errado (CP); um carrinho de compras prefere aceitar e reconciliar depois (AP), com consistência eventual."
+      ],
+      "next": [
+        29,
+        32,
+        18
+      ],
+      "rel": [
+        "3B-30",
+        "3B-31"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Fundamentos de nuvem e a infraestrutura global",
+      "d": "Nuvem é alugar computação sob demanda e pagar pelo uso. A AWS se organiza em regiões (como sa-east-1, em São Paulo), cada uma com várias zonas de disponibilidade (AZs), que são data centers isolados. A segurança é compartilhada: a AWS cuida da nuvem, você cuida do que coloca nela.",
+      "v": "<div class=\"cmp\"><div><h4>A AWS cuida (segurança DA nuvem)</h4><ul><li>Prédios, energia, hardware</li><li>Rede física e virtualização</li><li>Serviços gerenciados por baixo (o SO do RDS)</li></ul></div><div><h4>Você cuida (segurança NA nuvem)</h4><ul><li>Quem acessa o quê (IAM)</li><li>Dados, criptografia e backups</li><li>Configuração de rede e security groups</li><li>Sistema operacional e patches na EC2</li></ul></div></div>",
+      "code": "Vocabulário que cai em toda prova e entrevista\nRegião ........ área geográfica (us-east-1, sa-east-1). Dados não saem sozinhos dela.\nAZ ............ 1+ data centers isolados dentro da região. Use 2 ou mais.\nEdge location . ponto da CDN (CloudFront) perto do usuário.\n\nIaaS  -> você recebe a máquina (EC2)\nPaaS  -> você entrega o código (Elastic Beanstalk, App Runner)\nFaaS  -> você entrega a função (Lambda)\nSaaS  -> você só usa (WorkMail, Gmail)\n\nEscolha de região: lei e dados (LGPD), latência, serviços disponíveis, preço.\nDica: sa-east-1 costuma ser mais cara que us-east-1.",
+      "lang": "txt",
+      "tips": [
+        "Alta disponibilidade = pelo menos duas AZs.",
+        "Na conta nova: MFA na raiz, crie um usuário admin e não use mais a raiz.",
+        "Crie um alerta de orçamento (AWS Budgets) no primeiro dia."
+      ],
+      "why": "Antes da nuvem, lançar um sistema exigia comprar servidores com meses de antecedência e adivinhar a demanda. A AWS (2006) transformou isso em API: você cria e destrói recursos em minutos e paga por hora ou por requisição. Entender o modelo básico é o primeiro passo para todos os outros tópicos e é o conteúdo da certificação Cloud Practitioner.",
+      "inside": "Os seis benefícios que a AWS cita: trocar gasto fixo por variável, economia de escala, parar de adivinhar capacidade, velocidade, não gastar com data center e ir global em minutos. Uma <b>região</b> é independente das outras; uma <b>AZ</b> tem energia e rede próprias, ligada às vizinhas por fibra de baixa latência. Arquiteturas sérias espalham cópias por AZs para sobreviver à queda de uma delas. Serviços podem ser <b>globais</b> (IAM, CloudFront, Route 53), <b>regionais</b> (S3, Lambda, DynamoDB) ou <b>por AZ</b> (uma instância EC2, um volume EBS). O <b>modelo de responsabilidade compartilhada</b> muda conforme o serviço: na EC2 você atualiza o sistema operacional; no Lambda e no DynamoDB a AWS cuida disso e sobra para você o código, os dados e as permissões. O <b>Free Tier</b> e os créditos para conta nova permitem praticar quase de graça, desde que você apague o que criou.",
+      "real": "Uma estudante criou uma instância grande para testar e esqueceu ligada; veio uma conta de algumas centenas de dólares no fim do mês. O hábito que evita isso: Budget com alerta por e-mail, tag em tudo e um \"dia da faxina\" depois de cada estudo.",
+      "traps": [
+        "Usar a conta raiz no dia a dia e sem MFA.",
+        "Colocar tudo numa AZ só e chamar de alta disponibilidade.",
+        "Esquecer recursos ligados depois de estudar (NAT Gateway e instâncias são os vilões).",
+        "Achar que a AWS faz backup dos seus dados sozinha em todos os serviços."
+      ],
+      "beyond": [
+        "Certificação AWS Cloud Practitioner: bom primeiro objetivo.",
+        "AWS Skill Builder: cursos e laboratórios oficiais, muitos gratuitos.",
+        "Organizations e várias contas (dev, prod) com SSO.",
+        "Local Zones e Outposts para baixa latência."
+      ],
+      "iv": [
+        "Explique o modelo de responsabilidade compartilhada.",
+        "A AWS protege a infraestrutura: data centers, hardware, rede e a camada de virtualização. Eu protejo o que coloco na nuvem: permissões no IAM, dados e criptografia, configuração de rede e, se uso EC2, o sistema operacional. Quanto mais gerenciado o serviço, menos fica comigo."
+      ],
+      "next": [
+        9,
+        37,
+        17
+      ],
+      "rel": [
+        "4A-20",
+        "4A-21"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "EC2, Auto Scaling e Load Balancer",
+      "d": "EC2 são máquinas virtuais que você aluga por segundo. Um Auto Scaling Group mantém o número certo delas, criando ou removendo conforme a carga, e um Application Load Balancer distribui as requisições entre elas e tira do ar quem não passa no health check.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Usuários</span><span class=\"ar\">→</span><span class=\"nd a\">ALB<small>subnets públicas</small></span><span class=\"ar\">→</span><span class=\"nd \">Target group<small>health check /saude</small></span><span class=\"ar\">→</span><span class=\"nd b\">Auto Scaling Group<small>mín 2, máx 6, 2 AZs</small></span><span class=\"ar\">→</span><span class=\"nd c\">EC2<small>launch template</small></span></div>",
+      "code": "# user data: script que roda no primeiro boot da EC2 (Amazon Linux)\n#!/bin/bash\ndnf install -y nodejs git\ngit clone https://github.com/voce/api.git /app && cd /app\nnpm ci --omit=dev\nPORT=80 node server.js &\n\n# Política de escala (target tracking): manter a CPU média em 50%\n# ASG: min=2  desejado=2  max=6  subnets em 2 AZs\n# ALB -> health check GET /saude a cada 15 s; 2 falhas = troca a instância\n\n# Tipos: t4g.micro (teste, burstable), m7g (uso geral), c7g (CPU), r7g (memória)\n# o \"g\" = processador Graviton (ARM): geralmente mais barato",
+      "lang": "txt",
+      "tips": [
+        "Trate EC2 como gado, não como bicho de estimação: qualquer uma pode ser substituída.",
+        "Health check precisa testar de verdade (inclusive o banco), mas ser rápido.",
+        "Spot é até 90% mais barato para trabalho que pode ser interrompido."
+      ],
+      "why": "Lambda e containers são ótimos, mas EC2 é a base de quase tudo na AWS e ainda roda boa parte da internet. Entender instância, imagem, balanceador e auto scaling explica o que os serviços gerenciados fazem por você por baixo, e é tema central da certificação Solutions Architect Associate.",
+      "inside": "Uma instância nasce de uma <b>AMI</b> (imagem do sistema) e de um <b>tipo</b> (família, geração, tamanho: <code>m7g.large</code>). O disco costuma ser <b>EBS</b> (volume de rede que sobrevive à instância, preso a uma AZ). O acesso é controlado por <b>security group</b>, um firewall com estado. Um <b>launch template</b> guarda essa receita; o <b>Auto Scaling Group</b> usa a receita para manter entre mínimo e máximo de instâncias espalhadas em AZs e substitui as doentes. O <b>ALB</b> trabalha na camada 7 (HTTP): roteia por caminho ou domínio, termina o HTTPS com certificado do ACM e só envia tráfego para alvos saudáveis. O <b>NLB</b> trabalha na camada 4 (TCP/UDP), para volume altíssimo ou IP fixo. Modelos de compra: <b>sob demanda</b>, <b>Savings Plans</b> (compromisso de 1 a 3 anos, bem mais barato), <b>Spot</b> (sobra da AWS, pode ser retomada com aviso de 2 minutos).",
+      "real": "Uma API de agendamento tinha uma EC2 só, que caiu numa manutenção da AZ. Com um ASG de mínimo 2 em duas AZs atrás de um ALB, a queda seguinte de uma zona passou despercebida pelos clientes: o balanceador simplesmente parou de mandar tráfego para lá.",
+      "traps": [
+        "Liberar a porta 22 (SSH) para 0.0.0.0/0. Use o Session Manager.",
+        "Guardar arquivos enviados pelos usuários no disco da instância: some quando ela é trocada.",
+        "Health check que só devolve 200 sem testar nada.",
+        "Escolher instância grande \"por garantia\" e nunca medir o uso."
+      ],
+      "beyond": [
+        "Elastic Beanstalk e App Runner: a mesma ideia, mais gerenciada.",
+        "Systems Manager Session Manager: terminal sem abrir porta.",
+        "Instâncias Graviton (ARM) e Compute Optimizer.",
+        "Blue/green com dois target groups."
+      ],
+      "iv": [
+        "Como você deixaria uma aplicação em EC2 altamente disponível?",
+        "App sem estado, imagem ou launch template pronto, Auto Scaling Group com mínimo de duas instâncias em duas AZs, atrás de um Application Load Balancer com health check real. Arquivos no S3, sessão no Redis e banco Multi-AZ, para nenhuma peça ser ponto único de falha."
+      ],
+      "next": [
+        30,
+        34,
+        14
+      ],
+      "rel": [
+        "4A-22",
+        "4A-23"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "S3 a fundo: arquivos, sites e permissões",
+      "d": "S3 guarda objetos (arquivos) em buckets, com durabilidade de 11 noves e escala sem limite prático. Serve para uploads, backups, logs, data lake e sites estáticos com CloudFront. As decisões importantes são de acesso (bloqueio público, políticas, URLs pré-assinadas) e de custo (classes de armazenamento e ciclo de vida).",
+      "v": "<div class=\"flow\"><span class=\"nd \">Navegador</span><span class=\"ar\">→</span><span class=\"nd a\">API<small>gera URL pré-assinada</small></span><span class=\"ar\">→</span><span class=\"nd b\">Upload direto<small>PUT no S3, sem passar pela API</small></span><span class=\"ar\">→</span><span class=\"nd c\">S3<small>privado, versionado</small></span><span class=\"ar\">→</span><span class=\"nd \">CloudFront<small>entrega com cache</small></span></div>",
+      "code": "// Upload direto do navegador com URL pré-assinada (SDK v3)\nimport { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';\nimport { getSignedUrl } from '@aws-sdk/s3-request-presigner';\n\nconst s3 = new S3Client({ region: 'sa-east-1' });\n\nexport async function urlDeUpload(usuarioId: string, tipo: string) {\n  const chave = `uploads/${usuarioId}/${crypto.randomUUID()}`;\n  const cmd = new PutObjectCommand({ Bucket: 'meu-app-arquivos', Key: chave, ContentType: tipo });\n  const url = await getSignedUrl(s3, cmd, { expiresIn: 300 }); // vale 5 min\n  return { url, chave };\n}\n// front: await fetch(url, { method: 'PUT', body: arquivo, headers: { 'Content-Type': tipo } })",
+      "tips": [
+        "Deixe o Block Public Access ligado; site público vai por CloudFront.",
+        "Versionamento salva você de um delete acidental.",
+        "Lifecycle move o que é velho para classes mais baratas sozinho."
+      ],
+      "why": "Guardar arquivo no disco do servidor não escala e some quando o servidor é trocado. O S3 foi o primeiro serviço da AWS (2006) e virou o padrão da indústria para armazenamento de objetos: barato, praticamente infinito e acessível por API de qualquer lugar. Muitos outros serviços (CloudFront, Athena, backups) giram em torno dele.",
+      "inside": "Um <b>bucket</b> tem nome único no mundo e mora numa região. Cada objeto tem uma <b>chave</b> (o \"caminho\"), metadados e até 5 TB. Não existem pastas de verdade: <code>a/b/c.png</code> é só uma chave com barras. O acesso combina <b>políticas IAM</b> (o que uma identidade pode), <b>bucket policy</b> (quem pode no bucket) e o <b>Block Public Access</b>. Uma <b>URL pré-assinada</b> dá acesso temporário a um objeto específico, perfeito para upload direto do navegador. <b>Classes</b>: Standard (acesso frequente), Intelligent-Tiering (move sozinho), Standard-IA (pouco acesso), Glacier (arquivo morto, recuperação lenta e barata). <b>Lifecycle rules</b> mudam a classe ou apagam por idade. Desde 2020 o S3 tem consistência forte de leitura após escrita. Para site estático, o padrão atual é bucket privado + CloudFront com Origin Access Control.",
+      "real": "Um app de fotos recebia uploads pela própria API, que ficava sem memória com arquivos grandes. Mudando para URL pré-assinada, o arquivo foi direto do celular para o S3, a API só registrou a chave e o custo de servidor caiu pela metade.",
+      "traps": [
+        "Bucket público por engano: vários vazamentos de dados famosos foram exatamente isso.",
+        "Upload passando pela API, gastando memória e banda à toa.",
+        "Guardar a URL pré-assinada no banco: ela expira. Guarde a chave.",
+        "Milhões de arquivos pequenos em Glacier: a taxa por objeto pesa."
+      ],
+      "beyond": [
+        "Eventos do S3 disparando Lambda (gerar miniatura ao subir imagem).",
+        "Athena: SQL direto em arquivos do S3.",
+        "Object Lock para dados que não podem ser apagados.",
+        "Replicação entre regiões."
+      ],
+      "iv": [
+        "Como você faria upload de arquivos grandes do navegador para o S3?",
+        "A API valida quem é o usuário e gera uma URL pré-assinada de curta duração para uma chave específica; o navegador envia direto para o S3. Para arquivos muito grandes uso multipart upload. O bucket continua privado e a entrega para leitura vai por CloudFront."
+      ],
+      "next": [
+        9,
+        29,
+        17
+      ],
+      "rel": [
+        "4A-24",
+        "4A-25"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Rede na AWS: VPC, subnets e security groups",
+      "d": "A VPC é a sua rede privada dentro da AWS. Você a divide em subnets públicas (com rota para a internet) e privadas (sem), em várias AZs. Security groups são firewalls por recurso; NACLs são firewalls por subnet. NAT Gateway deixa o que é privado sair para a internet sem ser alcançado de fora.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Internet</span><span class=\"ar\">→</span><span class=\"nd a\">Internet Gateway</span><span class=\"ar\">→</span><span class=\"nd \">Subnet pública<small>ALB, NAT Gateway</small></span><span class=\"ar\">→</span><span class=\"nd b\">Subnet privada<small>app, Lambda</small></span><span class=\"ar\">→</span><span class=\"nd c\">Subnet privada<small>banco</small></span></div>",
+      "code": "VPC 10.0.0.0/16  (65.536 endereços)\n ├─ pública-a   10.0.1.0/24   rota 0.0.0.0/0 -> Internet Gateway\n ├─ pública-b   10.0.2.0/24\n ├─ app-a       10.0.11.0/24  rota 0.0.0.0/0 -> NAT Gateway\n ├─ app-b       10.0.12.0/24\n ├─ dados-a     10.0.21.0/24  sem rota para internet\n └─ dados-b     10.0.22.0/24\n\nSecurity groups (com estado: a resposta volta sozinha)\n sg-alb   entrada 443 de 0.0.0.0/0\n sg-app   entrada 3000 SÓ de sg-alb      <- referência a outro SG\n sg-banco entrada 5432 SÓ de sg-app\n\n/24 = 256 endereços (a AWS reserva 5 por subnet)",
+      "lang": "txt",
+      "tips": [
+        "O que diz se a subnet é pública é a tabela de rotas, não o nome.",
+        "Em SG, referencie outro SG em vez de faixa de IP.",
+        "NAT Gateway cobra por hora e por GB: em estudo, apague depois."
+      ],
+      "why": "Sem rede bem desenhada, o banco de dados fica exposto na internet esperando um ataque. A VPC dá o controle que uma empresa teria no próprio data center: quem fala com quem, por qual porta. É assunto de quase toda entrevista de cloud e uma das partes que mais assusta no começo, porque mistura conceitos de redes da faculdade (IP, máscara, rotas) com nomes da AWS.",
+      "inside": "Uma VPC tem um bloco <b>CIDR</b> privado (10.0.0.0/16). Cada <b>subnet</b> vive em uma AZ e pega um pedaço desse bloco. Uma <b>route table</b> associada à subnet diz para onde vai cada destino: rota para o <b>Internet Gateway</b> torna a subnet pública. Recursos em subnet privada saem para a internet (baixar pacotes, chamar APIs) pelo <b>NAT Gateway</b>, que fica na pública e só deixa passar conexões iniciadas de dentro. <b>Security groups</b> são stateful, só têm regras de permitir e se aplicam à interface de rede do recurso. <b>NACLs</b> são stateless, têm permitir e negar e valem para a subnet inteira, uma segunda camada mais grossa. Para falar com S3 e DynamoDB sem passar pela internet nem pagar NAT, use <b>VPC endpoints</b>. Para ligar VPCs entre si: peering ou Transit Gateway.",
+      "real": "Uma equipe tinha o RDS com acesso público \"só para o time conectar de casa\". Robôs começaram a tentar senhas em poucas horas. A correção foi mover o banco para subnet privada, liberar a porta só para o security group da aplicação e usar o Session Manager como ponte para acesso humano.",
+      "traps": [
+        "Banco em subnet pública ou com \"publicly accessible\" ligado.",
+        "Uma NAT Gateway por AZ em ambiente de estudo: custo alto esquecido.",
+        "Faixas de IP sobrepostas entre VPCs que um dia precisarão conversar.",
+        "Abrir 0.0.0.0/0 no SG \"só para testar\" e esquecer."
+      ],
+      "beyond": [
+        "VPC Flow Logs para investigar tráfego.",
+        "Transit Gateway e PrivateLink.",
+        "Route 53: DNS público e privado.",
+        "Subnets IPv6 e egress-only gateway."
+      ],
+      "iv": [
+        "Qual a diferença entre security group e NACL?",
+        "Security group é por recurso, com estado (a resposta volta sozinha) e só tem regras de permitir. NACL é por subnet, sem estado (preciso liberar ida e volta), avaliada por ordem e aceita negar. No dia a dia uso security groups referenciando uns aos outros e deixo a NACL padrão."
+      ],
+      "next": [
+        14,
+        32,
+        35
+      ],
+      "rel": [
+        "4A-26",
+        "4A-27"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Bancos gerenciados: RDS, Aurora e backups",
+      "d": "RDS roda Postgres, MySQL e outros bancos sem você cuidar de instalação, patches e backups. Multi-AZ mantém uma cópia em espera em outra zona para failover automático; réplicas de leitura dividem as consultas. Aurora é o banco da AWS compatível com Postgres e MySQL, com armazenamento distribuído.",
+      "v": "<div class=\"cmp\"><div><h4>Multi-AZ</h4><ul><li>Objetivo: disponibilidade</li><li>Cópia síncrona em outra AZ</li><li>Failover automático em 1 a 2 minutos</li><li>A cópia em espera não atende leitura (no modo clássico)</li></ul></div><div><h4>Réplica de leitura</h4><ul><li>Objetivo: desempenho de leitura</li><li>Cópia assíncrona (pode atrasar)</li><li>Você aponta relatórios e consultas para ela</li><li>Pode estar em outra região</li></ul></div></div>",
+      "code": "// Pool de conexões no Node: o banco aguenta poucas conexões\nimport pg from 'pg';\nexport const pool = new pg.Pool({\n  host: process.env.DB_HOST,        // endpoint do RDS (ou do RDS Proxy)\n  database: 'app',\n  user: 'app',\n  password: await segredo('db/app'), // cofre de segredos, fora do código\n  max: 10,                           // por instância da aplicação\n  ssl: { rejectUnauthorized: true },\n});\n\n// Escrita no primário, leitura pesada na réplica\nexport const leitura = new pg.Pool({ host: process.env.DB_READER_HOST, max: 10 /* ... */ });\n\n// Backups: automáticos com point-in-time recovery (até 35 dias)\n// + snapshot manual antes de migração arriscada",
+      "tips": [
+        "Multi-AZ é para não cair; réplica é para ler mais.",
+        "Teste restaurar o backup. Backup nunca restaurado é esperança.",
+        "Muitas Lambdas + RDS = use RDS Proxy."
+      ],
+      "why": "Rodar Postgres na mão numa EC2 significa cuidar de instalação, atualização, backup, replicação e failover, e errar qualquer um custa dados. O RDS transforma isso em configuração. Saber o que ele faz por você, e o que continua sendo seu (modelagem, índices, queries, conexões), é essencial para quem trabalha com backend na AWS.",
+      "inside": "O RDS cria uma instância (classe como <code>db.t4g.medium</code>) com volume EBS e cuida de patches na janela de manutenção. <b>Backups automáticos</b> mais logs de transação permitem <b>restaurar para qualquer segundo</b> dentro da retenção, sempre num banco novo. <b>Multi-AZ</b> replica de forma síncrona para uma standby em outra AZ; se o primário cai, o DNS do endpoint passa a apontar para ela. <b>Réplicas de leitura</b> recebem as mudanças de forma assíncrona. O <b>Aurora</b> separa computação de armazenamento: os dados ficam em 6 cópias em 3 AZs, as réplicas compartilham o mesmo volume (atraso de milissegundos) e há um endpoint de escrita e um de leitura. O Aurora Serverless v2 ajusta a capacidade sozinho. O <b>RDS Proxy</b> mantém um pool de conexões na frente do banco, essencial com Lambda.",
+      "real": "Durante uma migração, alguém rodou um <code>DELETE</code> sem <code>WHERE</code> em produção. Com point-in-time recovery, o time restaurou o banco para dois minutos antes num endpoint novo, copiou as linhas perdidas de volta e o incidente terminou em uma hora.",
+      "traps": [
+        "Achar que réplica de leitura é backup: um DELETE replica para ela também.",
+        "Abrir uma conexão por requisição e estourar o limite do banco.",
+        "Classe burstable (t) em produção com carga constante: os créditos acabam e tudo fica lento.",
+        "Nunca testar a restauração."
+      ],
+      "beyond": [
+        "Aurora Serverless v2 e Aurora DSQL.",
+        "Performance Insights para achar a query que pesa.",
+        "Blue/green deployments do RDS para atualizar versão.",
+        "DynamoDB para acesso por chave em escala (veja o tópico sobre relacional ou NoSQL)."
+      ],
+      "iv": [
+        "Qual a diferença entre Multi-AZ e réplica de leitura?",
+        "Multi-AZ é para disponibilidade: cópia síncrona em outra zona que assume sozinha se o primário cair. Réplica de leitura é para escala de leitura: cópia assíncrona onde aponto consultas pesadas, aceitando um pequeno atraso. Nenhuma das duas substitui backup."
+      ],
+      "next": [
+        1,
+        10,
+        15
+      ],
+      "rel": [
+        "4A-28",
+        "4A-29"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Eventos com SNS, EventBridge e Step Functions",
+      "d": "Na AWS, a comunicação assíncrona tem peças diferentes: SQS é fila (um consumidor processa cada mensagem), SNS é publicação para vários assinantes (fan-out), EventBridge é um barramento de eventos com regras de roteamento, e Step Functions orquestra fluxos de vários passos com retry e espera.",
+      "v": "<div class=\"flow\"><span class=\"nd a\">Checkout<small>PedidoPago</small></span><span class=\"ar\">→</span><span class=\"nd b\">EventBridge<small>regras por tipo</small></span><span class=\"ar\">→</span><span class=\"nd \">SQS + Lambda<small>nota fiscal</small></span><span class=\"ar\">→</span><span class=\"nd \">SQS + Lambda<small>e-mail</small></span><span class=\"ar\">→</span><span class=\"nd c\">Step Functions<small>entrega: separar, enviar, rastrear</small></span></div>",
+      "code": "// Publicando um evento no EventBridge (SDK v3)\nimport { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge';\nconst eb = new EventBridgeClient({});\n\nawait eb.send(new PutEventsCommand({ Entries: [{\n  EventBusName: 'loja',\n  Source: 'loja.pedidos',\n  DetailType: 'PedidoPago',\n  Detail: JSON.stringify({ pedidoId: 'p_42', valor: 199.9, versao: 1 }),\n}]}));\n\n// Regra (padrão de evento) que manda para a fila da nota fiscal:\n// { \"source\": [\"loja.pedidos\"], \"detail-type\": [\"PedidoPago\"] }\n// Cada consumidor tem sua própria fila: se um cai, os outros seguem.",
+      "tips": [
+        "SQS: trabalho a fazer. SNS/EventBridge: fato que aconteceu.",
+        "Coloque uma fila entre o evento e a Lambda para ter retry e DLQ.",
+        "Step Functions quando o fluxo tem passos, espera e compensação."
+      ],
+      "why": "Quando um pedido é pago, várias coisas precisam acontecer: nota, e-mail, estoque, analytics. Se o checkout chama cada uma, ele vira refém de todas. Publicar um evento e deixar cada interessado reagir desacopla o sistema, e a AWS tem serviços gerenciados para cada formato dessa conversa.",
+      "inside": "<b>SQS</b> guarda mensagens até um consumidor apagar; tem visibility timeout, DLQ e versão FIFO com ordem e deduplicação. <b>SNS</b> é pub/sub: uma mensagem num tópico vai para todos os assinantes (filas SQS, Lambdas, e-mail, SMS). O padrão <b>SNS + SQS fan-out</b> dá a cada consumidor sua fila. <b>EventBridge</b> é um barramento onde regras filtram eventos pelo conteúdo e roteiam para alvos; recebe também eventos de serviços AWS e de SaaS, tem agendador (cron) e arquivo para reprocessar. <b>Step Functions</b> é uma máquina de estados: você descreve passos (chamar Lambda, esperar, escolher, rodar em paralelo) e ela guarda o estado, faz retry e mostra a execução num diagrama, ótimo para <b>sagas</b> com compensação (\"pagamento falhou, libera o estoque\").",
+      "real": "Um marketplace tinha o checkout chamando cinco serviços em sequência e levava 4 segundos. Mudando para publicar <code>PedidoPago</code> no EventBridge com uma fila por consumidor, o checkout passou a responder em 300 ms e falhas no e-mail deixaram de virar erro de compra.",
+      "traps": [
+        "Lambda direto do SNS sem fila: sem DLQ, mensagem que falha some.",
+        "Evento sem versão: o consumidor quebra quando o formato muda.",
+        "Orquestração escondida em cadeia de eventos que ninguém consegue seguir.",
+        "Esquecer que a entrega é \"pelo menos uma vez\": consumidor precisa ser idempotente."
+      ],
+      "beyond": [
+        "EventBridge Pipes e Scheduler.",
+        "Step Functions Express para fluxos curtos e de alto volume.",
+        "Schema registry do EventBridge.",
+        "Kinesis e MSK (Kafka) para streams com replay e ordem por partição."
+      ],
+      "iv": [
+        "Quando usar SQS, SNS ou EventBridge?",
+        "SQS quando há trabalho para um consumidor processar com retry e DLQ. SNS quando uma mensagem precisa chegar a vários assinantes, normalmente com uma fila para cada. EventBridge quando quero rotear eventos por conteúdo, receber eventos da AWS ou de SaaS e ter vários consumidores evoluindo sem tocar no produtor."
+      ],
+      "next": [
+        7,
+        28,
+        19
+      ],
+      "rel": [
+        "4A-30",
+        "4A-31"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Well-Architected: os 6 pilares",
+      "d": "O AWS Well-Architected Framework é um guia para avaliar arquiteturas em seis pilares: excelência operacional, segurança, confiabilidade, eficiência de desempenho, otimização de custos e sustentabilidade. Ele não dá uma resposta certa; ele faz as perguntas certas.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Excelência operacional<small>IaC, deploys pequenos</small></span><span class=\"ar\">→</span><span class=\"nd a\">Segurança<small>menor privilégio</small></span><span class=\"ar\">→</span><span class=\"nd \">Confiabilidade<small>multi-AZ, backup</small></span><span class=\"ar\">→</span><span class=\"nd b\">Desempenho<small>serviço certo</small></span><span class=\"ar\">→</span><span class=\"nd \">Custo<small>pague o que usa</small></span><span class=\"ar\">→</span><span class=\"nd c\">Sustentabilidade<small>menos desperdício</small></span></div>",
+      "code": "Perguntas para revisar QUALQUER projeto seu\nOperação     Como eu publico? Consigo voltar atrás? Tenho alarme?\nSegurança    Quem acessa o quê? Segredos fora do código? Dados criptografados?\nConfiab.     O que acontece se uma AZ cair? Já testei restaurar o backup?\nDesempenho   Escolhi o serviço pelo padrão de acesso? Medi p95?\nCusto        Quanto custa por mês? Tem tag e budget? O que está ocioso?\nSustent.     Uso ARM/Graviton? Apago o que não preciso? Dimensionei certo?\n\nUse a \"AWS Well-Architected Tool\" (grátis no console) para registrar.",
+      "lang": "txt",
+      "tips": [
+        "Cada pilar tem trade-off com os outros: mais confiabilidade costuma custar mais.",
+        "Ótimo para estruturar resposta de entrevista de design.",
+        "Revise depois de cada mudança grande, não uma vez só."
+      ],
+      "why": "Arquitetura boa não é a que usa mais serviços: é a que equilibra segurança, disponibilidade, desempenho e custo para aquele problema. A AWS juntou anos de revisões com clientes nesse framework. Ele é a espinha dorsal da certificação Solutions Architect e uma ótima lista de verificação para os seus projetos de faculdade.",
+      "inside": "Cada pilar tem princípios de design e perguntas. <b>Excelência operacional</b>: tudo como código, mudanças pequenas e reversíveis, aprender com falhas (postmortem). <b>Segurança</b>: identidade forte e menor privilégio, rastreabilidade (CloudTrail), proteger dados em trânsito e em repouso, automação. <b>Confiabilidade</b>: recuperar sozinho de falhas, testar a recuperação, escalar horizontalmente, parar de adivinhar capacidade. <b>Eficiência de desempenho</b>: usar serviços gerenciados, ir global em minutos, experimentar. <b>Otimização de custos</b>: pagar pelo consumo, medir, atribuir custo por tag. <b>Sustentabilidade</b> (o pilar mais novo): maximizar o uso do que está ligado e reduzir o impacto. Há também <b>lenses</b> específicas, como Serverless e SaaS. Para confiabilidade, dois números guiam o desenho: <b>RTO</b> (quanto tempo posso ficar fora) e <b>RPO</b> (quantos dados posso perder).",
+      "real": "Uma revisão Well-Architected num projeto de um banco digital encontrou logs com CPF, backup nunca testado e ambiente de dev ligado 24 horas. Os três ajustes levaram duas semanas e reduziram o custo mensal da conta em 30%.",
+      "traps": [
+        "Tratar o framework como checklist para passar, sem discutir trade-offs.",
+        "Projetar como se fosse a Netflix para um sistema de 100 usuários.",
+        "Esquecer RTO e RPO e escolher backup sem saber o que o negócio aceita.",
+        "Ignorar custo até a fatura chegar."
+      ],
+      "beyond": [
+        "Estratégias de recuperação de desastre: backup, pilot light, warm standby, multi-site.",
+        "Lenses Serverless e SaaS do Well-Architected.",
+        "Chaos engineering com o AWS Fault Injection Service.",
+        "Certificação Solutions Architect Associate."
+      ],
+      "iv": [
+        "Como você avaliaria se uma arquitetura na AWS está boa?",
+        "Passaria pelos seis pilares do Well-Architected, começando pelos requisitos do negócio: RTO e RPO, volume e orçamento. Verificaria segurança (IAM, segredos, criptografia), resiliência a falha de zona, custo atual e projetado, e como o time opera e publica. Cada achado vira um trade-off explícito."
+      ],
+      "next": [
+        18,
+        17,
+        16
+      ],
+      "rel": [
+        "4A-32",
+        "4A-33"
+      ]
+    },
+    {
+      "lv": "AWS a fundo",
+      "t": "Seu caminho de certificação AWS",
+      "d": "Um caminho realista: Cloud Practitioner para aprender o vocabulário e os serviços, depois Solutions Architect Associate (ou Developer Associate, mais perto do dia a dia de quem programa). A prova vale menos que o que você constrói estudando, então cada etapa tem um projeto prático.",
+      "v": "<div class=\"flow\"><span class=\"nd \">Conta + Budget<small>semana 1</small></span><span class=\"ar\">→</span><span class=\"nd a\">Cloud Practitioner<small>4 a 6 semanas</small></span><span class=\"ar\">→</span><span class=\"nd \">Projeto serverless<small>API + S3 + DynamoDB</small></span><span class=\"ar\">→</span><span class=\"nd b\">Solutions Architect Associate<small>2 a 3 meses</small></span><span class=\"ar\">→</span><span class=\"nd c\">Projeto completo<small>VPC, ECS, RDS, IaC</small></span></div>",
+      "code": "Plano de estudo (umas 5 horas por semana)\nCloud Practitioner\n  sem 1-2  Fundamentos, infraestrutura global, responsabilidade compartilhada\n  sem 3    Computação, armazenamento, banco, rede (o \"o que é\" de cada um)\n  sem 4    Segurança, IAM, preços, suporte, Well-Architected\n  sem 5-6  Simulados oficiais; revise cada erro até entender o porquê\n  prática  site estático no S3 + CloudFront, com Budget ligado\n\nSolutions Architect Associate\n  temas    VPC, EC2/ASG/ELB, S3, RDS/Aurora, DynamoDB, filas e eventos,\n           IAM a fundo, alta disponibilidade e recuperação de desastre\n  prática  o projeto final da ilha 3B na AWS, com IaC (CDK ou Terraform)\n\nConfira no site oficial a versão atual da prova e o exam guide antes de começar.",
+      "lang": "txt",
+      "tips": [
+        "AWS Skill Builder tem treinamento e simulado oficial gratuitos.",
+        "Para cada serviço: o que é, quando usar, quando NÃO usar.",
+        "Publique os projetos no GitHub com diagrama no README."
+      ],
+      "why": "Certificação não substitui experiência, mas para quem está começando ela dá um roteiro de estudo, prova para você mesma que entendeu o básico e ajuda o currículo a passar pelo filtro de RH em vagas que pedem cloud. O maior ganho, porém, vem dos projetos que você constrói no caminho.",
+      "inside": "As provas AWS são de múltipla escolha com cenários: \"uma empresa precisa X com menor custo, qual solução?\". Saber o nome do serviço não basta; é preciso reconhecer palavras-chave (<i>menor esforço operacional</i> pede serviço gerenciado; <i>desacoplar</i> pede SQS; <i>alta disponibilidade</i> pede várias AZs). <b>Cloud Practitioner</b> é fundacional, cobre conceitos, segurança, tecnologia e cobrança. <b>Solutions Architect Associate</b> é a mais pedida em vagas e cobre desenho resiliente, seguro, performático e econômico. <b>Developer Associate</b> foca em código usando serviços AWS (SDK, Lambda, DynamoDB, CI/CD). Há também a <b>AI Practitioner</b>, para quem quer o lado de IA. Bons recursos: AWS Skill Builder, os exam guides oficiais, a documentação e as FAQs de cada serviço e laboratórios práticos. As versões das provas mudam de tempos em tempos, por isso sempre confira o exam guide atual.",
+      "real": "Uma dev front-end fez a Cloud Practitioner em um mês e, no caminho, publicou o portfólio no S3 com CloudFront e um formulário de contato com API Gateway e Lambda. Nas entrevistas, o que mais rendeu conversa foi o diagrama do projeto no README, não o certificado.",
+      "traps": [
+        "Decorar dumps de questões: passa na prova e trava na entrevista.",
+        "Estudar só vídeo sem abrir o console.",
+        "Deixar recursos ligados e tomar susto na fatura.",
+        "Pular direto para a prova Professional sem experiência."
+      ],
+      "beyond": [
+        "Developer Associate, mais próxima do dia a dia de código.",
+        "Comunidades: AWS User Groups no Brasil e AWS Community Builders.",
+        "Desafio \"Cloud Resume Challenge\": currículo na nuvem de ponta a ponta.",
+        "Depois: CloudOps Engineer Associate ou Professional."
+      ],
+      "iv": [
+        "Por que você está estudando AWS?",
+        "Porque quero entender onde o meu código roda e tomar decisões melhores sobre custo, segurança e escala. Estou seguindo um caminho com projetos: publiquei um site no S3 com CloudFront, uma API serverless com Lambda e DynamoDB, e agora estou montando uma aplicação com VPC, ECS e RDS em infraestrutura como código."
+      ],
+      "next": [
+        31,
+        37,
+        6
+      ],
+      "rel": [
+        "4A-34",
+        "4A-35"
       ]
     }
   ]

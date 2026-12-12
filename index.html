@@ -806,7 +806,7 @@ function header(){
   const st=streak().cur;revBtn();
   $('streak').textContent=st?`Sequência: ${st} ${st>1?'dias seguidos':'dia'}.`:'Complete um desafio hoje para começar sua sequência.';
   const m=mod(S.mod);document.documentElement.style.setProperty('--mc',m.c);document.documentElement.style.setProperty('--mt',m.t);
-  {const cs=inMod(S.mod),dn=cs.filter(c=>S.done[c.id]).length;$('pgt').textContent=`${dn} de ${cs.length} desafios nesta ilha`;$('pgf').style.width=(cs.length?dn/cs.length*100:0)+'%'}navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=!m.pv;
+  {const cs=inMod(S.mod),dn=cs.filter(c=>S.done[c.id]).length;$('pgt').textContent=`${dn} de ${cs.length} desafios nesta ilha`;$('pgf').style.width=(cs.length?dn/cs.length*100:0)+'%'}navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=true;
 }
 const route=(P,pad)=>{let d=`M${P[0].x} ${P[0].y}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.r===b.r)d+=` L${b.x} ${b.y}`;else{const o=a.r%2?-pad*.85:pad*.85;d+=` C${a.x+o} ${a.y} ${b.x+o} ${b.y} ${b.x} ${b.y}`}}return d};
 
@@ -820,18 +820,18 @@ function drawWorld(){
   h+=`<circle cx="${P.length>2?(P[1].x+P[2].x)/2:W-pad}" cy="34" r="20" fill="#ffb199" opacity=".9"/>`;
   h+=`<path d="${route(P,pad)}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/>`;
   h+=P.map((p,i)=>{const m=M[i],cs=inMod(m.id),dn=cs.filter(c=>S.done[c.id]).length,full=dn===cs.length,sel=m.id===S.mod,fx0=p.x-R*.2,fy=p.y-R*1.35;
-    return `<g class="isl${m.pv?' breve':''}" data-m="${m.id}" tabindex="0" role="button" aria-label="Módulo ${m.id} ${esc(m.n)}, ${dn} de ${cs.length}${m.pv?', provisório':''}">
+    return `<g class="isl" data-m="${m.id}" tabindex="0" role="button" aria-label="Módulo ${m.id} ${esc(m.n)}, ${dn} de ${cs.length}${m.pv?', provisório':''}">
     <ellipse cx="${p.x}" cy="${p.y+R*.42}" rx="${R*1.4}" ry="${R*.55}" fill="var(--deep)" opacity=".55"/>
-    <ellipse class="sand" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.2}" ry="${R*.58}" fill="${m.pv?'#e6d3b4':'#f6d7a7'}"/>
-    <ellipse cx="${p.x}" cy="${p.y}" rx="${R*.92}" ry="${R*.44}" fill="${m.pv?'#8fc2ad':'#5cc8a0'}"/>
+    <ellipse class="sand" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.2}" ry="${R*.58}" fill="#f6d7a7"/>
+    <ellipse cx="${p.x}" cy="${p.y}" rx="${R*.92}" ry="${R*.44}" fill="#5cc8a0"/>
     <ellipse cx="${p.x-R*.25}" cy="${p.y-R*.12}" rx="${R*.45}" ry="${R*.16}" fill="#fff" opacity=".22"/>
-    <circle cx="${p.x+R*.55}" cy="${p.y-R*.08}" r="${R*.2}" fill="${m.pv?'#6fa894':'#3fae8d'}"/>
+    <circle cx="${p.x+R*.55}" cy="${p.y-R*.08}" r="${R*.2}" fill="#3fae8d"/>
     <line x1="${fx0}" y1="${p.y}" x2="${fx0}" y2="${fy}" stroke="#5b3a1e" stroke-width="3" stroke-linecap="round"/>
     <path d="M${fx0} ${fy} h38 l-7 11 l7 11 h-38 z" fill="${m.c}" stroke="#0003"/>
     <text x="${fx0+16}" y="${fy+16}" text-anchor="middle" font-family="Geist Mono,monospace" font-weight="600" font-size="12" fill="${m.t}">${m.id}</text>
     ${full?`<circle cx="${p.x+R*.95}" cy="${p.y-R*.7}" r="11" fill="#ff6b57" stroke="#c94534" stroke-width="2"/><path d="M${p.x+R*.95-5} ${p.y-R*.7} l3 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}
     <ellipse class="sel" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.55}" ry="${R*.85}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="${sel?1:0}"/>
-    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${m.pv?(nar?'em breve':esc(m.sh)+' · em breve'):(nar?'':esc(m.sh)+' · ')+dn+'/'+cs.length}</text></g>`}).join('');
+    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${(nar?'':esc(m.sh)+' · ')+dn+'/'+cs.length}</text></g>`}).join('');
   const b=P[M.findIndex(m=>m.id===S.mod)];
   const bx=b.x+R*1.25+18>W?b.x-R*1.25:b.x+R*1.25;
   h+=`<g pointer-events="none" transform="translate(${bx} ${b.y-R*.15})"><g class="bob"><path d="M-16 0 h32 l-6 9 h-20 z" fill="#7a4a24"/><line x1="0" y1="0" x2="0" y2="-28" stroke="#5b3a1e" stroke-width="2.5"/><path d="M1 -27 l15 22 h-15 z" fill="#fff"/><path d="M-1 -24 l-11 19 h11 z" fill="#ff6b57"/></g></g>`;

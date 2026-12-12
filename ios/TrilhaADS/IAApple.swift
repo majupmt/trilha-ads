@@ -32,6 +32,19 @@ enum IAApple {
                 let sessao = LanguageModelSession(instructions: instrucoes)
                 let resposta = try await sessao.respond(to: pedido)
                 return resposta.content
+            } catch let erro as LanguageModelSession.GenerationError {
+                switch erro {
+                case .exceededContextWindowSize:
+                    throw Falha(code: "apple_long", texto: "A pergunta ficou longa demais para a IA do iPhone. Tente uma pergunta mais curta ou apague a conversa.")
+                case .unsupportedLanguageOrLocale:
+                    throw Falha(code: "apple_lang", texto: "A IA da Apple não aceitou o idioma. Em Ajustes › Apple Intelligence e Siri, deixe o idioma em Português (Brasil), igual ao idioma do iPhone.")
+                case .guardrailViolation:
+                    throw Falha(code: "apple_fail", texto: "A IA da Apple se recusou a responder essa pergunta (filtro de segurança). Tente reformular.")
+                case .assetsUnavailable:
+                    throw Falha(code: "apple_unavailable", texto: "O modelo da Apple Intelligence ainda não está pronto neste iPhone (baixando ou atualizando). Tente daqui a pouco.")
+                default:
+                    throw Falha(code: "apple_fail", texto: "A IA da Apple falhou: \(erro.localizedDescription)")
+                }
             } catch {
                 throw Falha(code: "apple_fail", texto: "A IA da Apple falhou: \(error.localizedDescription)")
             }

@@ -790,7 +790,25 @@ function gdAsk(){if(!GD||typeof iaSend!=='function')return;const p=GD.g.passos[M
   gdStop();if(typeof iaOpen==='function')iaOpen();iaSend(txt,'Dúvida no guia')}
 /* fim guia */
 let S={done:{},xp:0,mod:'1A',cur:'1A-0',dias:[],rev:{},dc:{},proj:{},projOk:{},projUrl:{},exp:{},nome:''},tmp={},timer=null,surprise=false,reviewing=false,missed=false,projView=false,lastWrong=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem('bkp:'+KEY,j)}catch(e){}};
+/* juntar: mescla o progresso de dois aparelhos (Mac e iPhone) sem perder o que foi feito em nenhum. a ganha nos campos simples. */
+let mesclou=false;
+function juntar(a,b){if(!a||!a.done)return b&&b.done?b:a;if(!b||!b.done)return a;
+  const o=Object.assign({},a);for(const k in b)if(!(k in o))o[k]=b[k];
+  const un=(x,y)=>{const r=Object.assign({},x);for(const k in y||{})if(!(k in r))r[k]=y[k];return r};
+  const mx=(x,y)=>{const r=Object.assign({},x);for(const k in y||{})r[k]=Math.max(+r[k]||0,+y[k]||0);return r};
+  o.done=un(a.done,b.done);if('xp' in a||'xp' in b)o.xp=Math.max(+a.xp||0,+b.xp||0);if('revDone' in a||'revDone' in b)o.revDone=Math.max(+a.revDone||0,+b.revDone||0);
+  const ds=new Set(a.dias||[]);if((b.dias||[]).some(d=>!ds.has(d)))o.dias=[...new Set([...(a.dias||[]),...b.dias])].sort();
+  ['dc','err','revFim'].forEach(k=>{if(a[k]||b[k])o[k]=mx(a[k],b[k])});
+  ['proj','projOk','projUrl','exp'].forEach(k=>{if(a[k]||b[k])o[k]=un(a[k],b[k])});
+  const ra=a.rev||{},rb=b.rev||{},fim=o.revFim||{},rv={};
+  [...new Set([...Object.keys(ra),...Object.keys(rb)])].forEach(id=>{const x=ra[id],y=rb[id];
+    const e=!x?y:!y?x:(x.u||0)!==(y.u||0)?((x.u||0)>(y.u||0)?x:y):(x.s||0)!==(y.s||0)?((x.s||0)>(y.s||0)?x:y):(x.due>=y.due?x:y);
+    const f=fim[id]||0;if(e&&(!f||f<(e.u||0)))rv[id]=e});o.rev=rv;
+  const hk=h=>h&&h.id+'|'+h.d+'|'+h.ok,ca={},vb={},hs=[...(a.hist||[])];hs.forEach(h=>ca[hk(h)]=(ca[hk(h)]||0)+1);
+  (b.hist||[]).forEach(h=>{const k=hk(h);vb[k]=(vb[k]||0)+1;if(vb[k]>(ca[k]||0))hs.push(h)});
+  if(hs.length>(a.hist||[]).length)o.hist=hs.map((h,i)=>[h,i]).sort((p,q)=>p[0].d<q[0].d?-1:p[0].d>q[0].d?1:p[1]-q[1]).map(p=>p[0]).slice(-40);
+  return o}
 const mod=id=>M.find(m=>m.id===id);
 const inMod=id=>C.filter(c=>c.m===id);
 const nextIn=id=>inMod(id).find(c=>!S.done[c.id]);
@@ -1013,8 +1031,8 @@ function streak(){const set=new Set(S.dias),d=new Date();if(!set.has(ymd(d)))d.s
 function studied(){const t=today();if(!S.dias.includes(t))S.dias.push(t);S.dc=S.dc||{};S.dc[t]=(S.dc[t]||0)+1}
 function revBtn(){const n=dueList().length;$('revB').disabled=!n;$('revN').textContent=n;$('revN').hidden=!n}
 function schedule(id,wrong,wasDue){S.rev=S.rev||{};const r=S.rev[id];
-  if(wrong){S.rev[id]={s:0,due:addDays(today(),INT[0])};return 'Vai voltar amanhã na revisão.'}
-  if(r&&wasDue){const s=r.s+1;if(s>=INT.length){delete S.rev[id];S.revDone=(S.revDone||0)+1;return 'Revisão completa: saiu da fila.'}S.rev[id]={s,due:addDays(today(),INT[s])};return `Revisão feita. Próxima em ${INT[s]} dias.`}
+  if(wrong){S.rev[id]={s:0,due:addDays(today(),INT[0]),u:Date.now()};return 'Vai voltar amanhã na revisão.'}
+  if(r&&wasDue){const s=r.s+1;if(s>=INT.length){delete S.rev[id];S.revFim=S.revFim||{};S.revFim[id]=Date.now();S.revDone=(S.revDone||0)+1;return 'Revisão completa: saiu da fila.'}S.rev[id]={s,due:addDays(today(),INT[s]),u:Date.now()};return `Revisão feita. Próxima em ${INT[s]} dias.`}
   if(r){const n=Math.round((new Date(r.due+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);return `Já está agendada: volta em ${n} ${n===1?'dia':'dias'}.`}
   return ''}
 const mastery=id=>{const cs=inMod(id);if(!cs.length)return 0;const dn=cs.filter(c=>S.done[c.id]).length,pend=cs.filter(c=>S.rev&&S.rev[c.id]&&S.rev[c.id].due<=today()).length;return Math.max(0,Math.round((dn-pend*.5)/cs.length*100))};
@@ -1099,7 +1117,8 @@ function openProj(id){clearInterval(timer);const m=mod(id),p=m.projeto;if(!p)ret
 
 /* cursos plugáveis */
 function freshS(){return{done:{},xp:0,mod:M[0].id,cur:C[0].id,dias:[],rev:{},dc:{},proj:{},projOk:{},projUrl:{},exp:{},err:{},hist:[],nome:S&&S.nome||'',perfil:S&&S.perfil||null}}
-function loadState(data){S=freshS();try{const s=data&&data.done?data:JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.done)S=Object.assign(S,s)}catch(e){}
+function loadState(data){S=freshS();let ls=null,bk=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}try{bk=JSON.parse(localStorage.getItem('bkp:'+KEY)||'null')}catch(e){}
+  let s=juntar(ls,bk);if(data&&data.done)s=juntar(data,s);if(s&&s.done)S=Object.assign(S,s);mesclou=!!(s&&s.done&&(!ls||JSON.stringify(s)!==JSON.stringify(ls)));
   if(!C.find(c=>c.id===S.cur))S.cur=C[0].id;if(!mod(S.mod))S.mod=M[0].id}
 function applyCourse(){document.title=CUR.titulo||'Trilha';$('ttl').textContent=CUR.titulo||'Trilha';$('rodape').textContent=CUR.rodape||'';$('mods').hidden=!TP.length;requestAnimationFrame(()=>{const ib=$('iaB'),h=$('carH');if(h)h.style.display=$('mods').hidden&&(!ib||ib.hidden||getComputedStyle(ib).display==='none')?'none':''});$('world').setAttribute('aria-label',`Mapa com os ${M.length} módulos do curso`);$('crst').hidden=!CUSTOM;$('cnome').textContent=CUSTOM?`Curso: ${CUR.titulo||CUR.id}. `:''}
 function switchCourse(k,custom){CUR=k;CUSTOM=custom;try{custom?localStorage.setItem('trilhaCurso',JSON.stringify(k)):localStorage.removeItem('trilhaCurso')}catch(e){}

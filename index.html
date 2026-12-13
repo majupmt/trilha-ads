@@ -171,6 +171,10 @@ html.app .hud button{-webkit-app-region:no-drag;app-region:no-drag}
 /* v8: revisão, progresso, IA, projetos, cursos */
 .rvb{background:var(--gold);color:#fff;border-color:transparent}
 .surp.rv{background:color-mix(in srgb,var(--gold) 18%,var(--panel));color:var(--ink);font-weight:500;border-bottom:1px solid var(--line)}
+.surp.rvq{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;text-align:left;padding:8px 16px;font-size:13px;line-height:1.4}
+.revh{display:none}@media(max-width:760px){.revh:not([hidden]){display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:0;border-radius:14px;background:color-mix(in srgb,var(--gold) 20%,var(--panel));color:var(--ink);font:inherit;text-align:left;cursor:pointer}.revh .rhi{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;font-size:18px;flex:none}.revh b{display:block}.revh .rhn{font-size:13px;opacity:.75}.revh em{margin-left:auto;font-style:normal;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--gold);color:#fff}}
+@media(max-width:760px){#rf .mh [data-x]{display:none}}
+.surp.rvq b{margin-right:6px}.surp.rvq .pact{display:flex;gap:14px;margin-left:auto}.surp.rvq .lnk{font-weight:600;padding:6px 0}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #cmsg{color:var(--gold)}
 html:not(.ai-on) .aiOnly,.aiOnly[hidden]{display:none!important}
@@ -469,20 +473,20 @@ html.app #ia .ia-hd{padding-top:14px}
     <p class="nh">Hoje</p>
     <button class="ni" id="goCard"><span class="ic">▶</span>Continuar desafio</button>
     <button class="ni" id="revB"><span class="ic">↻</span>Revisar hoje<em id="revN">0</em></button>
+    <button class="ni" id="rfB"><span class="ic">✚</span>Reforço<em id="rfN" hidden>0</em></button>
     <button class="ni" id="surp"><span class="ic">✦</span>Baú surpresa<em class="x2">2× XP</em></button>
-    <p class="nh" id="curIsl">Ilha atual</p>
-    <button class="ni" id="goTrail"><span class="ic">◎</span>Trilha de desafios</button>
+    <p class="nh" id="curIsl">Estudar</p>
     <button class="ni" id="goLearn"><span class="ic">≡</span>Aprender a teoria</button>
     <button class="ni" id="goProj"><span class="ic">★</span>Projeto da ilha</button>
-    <p class="nh" id="carH">Carreira</p>
     <button class="ni" id="mods"><span class="ic">⌁</span>Módulos por fase</button>
+    
+    <span hidden><button class="ni" id="goTrail"><span class="ic">◎</span>Trilha de desafios</button></span>
+    <p class="nh" id="carH">Ajuda</p>
     <button class="ni" id="iaB"><span class="ic">◆</span>Assistente<em class="x2">⌥⇧A</em></button>
     <p class="nh">Você</p>
-    <button class="ni" id="rfB"><span class="ic">✚</span>Reforço<em id="rfN" hidden>0</em></button>
     <button class="ni" id="progB"><span class="ic">▤</span>Meu progresso</button>
     <button class="ni" id="perfB"><span class="ic">◉</span>Meu perfil</button>
-    <p class="nh">Todas as ilhas</p>
-    <div id="ilist"></div>
+    <div id="ilist" hidden></div>
   </nav>
   <div class="nb">
     <button class="btn inst" id="inst" hidden>Instalar no Mac</button>
@@ -494,10 +498,13 @@ html.app #ia .ia-hd{padding-top:14px}
   <div class="topm"><button class="btn" id="menuB" aria-label="Abrir menu">☰ Menu</button><b id="ttlM">Trilha ADS</b><span class="badge" id="lvM">Nível 1</span></div>
   <section class="mapc sea"><div class="fig" id="wf"><svg id="world" role="img" aria-label="Mapa com as 10 ilhas do curso"></svg></div></section>
   <main>
-    <div class="stage"><div><h2 id="mName"></h2><p id="mDisc"></p><span class="prov" id="mProv" hidden>Conteúdo provisório: o site da faculdade só mostra o nome deste módulo, então os temas vêm da grade anterior.</span></div></div>
+    <div class="stage"><div><h2 id="mName"></h2><p id="mDisc"></p><span class="prov" id="mProv" hidden>Ilha provisória: os temas vêm da grade anterior.</span></div></div>
+    <button class="revh" id="revH" type="button" hidden><span class="rhi" aria-hidden="true">↻</span><span><b>Revisão de hoje</b><span class="rhn"></span></span><em>Começar</em></button>
+    <button class="pgbar" id="pgb" type="button" aria-expanded="false"><span class="pgt" id="pgt"></span><span class="pgm"><i id="pgf"></i></span><span class="pgv">Ver trilha ▾</span></button>
     <div class="trail" id="tf"><svg id="trail" role="img" aria-label="Estações do módulo"></svg></div>
     <article class="card" id="card"></article>
-    <p class="foot"><span id="rodape"></span> Seu progresso fica salvo neste app.</p>
+    <p class="foot" hidden><span id="rodape"></span> Seu progresso fica salvo neste app.</p>
+<style>.pgbar,.mapT{display:none}.isl.breve{opacity:.5}@media(max-width:760px){.pgbar{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;width:100%;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font:inherit;color:inherit;text-align:left}.pgt{font-weight:600}.pgv{font-size:13px;color:var(--mut,#557)}.pgm{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.pgm i{display:block;height:100%;background:var(--mc);border-radius:9px}body:not(.trailOpen) #tf{display:none}.mapT{display:block;position:relative;margin:-16px 14px 4px auto;box-shadow:0 2px 6px #0003;z-index:2;border:0;border-radius:99px;padding:7px 12px;background:#ffffffe6;color:#0b2a31;font:600 13px Geist,sans-serif}#rodape{display:none}}</style>
   </main>
 </div>
 </div>
@@ -854,13 +861,13 @@ function header(){
   const st=streak().cur;revBtn();
   $('streak').textContent=st?`Sequência: ${st} ${st>1?'dias seguidos':'dia'}.`:'Complete um desafio hoje para começar sua sequência.';
   const m=mod(S.mod);document.documentElement.style.setProperty('--mc',m.c);document.documentElement.style.setProperty('--mt',m.t);
-  navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=!m.pv;
+  {const cs=inMod(S.mod),dn=cs.filter(c=>S.done[c.id]).length;$('pgt').textContent=`${dn} de ${cs.length} desafios nesta ilha`;$('pgf').style.width=(cs.length?dn/cs.length*100:0)+'%'}navList();$('mName').textContent=`${m.id} · ${m.n}`;$('mDisc').textContent=m.d;$('mProv').hidden=true;
 }
 const route=(P,pad)=>{let d=`M${P[0].x} ${P[0].y}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.r===b.r)d+=` L${b.x} ${b.y}`;else{const o=a.r%2?-pad*.85:pad*.85;d+=` C${a.x+o} ${a.y} ${b.x+o} ${b.y} ${b.x} ${b.y}`}}return d};
 
 function drawWorld(){
   const f=$('wf'),W=f.clientWidth,nar=W<560,cols=nar?3:5,rows=Math.ceil(M.length/cols),rh=nar?106:150,pad=nar?44:76,H=rows*rh+10;
-  if(Math.abs(f.clientHeight-H)>1)f.style.height=H+'px';
+  if(!(nar&&!document.body.classList.contains('mapOpen'))&&Math.abs(f.clientHeight-H)>1)f.style.height=H+'px';
   const step=(W-pad*2)/(cols-1),R=Math.min(step*.3,rh*.27,46);
   const P=M.map((m,i)=>{const r=Math.floor(i/cols),k=i%cols,col=r%2?cols-1-k:k;return{x:pad+col*step,y:rh*.45+r*rh,r}});
   let s=hash('mar'),h='';
@@ -870,20 +877,21 @@ function drawWorld(){
   h+=P.map((p,i)=>{const m=M[i],cs=inMod(m.id),dn=cs.filter(c=>S.done[c.id]).length,full=dn===cs.length,sel=m.id===S.mod,fx0=p.x-R*.2,fy=p.y-R*1.35;
     return `<g class="isl" data-m="${m.id}" tabindex="0" role="button" aria-label="Módulo ${m.id} ${esc(m.n)}, ${dn} de ${cs.length}${m.pv?', provisório':''}">
     <ellipse cx="${p.x}" cy="${p.y+R*.42}" rx="${R*1.4}" ry="${R*.55}" fill="var(--deep)" opacity=".55"/>
-    <ellipse class="sand" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.2}" ry="${R*.58}" fill="${m.pv?'#e6d3b4':'#f6d7a7'}"/>
-    <ellipse cx="${p.x}" cy="${p.y}" rx="${R*.92}" ry="${R*.44}" fill="${m.pv?'#8fc2ad':'#5cc8a0'}"/>
+    <ellipse class="sand" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.2}" ry="${R*.58}" fill="#f6d7a7"/>
+    <ellipse cx="${p.x}" cy="${p.y}" rx="${R*.92}" ry="${R*.44}" fill="#5cc8a0"/>
     <ellipse cx="${p.x-R*.25}" cy="${p.y-R*.12}" rx="${R*.45}" ry="${R*.16}" fill="#fff" opacity=".22"/>
-    <circle cx="${p.x+R*.55}" cy="${p.y-R*.08}" r="${R*.2}" fill="${m.pv?'#6fa894':'#3fae8d'}"/>
+    <circle cx="${p.x+R*.55}" cy="${p.y-R*.08}" r="${R*.2}" fill="#3fae8d"/>
     <line x1="${fx0}" y1="${p.y}" x2="${fx0}" y2="${fy}" stroke="#5b3a1e" stroke-width="3" stroke-linecap="round"/>
     <path d="M${fx0} ${fy} h38 l-7 11 l7 11 h-38 z" fill="${m.c}" stroke="#0003"/>
     <text x="${fx0+16}" y="${fy+16}" text-anchor="middle" font-family="Geist Mono,monospace" font-weight="600" font-size="12" fill="${m.t}">${m.id}</text>
     ${full?`<circle cx="${p.x+R*.95}" cy="${p.y-R*.7}" r="11" fill="#ff6b57" stroke="#c94534" stroke-width="2"/><path d="M${p.x+R*.95-5} ${p.y-R*.7} l3 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}
     <ellipse class="sel" cx="${p.x}" cy="${p.y+R*.18}" rx="${R*1.55}" ry="${R*.85}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity="${sel?1:0}"/>
-    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${nar?'':esc(m.sh)+(m.pv?'*':'')+' · '}${dn}/${cs.length}</text></g>`}).join('');
+    <text x="${p.x}" y="${p.y+R*1.05+14}" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="${nar?12:13}" fill="#fff" style="paint-order:stroke;stroke:var(--sea);stroke-width:4px">${(nar?'':esc(m.sh)+' · ')+dn+'/'+cs.length}</text></g>`}).join('');
   const b=P[M.findIndex(m=>m.id===S.mod)];
   const bx=b.x+R*1.25+18>W?b.x-R*1.25:b.x+R*1.25;
   h+=`<g pointer-events="none" transform="translate(${bx} ${b.y-R*.15})"><g class="bob"><path d="M-16 0 h32 l-6 9 h-20 z" fill="#7a4a24"/><line x1="0" y1="0" x2="0" y2="-28" stroke="#5b3a1e" stroke-width="2.5"/><path d="M1 -27 l15 22 h-15 z" fill="#fff"/><path d="M-1 -24 l-11 19 h11 z" fill="#ff6b57"/></g></g>`;
-  const sv=$('world');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h;
+  const sv=$('world');const mini=nar&&!document.body.classList.contains('mapOpen');const r0=b.r;
+  if(mini){const mh=rh+4;if(Math.abs(f.clientHeight-mh)>1)f.style.height=mh+'px';sv.setAttribute('viewBox',`0 ${Math.max(0,r0*rh-2)} ${W} ${mh}`)}else sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h;
 }
 
 function drawTrail(){
@@ -906,6 +914,8 @@ function drawTrail(){
 }
 const roW=new ResizeObserver(()=>drawWorld());roW.observe($('wf'));
 const roT=new ResizeObserver(()=>drawTrail());roT.observe($('tf'));
+$('pgb').onclick=()=>{const o=document.body.classList.toggle('trailOpen');$('pgb').setAttribute('aria-expanded',o);$('pgb').lastChild.textContent=o?'Esconder trilha ▴':'Ver trilha ▾';drawTrail()};
+{const mb=document.createElement('button');mb.className='mapT';mb.type='button';mb.textContent='Mapa inteiro';document.querySelector('.mapc').after(mb);mb.onclick=()=>{const o=document.body.classList.toggle('mapOpen');mb.textContent=o?'Só minha ilha':'Mapa inteiro';drawWorld()}}
 const act=(sel,fn)=>e=>{const g=e.target.closest(sel);if(!g)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}fn(g)};
 const pickMod=g=>{surprise=false;reviewing=false;const id=g.dataset.m,c=nextIn(id)||inMod(id)[0];open(c.id)};
 const pickNode=g=>{surprise=false;reviewing=false;g.dataset.p?openProj(g.dataset.p):open(g.dataset.id)};
@@ -928,7 +938,7 @@ function win(msg){
   else if(wasDue&&!wrong){S.xp+=5;extra=' +5 XP de revisão'}
   studied();const nt=schedule(c.id,wrong,wasDue);S.hist=(S.hist||[]).concat([{id:c.id,d:today(),ok:!wrong}]).slice(-40);
   save();header();badge();drawWorld();drawTrail();fb(msg+extra+(nt?' · '+nt:''),1);
-  const nd=dueList();if(reviewing&&nd.length){$('nx').textContent=`Próxima revisão (${nd.length})`}else{reviewing=false;$('nx').textContent='Próximo'}$('nx').hidden=false;
+  const nd=dueList();if(reviewing&&nd.length){$('nx').textContent=`Próxima revisão (faltam ${nd.length})`;const b=$('card').querySelector('.rvq b');if(b)b.textContent=`Revisão de hoje · faltam ${nd.length}`;['sw','rvP'].forEach(i=>{if($(i))$(i).hidden=true})}else{if(reviewing){const f=$('fb');if(f)f.textContent+=' · Revisão de hoje concluída!';const b=$('card').querySelector('.rvq');if(b)b.remove()}const rv=reviewing&&revVolta;reviewing=false;revPul.clear();revVolta=null;$('nx').textContent='Próximo';if(rv&&C.find(x=>x.id===rv)){$('nx').textContent='Voltar para a trilha';$('nx').onclick=()=>{open(rv);toCard()}}}$('nx').hidden=false;
 }
 
 function hl(code,lang){
@@ -983,10 +993,10 @@ function open(id){
   if(c.t==='rel'){body=`<p class="task">Verdadeiro ou falso? Você tem 40 segundos e precisa acertar 70%.</p><div class="score"><span id="rq">${c.s.length} afirmações</span><span id="rs2">Acertos: 0</span></div><div class="timer"><i id="tb" style="width:100%"></i></div><div class="big" id="it">Pronta? Clique em começar.</div><div class="tf" id="tfb" hidden><button class="btn go" data-v="1">Verdadeiro</button><button class="btn" data-v="0">Falso</button></div><div id="why"></div>`;foot='<button class="btn go" id="rgo">Começar</button>'}
   const $c=$('card');
   const isRev=!!(S.rev&&S.rev[c.id]&&S.rev[c.id].due<=today());
-  $c.innerHTML=`${isRev?`<div class="surp rv">Revisão espaçada${reviewing?` · ${dueList().indexOf(c.id)+1} de ${dueList().length}`:''}. Você errou este antes: acerte de primeira para ele voltar só daqui a mais tempo. <button class="lnk" id="rvL">Rever a lição antes</button></div>`:''}${surprise?'<div class="surp">Baú surpresa! Este desafio vale XP em dobro.</div>':''}<div class="ch"><span class="tchip">${c.m} · ${TN[c.t]}</span><h3>${idx}. ${esc(c.h)}</h3><span class="coin">${S.done[c.id]?'Concluído':'+'+XP[c.t]*(surprise?2:1)+' XP'}</span></div><div class="cb">${fut?`<div class="fut"><b>Módulo que você ainda vai estudar.</b> ${esc(ML[c.m])} As dicas abaixo explicam o conceito, e você pode trocar de desafio.</div>`:''}${body}<div class="hints" id="hn"></div><div class="aiOnly" id="aiw" hidden>${aiHTML('c:'+c.id,aiQ(c))}</div></div><div class="cf">${foot}<button class="btn" id="hb">Dica</button><button class="btn" id="sw">Trocar desafio</button><button class="btn aiOnly" id="aiB">Explique com suas palavras</button><span class="fb" id="fb"></span><button class="btn go" id="nx" hidden>Próximo</button><button class="btn gold" id="nx2">Surpresa</button></div>`;
+  $c.innerHTML=`${isRev?(reviewing?`<div class="surp rv rvq"><span><b>Revisão de hoje · ${revFalta()}</b> Acerte de primeira para ele voltar só daqui a mais tempo.</span><span class="pact"><button class="lnk" id="rvL">Rever a lição</button><button class="lnk" id="rvP">Pular</button><button class="lnk" id="rvS">Sair</button></span></div>`:`<div class="surp rv">Revisão espaçada. Você errou este antes: acerte de primeira para ele voltar só daqui a mais tempo. <button class="lnk" id="rvL">Rever a lição antes</button></div>`):''}${surprise?'<div class="surp">Baú surpresa! Este desafio vale XP em dobro.</div>':''}<div class="ch"><span class="tchip">${c.m} · ${TN[c.t]}</span><h3>${idx}. ${esc(c.h)}</h3><span class="coin">${S.done[c.id]?(isRev?'Revisão +5 XP':'Concluído'):'+'+XP[c.t]*(surprise?2:1)+' XP'}</span></div><div class="cb">${fut&&!S.done[c.id]?`<div class="fut"><b>Módulo que você ainda vai estudar.</b> ${esc(ML[c.m])} Use as dicas se travar.</div>`:''}${body}<div class="hints" id="hn"></div><div class="aiOnly" id="aiw" hidden>${aiHTML('c:'+c.id,aiQ(c))}</div></div><div class="cf">${foot}<button class="btn" id="hb">Dica</button><button class="btn" id="sw">Outro desafio</button><button class="btn aiOnly" id="aiB">Explique com suas palavras</button><span class="fb" id="fb"></span><button class="btn go" id="nx" hidden>Próximo</button><button class="btn gold" id="nx2" hidden>Surpresa</button></div>`;
   if($('rvL'))$('rvL').onclick=()=>showLesson(c,true);
   $('aiB').onclick=()=>{const w=$('aiw');w.hidden=!w.hidden;if(!w.hidden)w.querySelector('textarea').focus()};bindAi($('aiw').firstElementChild,aiQ(c),aiRef(c));
-  $('nx').onclick=()=>{const nd=dueList();if(reviewing&&nd.length){open(nd[0]);return}reviewing=false;surprise=false;const n=nextIn(c.m)||C.find(x=>!S.done[x.id]);open((n||C[(C.indexOf(c)+1)%C.length]).id)};
+  $('nx').onclick=()=>{const nr=reviewing&&revProx(c.id);if(nr){open(nr);toCard();return}reviewing=false;surprise=false;const n=nextIn(c.m)||C.find(x=>!S.done[x.id]);open((n||C[(C.indexOf(c)+1)%C.length]).id)};
   $('nx2').onclick=()=>$('surp').click();
   const opts=[...$c.querySelectorAll('.opt')];
   if(c.t==='quiz')opts.forEach(b=>b.onclick=()=>{if(+b.dataset.k===c.a){b.classList.add('right');opts.forEach(x=>x.disabled=true);$('why').innerHTML=`<p class="why">${c.w}</p>`;win('Isso!')}else{b.classList.add('wrong');b.disabled=true;fb('Não é essa. Tente outra.',0)}});
@@ -1027,7 +1037,7 @@ function open(id){
    hb.onclick=reveal;if(!hs.length&&!extra)hb.hidden=true;label();if(fut&&hs.length)reveal();
    if(S.done[c.id]&&c.sol)hb.hidden=false;
    $('sw').onclick=()=>{const pool=(surprise?C:inMod(c.m)).filter(x=>x.id!==c.id&&!S.done[x.id]),alt=pool.length?pool:(surprise?C:inMod(c.m)).filter(x=>x.id!==c.id);if(alt.length)open(alt[Math.floor(Math.random()*alt.length)].id)};}
-  guiaBind(c);
+  guiaBind(c);revBind(c);
 }
 
 
@@ -1097,7 +1107,25 @@ $('progB').onclick=openProg;
 $('pclose').onclick=()=>$('prog').hidden=true;$('prog').querySelector('.shade').onclick=()=>$('prog').hidden=true;
 $('pnome').oninput=e=>{pf().nome=S.nome=e.target.value.slice(0,60);save();$('pcard').querySelector('h2').textContent=pf().nome||'Seu nome';navList()};
 $('pcopy').onclick=e=>{const t=liText();$('ptext').value=t;$('ptext').hidden=false;copyText(t,e.target)};
-$('revB').onclick=()=>{const d=dueList();if(d.length){surprise=false;reviewing=true;open(d[0]);$('card').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+$('revB').onclick=()=>{const d=dueList();if(d.length){if(!reviewing){revVolta=projView?null:S.cur;revPul.clear()}surprise=false;reviewing=true;open(revProx(null)||d[0]);toCard()}};
+/* revq: inicio */
+let revPul=new Set(),revVolta=null;
+const revFalta=()=>{const n=dueList().length;return n<=1?'última':`faltam ${n}`};
+/* próximo da fila: primeiro os que você não pulou; se só sobrarem pulados, eles voltam */
+function revProx(cur){const d=dueList().filter(id=>id!==cur);let n=d.find(id=>!revPul.has(id));if(!n&&d.length){revPul=new Set(cur?[cur]:[]);n=d[0]}return n||null}
+function revPular(id){revPul.add(id);const n=revProx(id);if(n){open(n);toCard();return}
+  const f=$('fb');if(f){f.textContent='Esta é a última revisão de hoje. Se quiser deixar para depois, toque em Sair.';f.className='fb'}}
+function revSair(){reviewing=false;revPul.clear();const v=revVolta;revVolta=null;const c=C.find(x=>x.id===S.cur);
+  const n=v&&C.find(x=>x.id===v)?v:((nextIn(S.mod)||C.find(x=>!S.done[x.id])||c||{}).id);if(n)open(n);toCard()}
+function revBind(c){const isRev=!!(S.rev&&S.rev[c.id]&&S.rev[c.id].due<=today());if(!reviewing||!isRev)return;
+  if($('rvP'))$('rvP').onclick=()=>revPular(c.id);if($('rvS'))$('rvS').onclick=revSair;
+  const sw=$('sw');if(sw){sw.textContent='Pular';sw.onclick=()=>revPular(c.id)}}
+/* atalho na tela inicial do celular: Revisão de hoje com o contador */
+{const rb0=revBtn;revBtn=function(){const r=rb0.apply(this,arguments);const h=$('revH');if(h){const n=dueList().length;h.hidden=!n||reviewing;h.querySelector('.rhn').textContent=n===1?'1 desafio':n+' desafios'}return r}}
+$('revH').onclick=()=>$('revB').click();
+/* descrições das ilhas sem "(provável)" */
+M.forEach(m=>{if(m&&m.d)m.d=m.d.replace(/\s*\(provável\)/g,'')});
+/* revq: fim */
 
 /* explique com suas palavras */
 let SMP=null;
@@ -1173,7 +1201,7 @@ const aiRef=c=>[c.w&&'Explicação: '+strip(c.w),c.t==='quiz'&&c.o&&'Resposta ce
 
 
 /* sidebar */
-function navList(){{const m=mod(S.mod);if(m)$('curIsl').textContent='Ilha atual · '+m.id+' '+m.sh}const P=pf();$('meN').textContent=P.nome||'Seu nome';$('meAv').innerHTML=avIn(P,36);$('meAv').classList.toggle('pic',hasAv(P));$('meF').textContent=FASES[P.fase].n+' · Nível '+(Math.min(Math.floor(S.xp/80),LV.length-1)+1);$('goLearn').disabled=typeof window.abrirAprofundar!=='function';$('lvM').textContent=$('lvN').textContent;$('goProj').disabled=!projOf(S.mod);
+function navList(){{const m=mod(S.mod);if(m)$('curIsl').textContent='Estudar · '+m.id+' '+m.sh}const P=pf();$('meN').textContent=P.nome||'Seu nome';$('meAv').innerHTML=avIn(P,36);$('meAv').classList.toggle('pic',hasAv(P));$('meF').textContent=FASES[P.fase].n+' · Nível '+(Math.min(Math.floor(S.xp/80),LV.length-1)+1);$('goLearn').disabled=typeof window.abrirAprofundar!=='function';$('lvM').textContent=$('lvN').textContent;$('goProj').disabled=!projOf(S.mod);
   $('ilist').innerHTML=M.map(m=>{const cs=inMod(m.id),dn=cs.filter(c=>S.done[c.id]).length,v=cs.length?dn/cs.length*100:0;return `<button class="il${m.id===S.mod?' on':''}" data-m="${esc(m.id)}" title="${esc(m.n)} · ${dn} de ${cs.length}"><span class="dot" style="background:${m.c}"></span><code>${esc(m.id)}</code><span>${esc(m.sh)}${m.pv?'*':''}</span><i><b style="width:${v}%;background:${m.c}"></b></i></button>`}).join('')}
 const closeNav=()=>{$('nav').classList.remove('on');$('navS').classList.remove('on')};
 const toCard=()=>$('card').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1292,7 +1320,7 @@ function abrirAprofundar(mid,aba){const m=mod(mid||S.mod);if(!m)return;dpEnsure(
   if(d.hidden)dpBack=document.activeElement;
   d.style.setProperty('--dc',m.c);d.style.setProperty('--dt',m.t);
   const cs=inMod(m.id),dn=cs.filter(c=>S.done[c.id]).length;
-  $('dpH').innerHTML=`${flagSvg(m)}<div class="dht"><span class="dkick">Ilha ${esc(m.id)}${m.pv?' · provisória':''} · ${dn} de ${cs.length} desafios</span><h2>${esc(m.n)}</h2><p>${esc(m.d||'')}</p></div><button class="btn" data-dx aria-label="Fechar">Fechar</button>`;
+  $('dpH').innerHTML=`${flagSvg(m)}<div class="dht"><span class="dkick">Ilha ${esc(m.id)} · ${dn} de ${cs.length} desafios</span><h2>${esc(m.n)}</h2><p>${esc(m.d||'')}</p></div><button class="btn" data-dx aria-label="Fechar">Fechar</button>`;
   const tabs=dpTabs(m);$('dpT').innerHTML=tabs.map(([k,l])=>`<button role="tab" data-tab="${k}">${l}</button>`).join('');
   const want=aba==='fase'?fzNow():aba;d.hidden=false;document.documentElement.classList.add('dp-on');
   dpShow(tabs.some(t=>t[0]===want)?want:'visao');
@@ -1664,7 +1692,7 @@ setInterval(()=>{document.documentElement.classList.toggle('ia-pan',!!iaView());
 const bvNovo=()=>!S.perfil&&!S.nome&&!(S.xp>0)&&!Object.keys(S.done||{}).length;
 function bvOpen(){const md=$('bv'),P=pf(),nd=C.length;
   $('bvBox').innerHTML=`<p class="bv-k">Primeira vez aqui</p><h2 id="bvT">Boas-vindas! Vamos montar sua trilha</h2>
-  <p class="bv-lead">Aqui cada módulo do seu curso vira uma ilha com desafios curtos, revisão do que você errou e teoria para aprofundar. Funciona com qualquer curso: comece por um que já vem pronto ou importe o seu. Conte um pouco sobre você para a trilha se ajustar.</p>
+  <p class="bv-lead">Cada módulo do curso vira uma ilha com desafios curtos.</p>
   <form id="bvF">
   <div class="pform"><label>Seu nome<input name="nome" autocomplete="given-name" placeholder="Como quer ser chamado(a)" value="${esc(P.nome||'')}"></label><label>Sua meta (opcional)<input name="meta" placeholder="Ex.: primeiro estágio em 2027" value="${esc(P.meta||'')}"></label>
   <fieldset class="avpick"><legend>Avatar</legend>${Object.keys(AVS).map(k=>`<label title="${AVS[k].n}"><input type="radio" name="avatar" value="${k}">${avSVG(k,52)}<span>${AVS[k].n}</span></label>`).join('')}<label title="Iniciais"><input type="radio" name="avatar" value="" checked><span class="avt avlg ini">?</span><span>Iniciais</span></label></fieldset></div>
@@ -1673,7 +1701,7 @@ function bvOpen(){const md=$('bv'),P=pf(),nd=C.length;
   <p class="bv-st">Qual curso você quer praticar?</p>
   <div class="bv-cur" role="radiogroup"><label><input type="radio" name="cur" value="padrao" checked><b>Curso pronto: ${esc(CUR.titulo||'Trilha')}</b><span>${esc(CUR.curso||'')}${CUR.curso?' · ':''}${M.length} módulos, ${nd} desafios</span></label><label><input type="radio" name="cur" value="json"><b>Importar meu curso</b><span>Qualquer área: um arquivo JSON com módulos, desafios e, se quiser, lições, teoria e fases. O README explica como gerar o seu com ajuda de uma IA.</span></label></div>
   <p class="bv-msg" id="bvMsg" hidden></p>
-  <div class="bv-ft"><button class="btn go" type="submit">Começar</button><button class="lnk" type="button" id="bvSk">Pular por agora</button><small>Seu progresso fica salvo só neste navegador. Nada é enviado para um servidor.</small></div>
+  <div class="bv-ft"><button class="btn go" type="submit">Começar</button><button class="lnk" type="button" id="bvSk">Pular por agora</button></div>
   </form>`;
   md.hidden=false;const f=$('bvF');f.nome.focus({preventScroll:true});
   const nm=f.nome,ic=md.querySelector('.avpick .ini');nm.oninput=()=>ic.textContent=ini(nm.value);
@@ -1801,7 +1829,7 @@ function rfFim(){const R=RF.run;RF.run=null;if(!R)return;const bn=$('card').quer
   if(c&&!ja&&tmp.won){rfEv(c.id,wrong?2:1);const R=RF.run;if(R&&R.q[R.k]===c.id){R.res[R.k]=wrong?0:1;const n=$('nx');if(n){n.hidden=false;n.textContent=R.k+1<R.q.length?`Próximo do reforço (${R.k+2} de ${R.q.length})`:'Ver resultado do reforço';n.onclick=()=>rfAvancar(R.res[R.k])}}}return r}}
 {const open0=open;open=function(id){const r=open0.apply(this,arguments);const R=RF.run;
   if(R){if(R.q[R.k]!==id){RF.run=null}else{const c=C.find(x=>x.id===id),l=c&&lessonFor(c);$('card').insertAdjacentHTML('afterbegin',`<div class="rfb"><span><b>Reforço · ${R.k+1} de ${R.q.length}</b> ${esc(R.why[id]||'')}</span><span class="pact">${l?'<button class="lnk" id="rfbL">Ver a lição</button>':''}<button class="lnk" id="rfbP">Pular</button><button class="lnk" id="rfbS">Sair</button></span></div>`);
-    if($('rfbL'))$('rfbL').onclick=()=>showLesson(c,true);$('rfbP').onclick=()=>rfAvancar(-1);$('rfbS').onclick=()=>{RF.run=null;$('card').querySelector('.rfb').remove()}}}
+    if($('rfbL'))$('rfbL').onclick=()=>showLesson(c,true);$('rfbP').onclick=()=>rfAvancar(-1);$('rfbS').onclick=()=>{RF.run=null;open(id)};const sw=$('sw');if(sw){sw.textContent='Pular';sw.onclick=()=>rfAvancar(-1)}}}
   return r}}
 {const op0=openPerfil;openPerfil=function(){const r=op0.apply(this,arguments);const s=[...$('perfBox').querySelectorAll('.sec')].find(x=>/reforçar/i.test(x.textContent));if(s&&!s.querySelector('.lnk')){s.insertAdjacentHTML('beforeend',' <button class="lnk rfpl" type="button">Abrir o Reforço</button>');s.querySelector('.rfpl').onclick=()=>{$('perf').hidden=true;rfAbrir()}}return r}}
 $('rfBox').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
@@ -1828,6 +1856,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+
 <!-- mob: inicio -->
 <style id="mob-css">
 /* mob: celular (até 760px). Barra de abas embaixo; cada aba abre uma tela inteira e trocar de aba fecha a anterior. No Mac nada muda. */

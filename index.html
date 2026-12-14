@@ -457,6 +457,27 @@ html.app #ia .ia-hd{padding-top:14px}
 @media(max-width:640px){.bv-fases,.bv-cur{grid-template-columns:minmax(0,1fr)}}
 /* bv: fim */
 @media(min-width:901px){#iaFab{display:none!important}}
+/* uso: inicio */
+.uso{border-radius:18px;padding:22px 26px;color:#e9f4f2;background:linear-gradient(160deg,#0b4450,#062b33);box-shadow:0 20px 60px #0006;display:grid;gap:12px}
+.uh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.uh h3{margin:0 0 4px;font:600 20px Geist,sans-serif}.uh p{margin:0;max-width:62ch;color:#a9cbc6;font-size:13px;line-height:1.45}
+.utl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.utl div{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:12px;padding:10px 12px}
+.utl b{display:block;font:600 22px/1.1 "Geist Mono",monospace;color:#fff}.utl small{font-size:13px;color:#9fbcb8}.utl span{font-size:12px;color:#a9cbc6}
+.udev,.unota,.utip{margin:0;color:#cfe5e1;font-size:13px}.unota{color:#9fbcb8;font-size:12px}
+.uleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#cfe5e1}.uleg span{display:inline-flex;align-items:center;gap:6px}.uleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.uch{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:120px;align-items:end;border-bottom:1px solid #ffffff26}
+.ub{all:unset;cursor:pointer;height:100%;display:flex;flex-direction:column-reverse;gap:2px;justify-content:flex-start;border-radius:4px 4px 0 0}
+.ub:hover,.ub:focus-visible{background:#ffffff12}
+.ub i{display:block;width:100%;min-height:3px}.ub i:last-child{border-radius:4px 4px 0 0}
+.u3{background:#7ee0c3}.u2{background:#4fb39b}.u1{background:#2f7f73}.u0{height:3px;background:#ffffff14}
+.uest i,.uestk{background-image:repeating-linear-gradient(135deg,#062b3399 0 2px,transparent 2px 5px)}
+.uax{display:flex;justify-content:space-between;font:12px "Geist Mono",monospace;color:#9fbcb8;margin-top:-6px}
+.utb{width:100%;border-collapse:collapse;font-size:13px}.utb th{text-align:left;font:600 11px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#9fbcb8;padding:6px 8px;border-bottom:1px solid #ffffff26}
+.utb td{padding:6px 8px;border-bottom:1px solid #ffffff12;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.utl{grid-template-columns:repeat(2,minmax(0,1fr))}.uso{padding:18px}.utb th:nth-child(4),.utb td:nth-child(4),.utb th:nth-child(6),.utb td:nth-child(6){display:none}.utb th{letter-spacing:0;font-size:10px}.utb th,.utb td{padding:6px 4px}}
+.utb td:first-child{white-space:nowrap}
+/* uso: fim */
 </style>
 <script>if(!window.claude)document.documentElement.classList.add("web")</script>
 <style>html.web #iaFab,html.web #iaB,html.web #ia{display:none!important}</style>
@@ -509,7 +530,7 @@ html.app #ia .ia-hd{padding-top:14px}
 </div>
 </div>
 <div id="side" role="dialog" aria-label="Módulos"><div class="shade" id="shade"></div><div class="pane"><nav id="snav"></nav><article id="sart"></article></div></div>
-<div id="prog" role="dialog" aria-label="Meu progresso" hidden><div class="shade"></div><div class="mbox"><div class="ptools"><input id="pnome" placeholder="Seu nome no cartão" aria-label="Seu nome"><button class="btn go" id="pcopy">Copiar texto para o LinkedIn</button><button class="btn" id="pclose">Fechar</button></div><section class="pcard" id="pcard"></section><p class="phint">Para postar: no Mac, ⌘⇧4 e depois espaço captura só o cartão.</p><textarea id="ptext" rows="9" hidden aria-label="Texto para o LinkedIn"></textarea></div></div>
+<div id="prog" role="dialog" aria-label="Meu progresso" hidden><div class="shade"></div><div class="mbox"><div class="ptools"><input id="pnome" placeholder="Seu nome no cartão" aria-label="Seu nome"><button class="btn go" id="pcopy">Copiar texto para o LinkedIn</button><button class="btn" id="pclose">Fechar</button></div><section class="pcard" id="pcard"></section><p class="phint">Para postar: no Mac, ⌘⇧4 e depois espaço captura só o cartão.</p><textarea id="ptext" rows="9" hidden aria-label="Texto para o LinkedIn"></textarea><section class="uso" id="usoBox"></section></div></div>
 <!-- bv --><div id="bv" class="modal2" role="dialog" aria-modal="true" aria-labelledby="bvT" hidden><div class="shade"></div><div class="mpane" id="bvBox"></div></div><!-- bv: fim -->
 <div id="perf" class="modal2" role="dialog" aria-label="Meu perfil" hidden><div class="shade"></div><div class="mpane" id="perfBox"></div></div>
 <div id="rf" class="modal2" role="dialog" aria-label="Reforço" hidden><div class="shade"></div><div class="mpane" id="rfBox"></div></div>
@@ -850,7 +871,7 @@ function juntar(a,b){if(!a||!a.done)return b&&b.done?b:a;if(!b||!b.done)return a
   const hk=h=>h&&h.id+'|'+h.d+'|'+h.ok,ca={},vb={},hs=[...(a.hist||[])];hs.forEach(h=>ca[hk(h)]=(ca[hk(h)]||0)+1);
   (b.hist||[]).forEach(h=>{const k=hk(h);vb[k]=(vb[k]||0)+1;if(vb[k]>(ca[k]||0))hs.push(h)});
   if(hs.length>(a.hist||[]).length)o.hist=hs.map((h,i)=>[h,i]).sort((p,q)=>p[0].d<q[0].d?-1:p[0].d>q[0].d?1:p[1]-q[1]).map(p=>p[0]).slice(-40);
-  return o}
+  usoJuntar(o,a,b);return o}
 const mod=id=>M.find(m=>m.id===id);
 const inMod=id=>C.filter(c=>c.m===id);
 const nextIn=id=>inMod(id).find(c=>!S.done[c.id]);
@@ -1102,7 +1123,7 @@ function liText(){const dn=Object.keys(S.done).length,sk=streak(),top=M.map(m=>[
 function copyText(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)};
   const fall=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():(btn.textContent='Selecione e copie abaixo')};
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(ok,fall);else fall()}
-function openProg(){const p=$('prog');$('pcard').innerHTML=progHTML();$('pnome').value=pf().nome||'';$('ptext').hidden=true;p.hidden=false;$('pnome').focus({preventScroll:true})}
+function openProg(){const p=$('prog');$('pcard').innerHTML=progHTML();$('pnome').value=pf().nome||'';$('ptext').hidden=true;p.hidden=false;usoRender();$('pnome').focus({preventScroll:true})}
 $('progB').onclick=openProg;
 $('pclose').onclick=()=>$('prog').hidden=true;$('prog').querySelector('.shade').onclick=()=>$('prog').hidden=true;
 $('pnome').oninput=e=>{pf().nome=S.nome=e.target.value.slice(0,60);save();$('pcard').querySelector('h2').textContent=pf().nome||'Seu nome';navList()};
@@ -1846,11 +1867,88 @@ $('rfB').onclick=rfAbrir;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rf')&&!$('rf').hidden)rfFechar()});
 window.abrirReforco=rfAbrir;
 /* reforco: fim */
+/* uso: inicio */
+/* Uso do app: conta aberturas por dia e aparelho e se cada uma foi efetiva.
+   S.uso = {'AAAA-MM-DD': {mac|iphone|cel|web: {a aberturas, e com exercício ou assistente, l só estudou (2+ min ativos sem exercício),
+   x exercícios respondidos, i perguntas ao assistente, s segundos ativos}, est: {a,e,x} estimado pelo histórico}}; S.usoIni = início da contagem.
+   Cada aparelho só soma na própria vaga, então juntar() fica com o maior valor de cada campo.
+   Abertura = carregar a página ou voltar depois de 15 min fora (aba escondida ou sem tocar em nada).
+   Fonte: app/fonte-uso/uso.js; injete com python3 -I app/fonte-uso/injetar.py <html>. */
+const UZ={gap:15*60e3,ativo:2*60e3,est:120,dev:null,ses:null,ult:0,pend:0,tm:null,
+  nomes:{mac:'Mac',iphone:'iPhone',cel:'Celular',web:'Navegador'}};
+function usoDev(){return window.trilhaNativo?'iphone':window.claude?'mac':/iPhone|iPad|Android/i.test(navigator.userAgent)?'cel':'web'}
+function usoVaga(d,dev){S.uso=S.uso&&typeof S.uso==='object'?S.uso:{};const u=S.uso[d]=S.uso[d]||{};return u[dev||UZ.dev]=u[dev||UZ.dev]||{a:0,e:0,l:0,x:0,i:0,s:0}}
+function usoGuardaSes(){try{sessionStorage.setItem('usoSes',JSON.stringify(UZ.ses))}catch(e){}}
+function usoNova(){const t=Date.now(),d=today();usoVaga(d).a++;UZ.ses={t,d,ef:0,st:0,s:0};UZ.ult=t;usoGuardaSes();save()}
+/* soma o tempo pendente na vaga do dia e grava */
+function usoFlush(){if(!UZ.dev)return;const s=Math.round(UZ.pend/1e3);UZ.pend=0;if(s>0){usoVaga(today()).s+=s;UZ.ses.s+=s;
+  if(UZ.ses.s>=UZ.est&&!UZ.ses.ef&&!UZ.ses.st){UZ.ses.st=1;usoVaga(UZ.ses.d).l++}save()}usoGuardaSes()}
+/* cada toque, tecla ou rolagem com a roda: volta de ausência abre sessão nova; senão soma tempo ativo */
+function usoToque(){if(!UZ.dev||document.visibilityState==='hidden')return;const t=Date.now(),g=t-UZ.ult;
+  if(g>=UZ.gap){usoFlush();usoNova();return}UZ.pend+=g<UZ.ativo?g:5e3;UZ.ult=t;
+  clearTimeout(UZ.tm);UZ.tm=setTimeout(usoFlush,UZ.pend>=3*60e3?0:60e3)}
+/* fez algo: exercício respondido (x) ou pergunta ao assistente (i) */
+function usoAtiv(k){if(!UZ.dev)return;usoToque();const v=usoVaga(today());v[k]=(v[k]||0)+1;
+  if(!UZ.ses.ef){UZ.ses.ef=1;const o=usoVaga(UZ.ses.d);o.e++;if(UZ.ses.st){o.l=Math.max(0,o.l-1);UZ.ses.st=0}}usoGuardaSes();save()}
+/* dias de antes da contagem: estimados por S.rlog (sessões com 45 min de folga), S.dc e S.dias */
+function usoEstimar(){const ini=ymd(new Date(S.usoIni)),log=(Array.isArray(S.rlog)?S.rlog:[]).filter(e=>e&&e.t),por={};
+  log.forEach(e=>{const d=ymd(new Date(e.t));(por[d]=por[d]||[]).push(e.t)});
+  const dias=new Set([...(S.dias||[]),...Object.keys(S.dc||{}),...Object.keys(por),...(S.hist||[]).map(h=>h&&h.d).filter(Boolean)]);
+  dias.forEach(d=>{if(d>=ini||(S.uso[d]&&S.uso[d].est))return;const ts=(por[d]||[]).sort((a,b)=>a-b);let n=ts.length?1:0;
+    for(let i=1;i<ts.length;i++)if(ts[i]-ts[i-1]>45*60e3)n++;const a=Math.max(1,n);
+    (S.uso[d]=S.uso[d]||{}).est={a,e:a,x:Math.max(+(S.dc||{})[d]||0,ts.length)}})}
+/* chamada por juntar(): mescla uso e rlog dos dois aparelhos */
+function usoJuntar(o,a,b){if(a.uso||b.uso){const u={},ua=a.uso||{},ub=b.uso||{};
+    new Set([...Object.keys(ua),...Object.keys(ub)]).forEach(d=>{const x=ua[d]||{},y=ub[d]||{},r=u[d]={};
+      new Set([...Object.keys(x),...Object.keys(y)]).forEach(v=>{const p=x[v]||{},q=y[v]||{},m=r[v]={};
+        new Set([...Object.keys(p),...Object.keys(q)]).forEach(f=>m[f]=Math.max(+p[f]||0,+q[f]||0))})});o.uso=u}
+  if(a.usoIni||b.usoIni)o.usoIni=Math.min(...[a.usoIni,b.usoIni].filter(Boolean));
+  if(Array.isArray(a.rlog)&&Array.isArray(b.rlog)){const k=e=>e&&e.id+'|'+e.t+'|'+e.ok,vis=new Set(a.rlog.map(k));
+    if(b.rlog.some(e=>!vis.has(k(e))))o.rlog=[...a.rlog,...b.rlog.filter(e=>!vis.has(k(e)))].sort((p,q)=>p.t-q.t).slice(-400)}}
+function usoInit(){if(UZ.dev)return;UZ.dev=usoDev();S.uso=S.uso&&typeof S.uso==='object'?S.uso:{};if(!S.usoIni)S.usoIni=Date.now();
+  usoEstimar();let s=null;try{s=JSON.parse(sessionStorage.getItem('usoSes')||'null')}catch(e){}
+  if(s&&s.t&&Date.now()-(s.v||s.t)<UZ.gap){UZ.ses=s;UZ.ult=Date.now()}else usoNova();
+  const tq=()=>usoToque();['pointerdown','keydown','wheel','touchstart','input'].forEach(ev=>document.addEventListener(ev,tq,{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){usoFlush();UZ.ses.v=Date.now();usoGuardaSes()}else usoToque()});
+  window.addEventListener('pagehide',()=>{usoFlush();UZ.ses.v=Date.now();usoGuardaSes()});
+  const rf=rfEv;rfEv=function(){usoAtiv('x');return rf.apply(this,arguments)};
+  if(typeof iaSend==='function'){const ia=iaSend;iaSend=function(t){if(String(t||'').trim()&&!IA.busy)usoAtiv('i');return ia.apply(this,arguments)}}}
+/* resumo de um dia: soma dos aparelhos, ou a estimativa se não houver contagem real */
+function usoDia(d){const u=(S.uso||{})[d];if(!u)return null;const r={a:0,e:0,l:0,x:0,i:0,s:0,por:{},est:false};
+  Object.keys(u).forEach(v=>{if(v==='est')return;const p=u[v];['a','e','l','x','i','s'].forEach(f=>r[f]+=+p[f]||0);r.por[v]=+p.a||0});
+  if(!r.a&&u.est){r.a=u.est.a;r.e=u.est.e;r.x=u.est.x;r.est=true}return r.a?r:null}
+const usoMin=s=>s<60?(s?'<1 min':'0 min'):s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+'h'+String(Math.round(s%3600/60)).padStart(2,'0');
+function usoHTML(){usoFlush();const N=30,t=new Date();t.setHours(12);const dias=[];for(let i=N-1;i>=0;i--){const x=new Date(t);x.setDate(t.getDate()-i);dias.push(ymd(x))}
+  const todos=Object.keys(S.uso||{}).filter(d=>usoDia(d)).sort(),ult=dias.map(d=>[d,usoDia(d)]),com=ult.filter(x=>x[1]);
+  const sm=f=>com.reduce((n,[,r])=>n+r[f],0),ab=sm('a'),ef=sm('e'),es=sm('l'),seg=sm('s'),reais=com.filter(([,r])=>!r.est).length;
+  const por={};com.forEach(([,r])=>Object.entries(r.por).forEach(([v,n])=>por[v]=(por[v]||0)+n));
+  const mx=Math.max(1,...com.map(([,r])=>r.a)),fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''),
+    wd=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+  const tip=(d,r)=>!r?`${fmt(d)}: não abriu`:`${fmt(d)}: ${r.a} ${r.a===1?'abertura':'aberturas'}, ${r.e} com exercício${r.l?', '+r.l+' só estudando':''}${r.x?', '+r.x+' exercícios':''}${r.est?' (estimado)':' · '+usoMin(r.s)}`;
+  const bar=(d,r)=>{if(!r)return `<button class="ub" data-t="${esc(tip(d,r))}" title="${esc(tip(d,r))}"><i class="u0"></i></button>`;const h=v=>(v/mx*100).toFixed(1);
+    const so=Math.max(0,r.a-r.e-r.l);return `<button class="ub${r.est?' uest':''}" data-t="${esc(tip(d,r))}" title="${esc(tip(d,r))}">${so?`<i class="u1" style="height:${h(so)}%"></i>`:''}${r.l?`<i class="u2" style="height:${h(r.l)}%"></i>`:''}${r.e?`<i class="u3" style="height:${h(r.e)}%"></i>`:''}</button>`};
+  const sete=ult.slice(-7).reverse().map(([d,r])=>`<tr><td>${esc(wd(d))} ${esc(fmt(d))}</td><td>${r?r.a:'·'}</td><td>${r?r.e:'·'}</td><td>${r&&r.x?r.x:'·'}</td><td>${r?(r.est?'estimado':usoMin(r.s)):'·'}</td><td>${r&&!r.est?esc(Object.entries(r.por).filter(x=>x[1]).map(([v,n])=>(UZ.nomes[v]||v)+' '+n).join(' · ')):''}</td></tr>`).join('');
+  const temEst=com.some(([,r])=>r.est);
+  return `<div class="uh"><div><h3>Seu uso do app</h3><p>Cada vez que você abre o Trilha (ou volta depois de 15 min fora) conta como uma abertura. Efetiva é quando você responde pelo menos um exercício ou pergunta ao assistente.</p></div><button class="btn" id="usoCsv">Copiar dados (CSV)</button></div>
+  <div class="utl"><div><b>${todos.length}</b><span>dias com uso</span></div><div><b>${com.length}<small>/${N}</small></b><span>dias nos últimos 30</span></div><div><b>${ab}</b><span>aberturas em 30 dias</span></div><div><b>${ab?Math.round(ef/ab*100):0}%</b><span>efetivas (${ef})</span></div><div><b>${Math.max(0,ab-ef-es)}</b><span>só abriu</span></div><div><b>${reais?usoMin(Math.round(seg/reais)):'·'}</b><span>tempo ativo por dia</span></div></div>
+  <p class="udev">${Object.keys(por).length?Object.entries(por).map(([v,n])=>`${esc(UZ.nomes[v]||v)}: ${n} ${n===1?'abertura':'aberturas'}`).join(' · ')+' (30 dias)':'Ainda sem aberturas contadas por aparelho.'}</p>
+  <div class="uleg"><span><i class="u3"></i>com exercício</span><span><i class="u2"></i>só estudou (2+ min)</span><span><i class="u1"></i>só abriu</span>${temEst?'<span><i class="u3 uestk"></i>estimado pelo histórico</span>':''}</div>
+  <div class="uch" role="img" aria-label="Aberturas por dia nos últimos 30 dias">${ult.map(([d,r])=>bar(d,r)).join('')}</div>
+  <div class="uax"><span>${esc(fmt(dias[0]))}</span><span>hoje</span></div>
+  <p class="utip" id="usoTip" aria-live="polite">Toque numa barra para ver o dia.</p>
+  <table class="utb"><thead><tr><th>Dia</th><th>Aberturas</th><th>Efetivas</th><th>Exercícios</th><th>Tempo</th><th>Aparelho</th></tr></thead><tbody>${sete}</tbody></table>
+  ${temEst?`<p class="unota">Dias antes de ${esc(fmt(ymd(new Date(S.usoIni))))} foram estimados pelos exercícios registrados: aberturas sem exercício e tempo não existiam ainda.</p>`:''}`}
+function usoCSV(){const l=['dia,aparelho,aberturas,efetivas,so_estudou,exercicios,assistente,minutos_ativos,estimado'];
+  Object.keys(S.uso||{}).sort().forEach(d=>{const u=S.uso[d];Object.keys(u).forEach(v=>{const p=u[v];l.push([d,v==='est'?'':v,+p.a||0,+p.e||0,+p.l||0,+p.x||0,+p.i||0,v==='est'?'':Math.round((+p.s||0)/60),v==='est'?1:0].join(','))})});return l.join('\n')}
+function usoRender(){const b=$('usoBox');if(!b)return;b.innerHTML=usoHTML();
+  b.querySelector('.uch').onclick=e=>{const x=e.target.closest('.ub');if(x)$('usoTip').textContent=x.dataset.t};
+  $('usoCsv').onclick=e=>copyText(usoCSV(),e.target)}
+/* uso: fim */
 function start(data){
   loadState(data);const bvN=bvNovo();applyCourse();
   const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);
   window.claude?.hot?.snapshot?.(()=>S);
-  desk();syInit();
+  desk();syInit();usoInit();
   if(bvN)bvOpen();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

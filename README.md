@@ -75,6 +75,9 @@ O layout se adapta a telas pequenas, com menu lateral recolhível e o mapa reorg
 
 <img src="docs/mobile.png" alt="Versão no celular" width="300">
 
+### 📲 App de iPhone
+Em [`ios/`](ios/) tem um app de iPhone em SwiftUI que abre a mesma trilha num `WKWebView` e acrescenta duas coisas que o navegador não dá: o assistente roda com a **IA da Apple no próprio iPhone** (framework FoundationModels, iOS 26 e iPhone com Apple Intelligence) e o **progresso sincroniza com o app do Mac** por uma pasta do iCloud Drive, sem servidor e sem conta paga da Apple. Veja [App de iPhone](#app-de-iphone).
+
 ## Usar a Trilha
 
 Dá para jogar direto no site, sem instalar nada, ou clonar o repositório e abrir no seu computador (veja [Como rodar](#como-rodar)).
@@ -87,12 +90,13 @@ Tudo fica no `localStorage` do seu navegador: perfil, XP, revisão e progresso d
 
 ### O que funciona em cada lugar
 
-| | Site ou `index.html` clonado | Dentro do Claude (artifact) | App instalado no Mac |
-|---|---|---|---|
-| Mapa, desafios, revisão, progresso, perfil | ✅ | ✅ | ✅ |
-| Importar outro curso (JSON) | ✅ | ✅ | ✅ |
-| Correção com IA ("Explique com suas palavras") | escondida | ✅ com o Claude | ✅ com o Claude |
-| Assistente lateral | escondido | ✅ com o Claude | ✅ com a IA da Apple ou o Claude |
+| | Site ou `index.html` clonado | Dentro do Claude (artifact) | App instalado no Mac | App de iPhone |
+|---|---|---|---|---|
+| Mapa, desafios, revisão, progresso, perfil | ✅ | ✅ | ✅ | ✅ |
+| Importar outro curso (JSON) | ✅ | ✅ | ✅ | ✅ |
+| Correção com IA ("Explique com suas palavras") | escondida | ✅ com o Claude | ✅ com o Claude | escondida |
+| Assistente lateral | escondido | ✅ com o Claude | ✅ com a IA da Apple ou o Claude | ✅ com a IA da Apple |
+| Progresso sincronizado pelo iCloud Drive | — | — | ✅ | ✅ |
 
 A IA precisa do ambiente de artifacts do Claude, que não existe numa página comum. Fora dele, essas partes somem e o resto funciona igual.
 
@@ -147,6 +151,25 @@ python3 -m http.server 8000
 ```
 
 O progresso fica salvo no `localStorage` do navegador.
+
+## App de iPhone
+
+O app é um projeto Xcode pequeno, sem dependências, em [`ios/`](ios/):
+
+- `TrilhaADSApp.swift`: telas (a trilha em tela cheia e os Ajustes nativos).
+- `Navegador.swift`: o `WKWebView` e a ponte `window.trilhaNativo` que a página usa para a IA e para avisar o que mudou.
+- `PastaSync.swift`: a pasta do iCloud Drive (escolhida uma vez, guardada como bookmark) e a gravação coordenada do `progresso.json`.
+- `IAApple.swift`: a IA da Apple pelo `FoundationModels`, com aviso claro quando o aparelho não tem.
+
+Para instalar no seu iPhone com uma conta Apple grátis (o app vale 7 dias; rodar de novo renova sem perder o progresso):
+
+```bash
+ios/instalar-iphone.sh        # precisa do Xcode com sua conta e do iPhone pareado
+```
+
+Na primeira vez, confie no certificado em Ajustes › Geral › VPN e Gerenciamento de Dispositivos. Para só conferir se compila, use `ios/compilar-simulador.sh`.
+
+**Sincronização.** O app do Mac grava o progresso em `iCloud Drive/Trilha ADS/progresso.json`; no iPhone, escolha essa pasta em **Assistente › ⚙ › Sincronizar com o Mac**. Cada chave do `localStorage` guarda quando mudou, e os dois lados juntam chave por chave, então uma gravação atrasada do iCloud não apaga o que o outro aparelho fez. Se a pasta tiver um `trilha-ads.html`, o iPhone abre essa versão no lugar da que vem no app, o que permite atualizar a trilha sem reinstalar.
 
 ## Atualizando a versão do site
 

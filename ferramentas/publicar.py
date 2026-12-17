@@ -96,7 +96,7 @@ def main():
     html = re.sub(r'<script type="application/json" id="claude-artifacts-manifest">.*?</script>\n?', "", html, flags=re.S)
 
     # assistente: sem o Claude (GitHub Pages), some com elegância
-    web = ('<script>if(!window.claude)document.documentElement.classList.add("web")</script>\n'
+    web = ('<script>if(!window.claude&&!window.trilhaNativo)document.documentElement.classList.add("web")</script>\n'
            '<style>html.web #iaFab,html.web #iaB,html.web #ia{display:none!important}</style>\n')
     html = html.replace("</head>", web + "</head>", 1)
 

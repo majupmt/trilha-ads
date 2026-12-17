@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import WebKit
 
 /// Dono do WKWebView e da ponte com a página (window.trilhaNativo).
@@ -41,6 +42,7 @@ final class Navegador: NSObject, ObservableObject {
         #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
+        UNUserNotificationCenter.current().delegate = self
         PastaSync.restaurar()
         pasta = PastaSync.ativa
     }
@@ -146,6 +148,9 @@ final class Navegador: NSObject, ObservableObject {
       ia:function(i,p){return N.postMessage({tipo:'ia',instrucoes:String(i),pedido:String(p)}).then(function(r){if(r&&r.ok)return r.texto;throw {code:(r&&r.code)||'apple_fail',message:(r&&r.texto)||''}})},
       iaStatus:function(){return N.postMessage({tipo:'iaStatus'})},
       ajustes:function(){N.postMessage({tipo:'ajustes'})},
+      avisos:function(l,selo){return N.postMessage({tipo:'avisos',lista:l||[],selo:selo|0})},
+      avisosStatus:function(){return N.postMessage({tipo:'avisosStatus'})},
+      avisoTeste:function(c){return N.postMessage({tipo:'avisoTeste',corpo:String(c||'')})},
       enviarAgora:function(){if(tm)return enviar()},
       enviarTudo:function(){return enviar()}};
     """#
@@ -189,6 +194,15 @@ extension Navegador: WKScriptMessageHandlerWithReply {
         case "ajustes":
             mostrarAjustes = true
             replyHandler(true, nil)
+        case "avisos":
+            let lista = corpo["lista"] as? [[String: Any]] ?? []
+            let selo = corpo["selo"] as? Int ?? 0
+            Task { @MainActor in replyHandler(await Avisos.agendar(lista, selo: selo), nil) }
+        case "avisosStatus":
+            Task { @MainActor in replyHandler(await Avisos.status(), nil) }
+        case "avisoTeste":
+            let texto = corpo["corpo"] as? String ?? ""
+            Task { @MainActor in replyHandler(await Avisos.testar(corpo: texto), nil) }
         default:
             replyHandler(nil, "tipo desconhecido")
         }
@@ -251,5 +265,15 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
         while let p = topo.presentedViewController { topo = p }
         topo.present(alerta, animated: true)
         return true
+    }
+}
+
+// MARK: lembretes com o app aberto
+
+extension Navegador: UNUserNotificationCenterDelegate {
+    /// Com o app na frente, só o aviso de teste aparece (os outros seriam redundantes: você já está estudando).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
+        async -> UNNotificationPresentationOptions {
+        notification.request.identifier == Avisos.teste ? [.banner, .sound, .list] : []
     }
 }

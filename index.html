@@ -478,6 +478,27 @@ html.app #ia .ia-hd{padding-top:14px}
 @media(max-width:860px){.utl{grid-template-columns:repeat(2,minmax(0,1fr))}.uso{padding:18px}.utb th:nth-child(4),.utb td:nth-child(4),.utb th:nth-child(6),.utb td:nth-child(6){display:none}.utb th{letter-spacing:0;font-size:10px}.utb th,.utb td{padding:6px 4px}}
 .utb td:first-child{white-space:nowrap}
 /* uso: fim */
+/* avisos: inicio */
+#av .mpane{width:min(620px,100%)}
+.avsub{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.45;max-width:52ch}
+.avtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:6px}
+.avsw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;cursor:pointer}
+.avsw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none;margin:0}
+.avsw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
+.avsw input:checked{background:var(--ok)}.avsw input:checked::after{left:21px}
+.avh{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
+.avh input{font:600 16px "Geist Mono",monospace;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.avlist{display:grid;gap:6px}
+.avck{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.avck input{margin-top:3px;width:18px;height:18px;accent-color:var(--ok);flex:none}
+.avck b{display:block;font-weight:600;font-size:14px}.avck small{color:var(--mute);font-size:12px}
+.avprev{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--panel) 80%,var(--ink) 8%);border:1px solid var(--line);box-shadow:0 6px 20px #0002}
+.avic{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#0b4450;color:#7ee0c3;font-size:14px;flex:none}
+.avprev b{font-size:14px}.avprev small{color:var(--mute);font-size:12px;margin-left:8px}.avprev p{margin:3px 0 0;font-size:14px;line-height:1.4}
+.avst{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}.avst.ok{color:var(--ok)}.avst.bad{color:var(--bad)}
+.avst:empty{display:none}
+@media(max-width:760px){#av [data-avx]{display:none}}
+/* avisos: fim */
 </style>
 <script>if(!window.claude)document.documentElement.classList.add("web")</script>
 <style>html.web #iaFab,html.web #iaB,html.web #ia{display:none!important}</style>
@@ -507,6 +528,7 @@ html.app #ia .ia-hd{padding-top:14px}
     <p class="nh">Você</p>
     <button class="ni" id="progB"><span class="ic">▤</span>Meu progresso</button>
     <button class="ni" id="perfB"><span class="ic">◉</span>Meu perfil</button>
+    <button class="ni" id="avB"><span class="ic">◷</span>Lembretes</button>
     <div id="ilist" hidden></div>
   </nav>
   <div class="nb">
@@ -535,6 +557,7 @@ html.app #ia .ia-hd{padding-top:14px}
 <div id="perf" class="modal2" role="dialog" aria-label="Meu perfil" hidden><div class="shade"></div><div class="mpane" id="perfBox"></div></div>
 <div id="rf" class="modal2" role="dialog" aria-label="Reforço" hidden><div class="shade"></div><div class="mpane" id="rfBox"></div></div>
 <div id="lic" class="modal2" role="dialog" aria-label="Lições da ilha" hidden><div class="shade"></div><div class="mpane" id="licBox"></div></div>
+<div id="av" class="modal2" role="dialog" aria-label="Lembretes" hidden><div class="shade"></div><div class="mpane" id="avBox"></div></div>
 <button id="iaFab" type="button" aria-label="Abrir assistente"><span class="ia-dot"></span>Assistente<kbd>⌥⇧A</kbd></button>
 <div id="ia" role="complementary" aria-label="Assistente"><div class="ia-pane">
   <div class="ia-hd"><h2>Assistente</h2><button class="ia-eng" id="iaEng" type="button" title="Trocar ou configurar a IA"><i></i><span>…</span></button><span class="ia-sp"></span><button class="ia-tb" id="iaClr" type="button" title="Apagar a conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg><span>Limpar</span></button><button class="ia-tb ic" id="iaSetB" type="button" aria-label="Configurar IA" title="Configurar IA"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button><button class="ia-tb ic" id="iaX" type="button" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1944,11 +1967,119 @@ function usoRender(){const b=$('usoBox');if(!b)return;b.innerHTML=usoHTML();
   b.querySelector('.uch').onclick=e=>{const x=e.target.closest('.ub');if(x)$('usoTip').textContent=x.dataset.t};
   $('usoCsv').onclick=e=>copyText(usoCSV(),e.target)}
 /* uso: fim */
+/* avisos: inicio */
+/* Lembretes de estudo. Um aviso por dia, no horário escolhido, com o que tem para fazer
+   (revisões do dia, Reforço, sequência de dias, prazo da faculdade).
+   iPhone: notificação nativa agendada para os próximos 7 dias (chega com o app fechado).
+   Mac (app instalado): avisa no horário enquanto o app estiver aberto, mesmo minimizado, e põe as revisões no ícone do Dock.
+   Ajustes em localStorage "trilhaAvisos" (vão pelo sync); "avisosUlt" é deste aparelho (dia do último aviso no Mac). */
+const AV={k:'trilhaAvisos',ult:'avisosUlt',dk:undefined,tm:null,tick:null,st:''};
+const avPad={on:false,hora:'19:00',rev:true,ref:true,seq:true,fac:true};
+function avCfg(){let c={};try{c=JSON.parse(localStorage.getItem(AV.k)||'{}')||{}}catch(e){}c=Object.assign({},avPad,c);if(!/^\d\d:\d\d$/.test(c.hora))c.hora=avPad.hora;return c}
+function avGuardar(c){try{localStorage.setItem(AV.k,JSON.stringify(c))}catch(e){}avAgendar(0)}
+const avPl=(n,a,b)=>n+' '+(n===1?a:b);
+const avDiaBR=d=>{const[y,m,x]=d.split('-');return x+'/'+m};
+async function avDesk(){if(AV.dk===undefined){try{AV.dk=await window.claude?.use?.('desktop')}catch(e){AV.dk=null}}return AV.dk}
+function avOnde(){if(window.trilhaNativo)return 'iphone';if(AV.dk&&AV.dk.notification)return 'mac';return 'web'}
+const avRevAte=dia=>Object.entries(S.rev||{}).filter(([id,r])=>r&&r.due<=dia&&C.find(c=>c.id===id)).length;
+function avReforco(){try{return rfAnalise('7d').itens.filter(i=>i.st==='aberto').length}catch(e){return 0}}
+function avFac(dia){const el=document.getElementById('faculdade');if(!el)return null;let F,st;try{F=JSON.parse(el.textContent);st=JSON.parse(localStorage.getItem('trilhaFaculdade')||'{}')||{}}catch(e){return null}
+  if(!F||!F.prazo||!Array.isArray(F.aulas))return null;const n=F.aulas.filter(a=>!(st.res||{})[a.id]).length;
+  const d=Math.round((new Date(F.prazo+'T12:00:00')-new Date(dia+'T12:00:00'))/864e5);return{n,d,prazo:F.prazo}}
+/* texto do aviso de um dia ('' = não avisar). Para hoje usa o que já aconteceu; para os próximos dias, o que já se sabe (revisões agendadas, prazo). */
+function avTexto(dia,c){c=c||avCfg();const hoje=today(),eHoje=dia===hoje,fez=S.dias.includes(hoje),p=[];
+  const nRev=c.rev?avRevAte(dia):0;
+  if(eHoje&&fez&&!nRev)return '';
+  if(nRev)p.push(`${avPl(nRev,'revisão espera','revisões esperam')} você hoje.`);
+  if(c.ref&&eHoje){const n=avReforco();if(n)p.push(`${avPl(n,'exercício','exercícios')} para reforçar no Reforço.`)}
+  if(c.seq){const sk=streak();
+    if(eHoje&&!fez&&sk.cur>0)p.push(`Sua sequência de ${avPl(sk.cur,'dia','dias')} acaba hoje se você não estudar.`);
+    else if(!eHoje&&(fez||sk.cur>0))p.push('Um desafio já mantém sua sequência de dias.')}
+  if(c.fac){const f=avFac(dia);if(f&&f.n&&f.d>=0&&f.d<=30)p.push(`Faculdade: ${f.d===0?'o prazo é hoje':avPl(f.d,'dia','dias')+' até o prazo de '+avDiaBR(f.prazo)} e ${avPl(f.n,'quiz','quizzes')} por fazer.`)}
+  if(!p.length)p.push('Que tal 10 minutos de trilha? Um desafio já conta.');
+  return p.join(' ').slice(0,300)}
+/* lista dos próximos 7 dias no horário escolhido */
+function avLista(c){c=c||avCfg();const[hh,mm]=c.hora.split(':').map(Number),agora=Date.now(),l=[];
+  for(let i=0;i<7;i++){const dia=addDays(today(),i),q=new Date(dia+'T00:00:00');q.setHours(hh,mm,0,0);if(q.getTime()<=agora)continue;
+    const corpo=avTexto(dia,c);if(corpo)l.push({id:'trilha.'+dia,quando:q.getTime(),titulo:'Trilha ADS',corpo,selo:c.rev?avRevAte(dia):0})}
+  return l}
+/* manda para o aparelho (com atraso curto, para juntar várias mudanças seguidas) */
+function avAgendar(ms){clearTimeout(AV.tm);AV.tm=setTimeout(avAplicar,ms===undefined?1500:ms)}
+async function avAplicar(){const c=avCfg(),N=window.trilhaNativo;
+  if(N&&typeof N.avisos==='function'){try{AV.st=await N.avisos(c.on?avLista(c):[],c.on&&c.rev?dueList().length:0)}catch(e){AV.st='erro'}avPintaSt();return}
+  const dk=await avDesk();if(dk&&dk.app&&dk.app.dock){const n=c.on&&c.rev?dueList().length:0;dk.app.dock.setBadge(n?String(n):'').catch(()=>{})}
+  avTick()}
+/* Mac: confere a cada 30 s se já é hora e se hoje ainda não avisou */
+async function avTick(){const c=avCfg(),dk=AV.dk;if(!c.on||!dk||!dk.notification)return;
+  const hoje=today(),[hh,mm]=c.hora.split(':').map(Number),q=new Date();q.setHours(hh,mm,0,0);
+  if(Date.now()<q.getTime()||localStorage.getItem(AV.ult)===hoje)return;
+  if(await dk.permissions.state('notifications').catch(()=>'')!=='granted')return;
+  localStorage.setItem(AV.ult,hoje);const corpo=avTexto(hoje,c);if(!corpo)return;
+  dk.notification.show({body:corpo}).catch(()=>localStorage.removeItem(AV.ult))}
+async function avInit(){const bt=$('avB');if(bt)bt.onclick=avAbrir;const dk=await avDesk();
+  if(dk&&dk.notification&&!AV.tick)AV.tick=setInterval(avTick,30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')avAgendar(0)});
+  avAgendar(800)}
+/* quando o estado muda (exercício, revisão, sync), refaz os avisos */
+{const rb0=revBtn;revBtn=function(){const r=rb0.apply(this,arguments);avAgendar();return r}}
+
+/* tela Lembretes (menu › Você) */
+async function avStatusTxt(){const o=avOnde(),c=avCfg();
+  if(o==='iphone'){const N=window.trilhaNativo;if(typeof N.avisos!=='function')return['bad','Para os lembretes chegarem no iPhone, instale de novo o app (rode ios/instalar-iphone.sh no Mac). Esta versão do app ainda não sabe avisar.'];
+    const s=await N.avisosStatus().catch(()=>'');if(s==='negado')return['bad','O iPhone está bloqueando os avisos do Trilha. Libere em Ajustes › Notificações › Trilha ADS.'];
+    if(!c.on)return['','Desligados neste iPhone.'];return s==='ok'?['ok',`Ligados neste iPhone: chegam às ${c.hora} mesmo com o app fechado.`]:['','Ao ligar, o iPhone vai perguntar se pode mandar avisos. Toque em Permitir.']}
+  if(o==='mac'){const s=await AV.dk.permissions.state('notifications').catch(()=>'unavailable');
+    if(s==='denied')return['bad','O Mac está bloqueando os avisos deste app. Toque em "Permissões do app" e ligue Notificações.'];
+    if(s==='unavailable')return['bad','Os avisos não estão disponíveis neste app agora. Feche e abra o app do Trilha de novo.'];
+    if(!c.on)return['','Desligados neste Mac.'];return s==='granted'?['ok',`Ligados neste Mac: o aviso chega às ${c.hora} se o app do Trilha estiver aberto (pode ficar minimizado). O número de revisões aparece no ícone do Dock.`]:['','Toque em "Enviar um aviso de teste" para o Mac pedir permissão.']}
+  return['bad','Aqui no navegador não dá para avisar com a página fechada. Os lembretes funcionam no app do Mac e no app do iPhone (e o que você ligar aqui vale para os dois).']}
+async function avPintaSt(){const el=$('avSt');if(!el)return;const[k,t]=await avStatusTxt();el.className='avst '+k;el.textContent=t;const m=$('avPerm');if(m)m.hidden=!(avOnde()==='mac'&&k==='bad')}
+function avHTML(){const c=avCfg(),hoje=today(),amanha=addDays(hoje,1),[hh,mm]=c.hora.split(':').map(Number),hq=new Date();hq.setHours(hh,mm,0,0);const passou=Date.now()>=hq.getTime(),tH=passou?'':avTexto(hoje,c),f=avFac(hoje),nR=avReforco(),sk=streak();
+  const ck=(k,t,d)=>`<label class="avck"><input type="checkbox" data-k="${k}"${c[k]?' checked':''}><span><b>${t}</b><small>${d}</small></span></label>`;
+  return `<div class="mh"><div><span class="tchip">Você · Lembretes</span><h2>Lembretes de estudo</h2><p class="avsub">Um aviso por dia, no horário que você escolher, dizendo o que tem para fazer. Se você já estudou e não sobrou revisão, ele não vem.</p></div><button class="btn" data-avx>Fechar</button></div>
+  <div class="avtop"><label class="avsw"><input type="checkbox" id="avOn"${c.on?' checked':''}><span>Lembrar todo dia</span></label><label class="avh">às <input type="time" id="avHora" value="${esc(c.hora)}" step="300"></label></div>
+  <p class="sec">O que entra no aviso</p>
+  <div class="avlist">${ck('rev','Revisões do dia',dueList().length?avPl(dueList().length,'revisão','revisões')+' hoje':'nenhuma para hoje')}
+  ${ck('ref','Reforço',nR?avPl(nR,'exercício','exercícios')+' para reforçar':'nada para reforçar agora')}
+  ${ck('seq','Sequência de dias',sk.cur?avPl(sk.cur,'dia seguido','dias seguidos'):'começa no próximo dia de estudo')}
+  ${f?ck('fac','Prazo da faculdade',`entra nos 30 dias antes de ${avDiaBR(f.prazo)} se faltar quiz (${avPl(f.n,'quiz','quizzes')} por fazer)`):''}</div>
+  <p class="sec">Próximo aviso</p>
+  <div class="avprev"><span class="avic" aria-hidden="true">▲</span><div><b>Trilha ADS</b><small>${tH?'hoje, '+esc(c.hora):'amanhã, '+esc(c.hora)}</small><p>${esc(tH||avTexto(amanha,c))}</p></div></div>
+  ${tH||passou?'':`<p class="unota">Hoje não precisa: você já estudou e não tem revisão pendente.</p>`}
+  <p class="avst" id="avSt"></p>
+  <div class="lbar"><button class="btn go" id="avTeste"${avOnde()==='web'?' hidden':''}>Enviar um aviso de teste</button><button class="btn" id="avPerm" hidden>Permissões do app</button></div>
+  <p class="unota">Cada aparelho avisa sozinho, com os mesmos ajustes. Se você ligar no Mac e no iPhone, os dois avisam no mesmo horário.</p>`}
+function avAbrir(){const md=$('av');if(!md)return;if(typeof closeNav==='function')closeNav();$('avBox').innerHTML=avHTML();md.hidden=false;
+  md.querySelector('.shade').onclick=avFechar;md.querySelector('[data-avx]').onclick=avFechar;
+  const muda=fn=>{const c=avCfg();fn(c);avGuardar(c);$('avBox').innerHTML=avHTML();ligar();avPintaSt()};
+  const ligar=()=>{const b=$('avBox');b.querySelector('[data-avx]').onclick=avFechar;
+    $('avOn').onchange=e=>{const on=e.target.checked;muda(c=>c.on=on);if(on)avPedir()};
+    $('avHora').onchange=e=>{const v=e.target.value;if(/^\d\d:\d\d$/.test(v))muda(c=>{c.hora=v})};
+    b.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>muda(c=>{c[i.dataset.k]=i.checked}));
+    $('avTeste').onclick=avTestar;$('avPerm').onclick=()=>AV.dk&&AV.dk.permissions.manage().then(avPintaSt).catch(()=>{})};
+  ligar();avPintaSt()}
+function avFechar(){const md=$('av');if(md)md.hidden=true}
+/* pede a permissão do aparelho (precisa vir de um toque) */
+async function avPedir(){const o=avOnde();
+  if(o==='mac'){await AV.dk.permissions.request(['notifications']).catch(()=>{})}
+  else if(o==='iphone'){avAgendar(0)}
+  setTimeout(avPintaSt,o==='iphone'?1200:0)}
+async function avTestar(e){const b=e.target,o=avOnde(),c=avCfg(),corpo=avTexto(today(),c)||avTexto(addDays(today(),1),c);let r='';
+  if(o==='mac'){const s=await AV.dk.permissions.request(['notifications']).then(x=>x.notifications).catch(()=>'');
+    if(s==='granted')r=await AV.dk.notification.show({body:corpo}).then(()=>'Aviso enviado. Ele aparece no canto da tela.',x=>'Não consegui avisar: '+String(x&&x.message||x));else r=''}
+  else if(o==='iphone'&&typeof window.trilhaNativo.avisoTeste==='function'){const s=await window.trilhaNativo.avisoTeste(corpo).catch(()=>'erro');
+    r=s==='ok'?'O aviso chega em 5 segundos. Pode até bloquear a tela para ver.':''}
+  if(r){const o0=b.textContent;b.textContent=r;b.disabled=true;setTimeout(()=>{b.textContent=o0;b.disabled=false},5000)}
+  avPintaSt()}
+/* no celular, trocar de aba na barra de baixo fecha esta tela */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab]'))avFechar()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('av')&&!$('av').hidden)avFechar()});
+/* avisos: fim */
 function start(data){
   loadState(data);const bvN=bvNovo();applyCourse();
   const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);
   window.claude?.hot?.snapshot?.(()=>S);
-  desk();syInit();usoInit();
+  desk();syInit();usoInit();avInit();
   if(bvN)bvOpen();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

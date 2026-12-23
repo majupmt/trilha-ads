@@ -2981,7 +2981,15 @@ const MISSOES=[
 {id:'comunicacao',t:'Comunicação entre serviços: síncrona ou assíncrona',min:5,xp:30,chamada:'O e-mail ficou lento e o checkout parou',texto:'Decida quem espera por quem, segure um serviço que oscila e escreva o retry em Python, Java ou Go.',jogar:missaoComunicacao},
 {id:'idempotencia',t:'Idempotência em APIs e webhooks',min:5,xp:30,chamada:'O mesmo pagamento deu pontos duas vezes',texto:'Receba o aviso repetido sem repetir o efeito, vença dois ao mesmo tempo e escreva a cobrança em Python, Java ou Go.',jogar:missaoIdempotencia},
 {id:'explain',t:'Plano de execução de consultas SQL',min:5,xp:30,chamada:'A tela de pedidos ficou lenta',texto:'Veja o caminho que o banco escolhe, conserte uma previsão errada e escreva um índice em Python, Java ou Go.',jogar:missaoExplain},
-{id:'iam',t:'Princípio do menor privilégio',min:5,xp:30,chamada:'A credencial da função foi parar na internet',texto:'Encolha o estrago, monte regras de Allow e Deny e escreva a decisão em Python, Java ou Go.',jogar:missaoIam}];
+{id:'iam',t:'Princípio do menor privilégio',min:5,xp:30,chamada:'A credencial da função foi parar na internet',texto:'Encolha o estrago, monte regras de Allow e Deny e escreva a decisão em Python, Java ou Go.',jogar:missaoIam},
+{id:'zod',t:'Tipos genéricos e validação em runtime',min:5,xp:30,chamada:'O total do mês fechou errado',texto:'Barre um preço em texto na porta da API, veja o genérico em ação e escreva a conversão em Python, Java ou Go.',jogar:(R,c)=>missaoZod(R,c)},
+{id:'modelagem',t:'Modelagem relacional, chaves e índices',min:5,xp:30,chamada:'Tem pedido que não é de ninguém',texto:'Proteja a relação entre tabelas, escolha o índice certo e escreva a busca em Python, Java ou Go.',jogar:(R,c)=>missaoModelagem(R,c)},
+{id:'testes',t:'Testes unitários e de integração',min:5,xp:30,chamada:'Os testes passaram e a API quebrou',texto:'Pegue o erro que o mock escondeu, conserte um teste instável e escreva um em Python, Java ou Go.',jogar:(R,c)=>missaoTestes(R,c)},
+{id:'docker',t:'Containers com Docker Compose',min:5,xp:30,chamada:'Na minha máquina funciona',texto:'Suba API e banco juntos, salve os dados, acelere o build e leia a configuração em Python, Java ou Go.',jogar:(R,c)=>missaoDocker(R,c)},
+{id:'actions',t:'Integração contínua com GitHub Actions',min:5,xp:30,chamada:'A main amanheceu quebrada',texto:'Barre o PR que quebra testes, deixe a conferência rápida e escreva um executor em Python, Java ou Go.',jogar:(R,c)=>missaoActions(R,c)},
+{id:'lambda',t:'Funções serverless e API Gateway',min:5,xp:30,chamada:'Duas máquinas ligadas para dez minutos de trabalho',texto:'Aqueça uma função, proteja o banco de um pico e escreva a Lambda em Python, Java ou Go.',jogar:(R,c)=>missaoLambda(R,c)},
+{id:'dynamo',t:'Banco relacional ou NoSQL?',min:5,xp:30,chamada:'O carrinho e o financeiro querem coisas diferentes',texto:'Faça as mesmas perguntas aos dois bancos, espalhe uma partição quente e escreva a divisão em Python, Java ou Go.',jogar:(R,c)=>missaoDynamo(R,c)},
+{id:'logs',t:'Investigando erros pelos logs',min:5,xp:30,chamada:'"Meu pedido sumiu"',texto:'Ache um pedido entre 80 mil linhas, siga a requisição por três serviços e escreva um log em Python, Java ou Go.',jogar:(R,c)=>missaoLogs(R,c)}];
 const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
 const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
 const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
@@ -3109,6 +3117,596 @@ const ro=new ResizeObserver(draw);ro.observe($('#ms-map'));
 requestAnimationFrame(loop);
 go(E.step);
 return ()=>{vivo=false;ro.disconnect();M.save()}}
+/* ---------- missões em cenas ----------
+   Formato declarativo sobre o msJogo, para não reescrever mapa e simulação em cada missão.
+   def = {cod, resumo, ini, nomes, ilhas:{k:[x, y, nome, cor]} (nome começando com ~ é navio), cenas:[palpite, laboratório, palpite, laboratório]}
+   palpite: {t, p, q, ops:[[texto, resposta]], vai:[caminho, cor, corVolta], topo, legs, ilhas, rotas}
+   laboratório: {t, p, x:{} estado inicial, ctl(M, E) => html, bot:[[ação, texto]], placar, fita, metas, ilhas, rotas, legs(E, X), apaga(E) => {ilha: opacidade}, acao:{nome(E, X) => resultado}}
+   resultado: {v:[[caminho, cor, corVolta, atraso, vezes]], dur, topo, nota, mal:[ilhas em vermelho], fita:[[texto, ok]], placar:{chave: valor}, ganha:'letras das metas'}
+   Caminho é 'a>b>c'; cor é bom, mal ou neutro. Rotas também são 'a>b'. */
+const MS_COR={bom:'#7ee0c3',mal:'#ff6b57',neutro:'#fff'};
+function msCenas(R,ctx,def){return msJogo(R,ctx,M=>{
+const {E}=M;let X={},ag=[],t=0,tp=0,res=null,oc=false;
+const cena=()=>def.cenas[Math.min(E.step,3)],lab=()=>E.step===1||E.step===3;
+const val=(f,...a)=>typeof f==='function'?f(...a):f;
+const daqui=(s,f)=>ag.push({t:t+s,f});
+const barco=([p,c='neutro',cv])=>{const q=p.split('>');M.barco({p:q,vira:cv?Math.ceil((q.length-1)/2):99,c:MS_COR[c],cv:MS_COR[cv||c]})};
+function rotulos(){const c=cena(),l=E.step<4?val(c.legs,E,X)||{}:{};
+ for(const k of Object.keys(def.ilhas)){M.leg(k,l[k]||(def.ilhas[k][2][0]==='~'?def.ilhas[k][2].slice(1):''));if(def.ilhas[k][2][0]!=='~')M.bandeira(k,E.step<4&&((res&&res.mal)||(!lab()&&c.mal)||[]).includes(k)?MS_COR.mal:def.ilhas[k][3]||'#fff')}
+ M.topo(E.step>3?'':lab()?(oc?val(c.rodando)||'':res&&res.topo||''):c.topo||'')}
+function faz(id){if(oc)return;const c=cena(),r=c.acao[id](E,X);oc=true;res=null;const pn=M.$('#ms-panel');pn.dataset.oc=1;
+ for(const v of r.v||[])for(let i=0;i<(v[4]||1);i++)daqui((v[3]||0)+i*.16,()=>barco(v));
+ rotulos();daqui(r.dur||1.8,()=>{oc=false;delete pn.dataset.oc;res=r;
+  for(const [k,v] of Object.entries(r.placar||{}))M.poe(k,v);
+  if(r.fita){X.log=[...(X.log||[]),...r.fita].slice(-14);M.pintaFita(X.log)}
+  const n=M.$('#ms-nota');if(n&&r.nota)n.textContent=r.nota;
+  for(const k of r.ganha||'')M.ganha(k);M.redesenha()})}
+const hPal=(c,k)=>`<h1>${c.t}</h1><p>${c.p}</p><h2>${c.q}</h2>${M.palpite(c.ops,k)}`;
+const hLab=c=>`<h1>${c.t}</h1>${c.p?`<p>${c.p}</p>`:''}${c.placar?M.placar(c.placar):''}${c.fita?M.fita(c.fita):''}
+ <div class="m-ctl"${c.fita?' style="margin-top:16px"':''}>${c.ctl(M,E)}<div class="${c.bot.length>1?'m-par m-dois':''}">${c.bot.map(([a,x],i)=>`<button class="btn ${i?'':'go'}"${c.bot.length>1?'':' style="width:100%"'} data-ac="${a}">${x}</button>`).join('')}</div></div>
+ ${c.nota?`<p class="m-say" id="ms-nota" aria-live="polite">${c.nota}</p>`:''}${M.metas(c.metas)}`;
+const letras=c=>c.metas.map(m=>m[0]).join('');
+const [a,b,c2,d]=def.cenas;
+return {cod:def.cod,ini:{g1:-1,g2:-1,...def.ini},resumo:def.resumo,ilhas:Object.fromEntries(Object.entries(def.ilhas).map(([k,v])=>[k,[v[0],v[1]]])),
+mapa(){const c=cena(),ap=E.step<4&&c.apaga?c.apaga(E):{},ks=c.ilhas||Object.keys(def.ilhas);
+ return val(c.rotas,E,X).map(r=>{const [x,y]=r.split('>');return M.rota(x,y,Math.min(ap[x]??1,ap[y]??1)<1?.2:.6)}).join('')+ks.map(k=>{const n=def.ilhas[k][2],cor=def.ilhas[k][3]||'#fff';return n[0]==='~'?M.navio(k):M.ilha(k,n,cor,cor==='#4f7cff'?'#fff':'#0b2a31',ap[k]??1)}).join('')},
+rotulos,
+entra(){ag=[];t=tp=0;res=null;oc=false;delete M.$('#ms-panel').dataset.oc;const c=cena();X=JSON.parse(JSON.stringify(c.x||{}));if(E.step<4&&c.placar)c.placar.forEach(([k])=>M.poe(k,'...'))},
+mudou(){if(!oc)res=null;M.redesenha()},
+acao:new Proxy({},{get:(_,k)=>()=>faz(k)}),
+tick(dt){t+=dt;const ja=ag.filter(x=>x.t<=t);ag=ag.filter(x=>x.t>t);ja.forEach(x=>x.f());
+ const c=cena();if(E.step<4&&!lab()&&c.vai){tp+=dt;if(tp>1){tp=0;barco(c.vai)}}},
+passos:[{h:()=>hPal(a,'g1'),done:()=>E.g1>=0},{h:()=>hLab(b),done:()=>M.fez(letras(b))},{h:()=>hPal(c2,'g2'),done:()=>E.g2>=0},{h:()=>hLab(d),done:()=>M.fez(letras(d))},{h:()=>M.nomes(def.nomes),done:()=>1}]}})}
+/* bloco de escolha com título, para os laboratórios */
+const msEsc=(M,k,t,a)=>`<div><h2>${t}</h2>${M.escolha(k,t,a)}</div>`;
+/* ---------- missões da Base de backend: zod, modelagem, testes, Docker, GitHub Actions ---------- */
+const missaoZod=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você barrou um preço em texto na entrada da API, viu o genérico acertar o tipo sozinho e escreveu a conversão segura em',
+ini:{corpo:'txt',def:'as',ret:'any',sch:'Pedido',campo:'totl'},
+ilhas:{app:[.14,.66,'~App antigo'],api:[.46,.4,'API','#7ee0c3'],db:[.8,.58,'Banco'],comp:[.46,.4,'Compilador','#7ee0c3'],prod:[.8,.58,'Produção']},
+cenas:[
+{t:'O total do mês fechou errado',p:'Um app antigo mandou o preço como texto, "19,90". Somar 10 com ele deu "1019,90", e ninguém percebeu até o fim do mês.',q:'Onde você resolveria?',topo:'Total: 1019,90',ilhas:['app','api','db'],rotas:['app>api','api>db'],vai:['app>api>db','mal'],legs:{api:'aceita tudo',db:'soma errada'},mal:['db'],
+ ops:[['Converter o preço na hora de somar','Todo lugar que usa o preço teria que lembrar disso. Um dia alguém esquece.'],['Conferir tudo na entrada da API','É a ideia desta missão. O que passa da porta já está certo, e o resto do código confia.'],['Escrever preco: number no TypeScript','O tipo some quando o código roda. Ele não confere o que chega pela rede.']]},
+{t:'Barre o erro na porta',ilhas:['app','api','db'],rotas:['app>api','api>db'],nota:'Escolha o que o app manda e como a API confere.',
+ ctl:M=>msEsc(M,'corpo','O app manda',[['ok','preco: 19.9'],['txt','preco: "19,90"']])+msEsc(M,'def','A API confere com',[['as','as Pedido'],['zod','zod']]),bot:[['enviar','Enviar pedido']],
+ legs:E=>({api:E.def==='zod'?'confere':'só acredita',db:'guarda'}),
+ acao:{enviar(E){const ruim=E.corpo==='txt';if(E.def==='zod'&&ruim)return {v:[['app>api>app','neutro','mal']],topo:'400',nota:'400: preco, esperado number, veio string. O app fica sabendo na hora.',ganha:'b'};
+  return {v:[['app>api>db',ruim?'mal':'bom']],topo:ruim?'Gravou texto':'201',mal:ruim?['db']:[],nota:ruim?'201, tudo certo. Só que o banco agora tem um preço em texto.':'201. O preço é um número, e o pedido entrou.',ganha:ruim?'a':E.def==='zod'?'c':''}}},
+ metas:[['a','Com "as Pedido", mande o preço em texto.','O as só convence o compilador. Ninguém conferiu nada.'],['b','Troque para zod e mande de novo.','O schema roda de verdade e diz qual campo veio errado.'],['c','Com zod, mande o preço certo.','Quem manda direito nem percebe a conferência.']]},
+{t:'Um validador para Pedido, Cliente e Produto',p:'A função validar funciona igual para os três. Falta dizer que tipo ela devolve.',q:'Qual tipo você colocaria?',ilhas:['app','comp','prod'],rotas:['app>comp','comp>prod'],vai:['app>comp>prod','neutro'],legs:{app:'Seu código',comp:'confere',prod:'roda'},
+ ops:[['any, que aceita qualquer coisa','Aceita até erro de digitação. Com any, o compilador para de ajudar.'],['Três funções, uma para cada','Funciona, mas cada correção precisa ser feita três vezes.'],['O tipo de quem chamou','Isso é um genérico. O T vira Pedido ou Cliente conforme o uso.']]},
+{t:'Deixe o compilador achar o erro',ilhas:['app','comp','prod'],rotas:['app>comp','comp>prod'],nota:'Pedido tem total. Cliente tem nome.',
+ ctl:M=>msEsc(M,'ret','validar devolve',[['any','any'],['T','T']])+msEsc(M,'sch','Validando um',[['Pedido','Pedido'],['Cliente','Cliente']])+msEsc(M,'campo','O código lê',[['total','.total'],['totl','.totl']]),bot:[['compilar','Compilar']],
+ legs:E=>({app:'Seu código',comp:E.ret==='T'?`T = ${E.sch}`:'any',prod:'roda'}),
+ acao:{compilar(E){const existe=E.sch==='Pedido'&&E.campo==='total';if(E.ret==='T'&&!existe)return {v:[['app>comp>app','neutro','mal']],topo:'Não compila',nota:`Erro: "${E.campo}" não existe em ${E.sch}.`,ganha:E.sch==='Pedido'?'e':E.campo==='total'?'f':''};
+  return {v:[['app>comp>prod',existe?'bom':'mal']],topo:existe?'Funciona':'undefined em produção',mal:existe?[]:['prod'],nota:existe?'Compilou, e o campo existe.':'Compilou sem reclamar. Quem achou o erro foi o usuário.',ganha:!existe&&E.campo==='totl'?'d':''}}},
+ metas:[['d','Com any, leia .totl, que não existe.','O any desliga a conferência.'],['e','Troque para T e compile de novo.','O T virou Pedido, e Pedido não tem .totl.'],['f','Com T, valide um Cliente e leia .total.','A função é a mesma, mas o T mudou sozinho.']]}],
+nomes:[['Tipo e execução','O TypeScript confere enquanto você escreve. Quando roda, só sobra JavaScript.'],['Schema zod','A forma dos dados como código que roda. z.infer tira dele o tipo, então você escreve uma vez só.'],['safeParse','Devolve sucesso ou os erros, sem lançar exceção. Bom para responder 400.'],['Genérico (T)','Um tipo que é preenchido por quem usa a função.'],['Borda','Rota, fila e arquivo. Confira ali e confie no resto.']],
+cod:{f:'preco.js',intro:'Lê um preço que chegou como texto. Se não for número, avisa em vez de deixar passar.',
+js:`function lerPreco(texto) {
+  const n = Number(texto);
+  if (Number.isNaN(n)) {
+    return null;
+  }
+  return n;
+}`,ask:[['Converter o texto','Number(texto)',1],['Não era número?','Number.isNaN(n)',2],['Avisar que falhou','null',3]],
+L:{py:{n:'Python',f:'preco.py',c:`def ler_preco(texto):
+    try:
+        n = {0}
+    except {1}:
+        return {2}
+    return n`,g:[
+ [['Number(texto)','Number é do JavaScript.'],['int(texto)','int não aceita "19.90", só inteiro.'],['float(texto)',1,'O float lança erro se o texto não for número. Não existe NaN silencioso aqui.']],
+ [['ValueError',1,'É o erro de "o tipo está certo, mas o valor não serve".'],['NaN','NaN é um valor, não um erro que se captura.'],['KeyError','KeyError é de chave que falta num dict.']],
+ [['null','Python não tem null.'],['None',1,'None é o "nada" do Python.'],['undefined','undefined é do JavaScript.']]],end:'Para dinheiro, troque float por Decimal, do módulo decimal. O float erra centavos, como o number do JS.'},
+java:{n:'Java',f:'Preco.java',c:`Double lerPreco(String texto) {
+  try {
+    return {0};
+  } catch ({1} e) {
+    return {2};
+  }
+}`,g:[
+ [['(Double) texto','O cast não converte texto em número. Nem compila.'],['Double.valueOf(texto)',1,'Converte ou lança exceção. Não devolve NaN para texto inválido.'],['Number(texto)','Number em Java é uma classe abstrata, não uma função.']],
+ [['ValueError','ValueError é do Python.'],['NullPointerException','Essa é para quando o valor é null.'],['NumberFormatException',1,'É a exceção de texto que não vira número.']],
+ [['null',1,'Funciona porque o retorno é Double, com D maiúsculo. O double primitivo não aceita null.'],['undefined','Java só tem null.'],['0','Zero é um preço válido, e esconderia o erro. Além disso, um int não vira Double sozinho.']]],end:'Para dinheiro, use BigDecimal. O double erra centavos.'},
+go:{n:'Go',f:'preco.go',c:`func lerPreco(texto string) (float64, bool) {
+	n, err := {0}
+	if {1} {
+		return {2}
+	}
+	return n, true
+}`,g:[
+ [['float64(texto)','float64() converte entre números, não a partir de texto.'],['strconv.ParseFloat(texto, 64)',1,'Devolve o número e um erro. O 64 é o tamanho em bits.'],['Number(texto)','Number é do JavaScript.']],
+ [['err','O if de Go só aceita bool.'],['isNaN(n)','Em Go, a falha vem no err, não no número.'],['err != nil',1,'É a linha mais comum de Go: se veio erro, trate aqui.']],
+ [['nil','float64 nunca é nil, e faltaria o segundo valor.'],['0','A função promete dois valores, e aqui só tem um.'],['0, false',1,'O número é zero, e o false diz para não usar.']]],end:'O mais comum em Go é devolver o próprio err em vez de um bool, para quem chamou saber o motivo.'}}}});
+
+const missaoModelagem=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você impediu pedidos sem dono, viu quando um índice composto não serve e escreveu a busca que mora dentro dele em',
+ini:{fk:false,ind:'cd'},
+ilhas:{loja:[.14,.62,'~Loja'],cli:[.5,.36,'Clientes','#4f7cff'],ped:[.82,.6,'Pedidos'],idx:[.5,.36,'Índice','#7ee0c3']},
+cenas:[
+{t:'Tem pedido que não é de ninguém',p:'Um script apagou clientes antigos. Os pedidos deles ficaram apontando para um cliente que não existe mais.',q:'Como você evitaria?',topo:'312 pedidos sem dono',ilhas:['loja','cli','ped'],rotas:['loja>cli','loja>ped'],vai:['loja>ped','mal'],legs:{cli:'sumiu',ped:'órfãos'},mal:['ped'],
+ ops:[['Conferir no código antes de apagar','Ajuda, até alguém rodar um script direto no banco.'],['Mandar o banco recusar','É a ideia desta missão. A regra vale para o app, para o script e para quem digitar na mão.'],['Copiar os dados do cliente em cada pedido','Quando ele trocar de e-mail, você teria que mudar em todos os pedidos.']]},
+{t:'Faça o banco proteger a relação',ilhas:['loja','cli','ped'],rotas:E=>['loja>cli','loja>ped',...(E.fk?['ped>cli']:[])],nota:'Só existe o cliente 1, e ele tem pedidos.',
+ ctl:M=>M.chave('fk','Chave estrangeira em Pedidos'),bot:[['orfao','Pedido do cliente 99'],['apagar','Apagar cliente 1']],legs:E=>({cli:'só o 1',ped:E.fk?'confere o cliente':'aceita tudo'}),
+ acao:{orfao:E=>E.fk?{v:[['loja>ped>loja','neutro','mal']],topo:'Recusado',nota:'O banco procurou o cliente 99, não achou e recusou o INSERT.',ganha:'b'}:{v:[['loja>ped','mal']],topo:'Gravou',mal:['ped'],nota:'Entrou. Agora existe um pedido de um cliente que não existe.',ganha:'a'},
+  apagar:E=>E.fk?{v:[['loja>cli>loja','neutro','mal']],topo:'Recusado',nota:'O cliente 1 tem pedidos, então o banco não deixa apagar.',ganha:'c'}:{v:[['loja>cli','mal']],topo:'Apagou',mal:['ped'],nota:'Apagou, e os pedidos dele ficaram sem dono.'}},
+ metas:[['a','Sem a chave, grave um pedido do cliente 99.','O banco não sabia que as tabelas tinham relação.'],['b','Ligue a chave e tente de novo.','Agora ele confere a cada gravação.'],['c','Com a chave ligada, apague o cliente 1.','O padrão é impedir. Se quiser apagar junto, existe ON DELETE CASCADE.']]},
+{t:'Um índice por cliente e data',p:'Ele deixou "Meus pedidos" rápida. Agora o financeiro quer todos os pedidos de ontem, de qualquer cliente.',q:'O mesmo índice ajuda?',ilhas:['loja','idx','ped'],rotas:['loja>idx','idx>ped'],vai:['loja>idx>ped','bom'],legs:{idx:'cliente, data'},
+ ops:[['Sim, a data está nele','Está, mas só em ordem dentro de cada cliente.'],['Quase nada','Isso. É como procurar alguém pelo primeiro nome numa lista em ordem de sobrenome.'],['Só se a tabela for pequena','Em tabela pequena o banco nem precisa de índice.']]},
+{t:'Escolha o índice pela pergunta',ilhas:['loja','idx','ped'],rotas:E=>E.ind==='sem'?['loja>ped']:['loja>idx','idx>ped','loja>ped'],placar:[['lin','linhas lidas'],['ms','tempo'],['esc','escritas']],apaga:E=>E.ind==='sem'?{idx:.35}:{},
+ ctl:M=>msEsc(M,'ind','Índice em Pedidos',[['sem','Nenhum'],['cd','Cliente, data'],['d','Data']]),bot:[['cli','Buscar por cliente'],['data','Buscar por data'],['gravar','Gravar pedido']],legs:E=>({idx:{sem:'não existe',cd:'cliente, data',d:'data'}[E.ind],ped:'2 milhões'}),
+ acao:(()=>{const busca=(bom,g)=>bom?{v:[['loja>idx>ped','bom']],topo:'Direto',placar:{lin:'20',ms:'0,1 ms',esc:'0'},ganha:g}:{v:[['loja>ped>loja','mal','mal',0,10]],dur:2.8,topo:'Leu tudo',placar:{lin:'2 milhões',ms:'800 ms',esc:'0'}};
+  return {cli:E=>busca(E.ind==='cd','d'),data:E=>{const r=busca(E.ind==='d','');if(E.ind==='cd')r.ganha='e';return r},
+  gravar:E=>E.ind==='sem'?{v:[['loja>ped','bom']],topo:'Gravou',placar:{lin:'0',ms:'0,1 ms',esc:'1'}}:{v:[['loja>ped','bom'],['loja>idx','bom']],topo:'Gravou duas vezes',placar:{lin:'0',ms:'0,2 ms',esc:'2'},ganha:'f'}}})(),
+ metas:[['d','Com "Cliente, data", busque por cliente.','Os pedidos dele estão juntos e já em ordem de data.'],['e','Com o mesmo índice, busque por data.','A data está espalhada por todos os clientes. A ordem das colunas importa.'],['f','Com um índice qualquer, grave um pedido.','Cada índice é mais uma escrita. Crie os que você usa, não todos.']]}],
+nomes:[['Chave primária','Identifica a linha. Não repete e não fica vazia.'],['Chave estrangeira','Aponta para a chave de outra tabela, e o banco recusa se ela não existir.'],['Índice composto','Tem mais de uma coluna, e a ordem importa. Serve para quem filtra pela primeira.'],['B-tree','A árvore em ordem dentro do índice. Acha um entre milhões em poucos saltos.'],['Índice na chave estrangeira','O Postgres não cria sozinho. Lembre dele nos JOINs.']],
+cod:{f:'buscar.js',intro:'É a busca que faz o índice ser rápido. Com a lista em ordem, você olha o meio e joga fora a metade que não serve.',
+js:`function buscar(ids, alvo) {
+  let ini = 0;
+  let fim = ids.length - 1;
+  while (ini <= fim) {
+    const meio = Math.floor((ini + fim) / 2);
+    if (ids[meio] === alvo) {
+      return meio;
+    }
+    if (ids[meio] < alvo) {
+      ini = meio + 1;
+    } else {
+      fim = meio - 1;
+    }
+  }
+  return -1;
+}`,ask:[['Última posição','ids.length - 1',2],['Achar o meio','Math.floor((ini + fim) / 2)',4],['É este?','ids[meio] === alvo',5]],
+L:{py:{n:'Python',f:'buscar.py',c:`def buscar(ids, alvo):
+    ini = 0
+    fim = {0}
+    while ini <= fim:
+        meio = {1}
+        if {2}:
+            return meio
+        if ids[meio] < alvo:
+            ini = meio + 1
+        else:
+            fim = meio - 1
+    return -1`,g:[
+ [['ids.length - 1','Lista em Python não tem length.'],['len(ids)','Passa uma posição do fim, e pode dar IndexError.'],['len(ids) - 1',1,'len é uma função, e as posições começam em zero.']],
+ [['(ini + fim) // 2',1,'// divide e corta a sobra. É o Math.floor embutido.'],['(ini + fim) / 2','Dá 2.5, e posição de lista tem que ser inteira.'],['Math.floor((ini + fim) / 2)','Em Python seria math.floor, com import, mas nem precisa.']],
+ [['ids[meio] === alvo','Python não tem ===.'],['ids[meio] == alvo',1,'== compara valor e não converte tipos.'],['ids[meio] is alvo','is pergunta se é o mesmo objeto. Com números grandes, dá False.']]],end:'Python já traz isso pronto no módulo bisect.'},
+java:{n:'Java',f:'Buscar.java',c:`int buscar(int[] ids, int alvo) {
+  int ini = 0;
+  int fim = {0};
+  while (ini <= fim) {
+    int meio = {1};
+    if ({2}) {
+      return meio;
+    }
+    if (ids[meio] < alvo) {
+      ini = meio + 1;
+    } else {
+      fim = meio - 1;
+    }
+  }
+  return -1;
+}`,g:[
+ [['ids.length - 1',1,'Em array, length é propriedade, sem parênteses.'],['ids.length() - 1','Com parênteses é em String.'],['ids.size() - 1','size() é de List.']],
+ [['Math.floor((ini + fim) / 2)','Devolve double, que não cabe num int sem cast.'],['ini + (fim - ini) / 2',1,'int dividido por int já corta a sobra. E esta forma não estoura com números enormes.'],['(ini + fim) / 2.0','O .0 transforma tudo em double.']],
+ [['ids[meio].equals(alvo)','int é primitivo e não tem métodos.'],['ids[meio] === alvo','Java não tem ===.'],['ids[meio] == alvo',1,'Em int, == compara o valor. Só em objetos ele compara a referência.']]],end:'Java já traz isso pronto em Arrays.binarySearch.'},
+go:{n:'Go',f:'buscar.go',c:`func buscar(ids []int, alvo int) int {
+	ini := 0
+	fim := {0}
+	for ini <= fim {
+		meio := {1}
+		if {2} {
+			return meio
+		}
+		if ids[meio] < alvo {
+			ini = meio + 1
+		} else {
+			fim = meio - 1
+		}
+	}
+	return -1
+}`,g:[
+ [['ids.length - 1','Slice em Go não tem propriedades.'],['len(ids) - 1',1,'len é uma função, como em Python.'],['cap(ids) - 1','cap é o espaço reservado, que pode ser maior que a lista.']],
+ [['(ini + fim) // 2','Em Go, // começa um comentário.'],['math.Floor((ini + fim) / 2)','math.Floor trabalha com float64, não com int.'],['(ini + fim) / 2',1,'int dividido por int já corta a sobra.']],
+ [['ids[meio] == alvo',1,'== exige o mesmo tipo dos dois lados.'],['ids[meio] = alvo','Um = só atribui. Dentro do if, nem compila.'],['ids[meio] === alvo','Go não tem ===.']]],end:'Repare que Go não tem while. O for sozinho faz esse papel. A versão pronta está em slices.BinarySearch.'}}}});
+
+const missaoTestes=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você pegou o erro que os mocks esconderam, consertou um teste que dependia do dia e escreveu um teste em',
+ini:{bug:'col',uni:true,int:false,dia:'2',rel:'rel',conf:'cha'},
+ilhas:{pr:[.14,.62,'~Mudança'],uni:[.38,.36,'Unidade','#7ee0c3'],int:[.5,.78,'Integração','#7ee0c3'],prod:[.76,.44,'Produção'],tst:[.62,.5,'Teste','#7ee0c3']},
+cenas:[
+{t:'Os testes passaram e a API quebrou',p:'Alguém renomeou uma coluna do banco. Os 200 testes ficaram verdes, porque todos usam um banco de mentira.',q:'O que faltou?',topo:'200 verdes, produção fora',ilhas:['pr','uni','prod'],rotas:['pr>uni','uni>prod'],vai:['pr>uni>prod','mal'],legs:{uni:'banco de mentira',prod:'quebrada'},mal:['prod'],
+ ops:[['Mais testes com banco de mentira','O mock responde o que você ensinou. Ele não sabe que a coluna mudou.'],['Alguns testes com um banco de verdade','É a ideia desta missão. Poucos já bastam para pegar esse tipo de erro.'],['Testar tudo clicando na tela','Pegaria, mas é lento e quebra por qualquer mudança no visual.']]},
+{t:'Pegue o erro antes da produção',ilhas:['pr','uni','int','prod'],rotas:['pr>uni','uni>int','int>prod'],nota:'Escolha o erro e quais testes rodam.',apaga:E=>({uni:E.uni?1:.35,int:E.int?1:.35}),
+ ctl:M=>msEsc(M,'bug','O erro da mudança',[['conta','Conta errada'],['col','Coluna mudou']])+M.chave('uni','Unidade, com mock')+M.chave('int','Integração, com banco real'),bot:[['enviar','Enviar mudança']],legs:E=>({uni:E.uni?'0,1 s':'desligado',int:E.int?'8 s':'desligado'}),
+ acao:{enviar(E){if(E.uni&&E.bug==='conta')return {v:[['pr>uni>pr','neutro','mal']],topo:'Pego em 0,1 s',nota:'total esperado 30, veio 20. O teste diz a função e o valor.',ganha:'c'};
+  if(E.int)return {v:[['pr>uni>int>uni>pr','neutro','mal']],dur:3.4,topo:'Pego em 8 s',nota:E.bug==='col'?'O banco respondeu: a coluna "valor" não existe.':'O total gravado veio errado. Pegou, mas demorou mais para dizer onde.',ganha:E.bug==='col'&&E.uni?'b':''};
+  return {v:[['pr>uni>int>prod','mal']],dur:2.8,topo:'Quebrou em produção',mal:['prod'],nota:E.uni?'O mock devolveu a coluna antiga, e o teste ficou verde.':'Nenhum teste olhou para isso.',ganha:E.bug==='col'&&E.uni?'a':''}}},
+ metas:[['a','Só com unidade, envie "Coluna mudou".','O mock é uma suposição. Ela ficou velha.'],['b','Ligue a integração e envie de novo.','Banco de verdade, erro de verdade.'],['c','Com a unidade ligada, envie "Conta errada".','Rápido, e aponta a função. Por isso ela é a maioria.']]},
+{t:'Passava ontem, falha hoje',p:'O teste do cupom confere se ele ainda vale. O cupom vence em 31/12, e o teste usa a data do computador.',q:'Como você conserta?',ilhas:['pr','tst'],rotas:['pr>tst'],vai:['pr>tst>pr','neutro','mal'],legs:{pr:'Mesmo código',tst:'vermelho'},mal:['tst'],
+ ops:[['Rodar de novo até passar','Não vai passar nunca mais. E o time aprende a ignorar o vermelho.'],['Passar a data para a função','Isso. O teste escolhe o dia, e o resultado é sempre o mesmo.'],['Apagar o teste','Aí ninguém percebe quando o cupom vencido passar a valer.']]},
+{t:'Escreva um teste em que dá para confiar',ilhas:['pr','tst'],rotas:['pr>tst'],fita:'Resultados',
+ ctl:M=>msEsc(M,'rel','De onde vem a data',[['rel','Do computador'],['par','Do teste']])+msEsc(M,'dia','Hoje é',[['30','30/12'],['2','02/01']])+msEsc(M,'conf','O teste confere',[['cha','Se chamou somar()'],['tot','Se o total é 30']]),bot:[['rodar','Rodar teste'],['ref','Trocar somar() por reduce']],legs:E=>({pr:'Seu código',tst:E.rel==='rel'?'olha o relógio':'data fixa'}),
+ acao:{rodar(E){const f=E.rel==='rel'&&E.dia==='2';return {v:[['pr>tst>pr','neutro',f?'mal':'bom']],topo:f?'Falhou':'Passou',mal:f?['tst']:[],fita:[[f?'cupom vencido':'passou',!f]],ganha:f?'d':E.rel==='par'&&E.dia==='2'?'e':''}},
+  ref(E){const f=E.conf==='cha';return {v:[['pr>tst>pr','neutro',f?'mal':'bom']],topo:f?'Falhou à toa':'Passou',mal:f?['tst']:[],fita:[[f?'não chamou somar':'total 30',!f]],ganha:f?'f':'g'}}},
+ metas:[['d','Com a data do computador, rode em 02/01.','Ninguém mexeu no código. O dia mudou.'],['e','Use a data do teste e rode em 02/01.','Agora o resultado não depende de quando você roda.'],['f','Conferindo a chamada, troque somar() por reduce.','O total continua 30, mas o teste reclamou. Ele testa o jeito, não o resultado.'],['g','Conferindo o total, faça a mesma troca.','O comportamento é o mesmo, e o teste concorda.']]}],
+nomes:[['Unidade','Uma função sozinha, sem rede nem banco. Rápida, então pode ter muitas.'],['Integração','Várias peças juntas, com um Postgres de teste. Poucas, nos caminhos importantes.'],['Mock','Uma peça de mentira. Cada uma é uma suposição sobre a de verdade.'],['Arrange, Act, Assert','Prepare, execute, confira. Uma coisa por teste.'],['Cobertura','Mostra o que não foi testado. Não prova que o resto está certo.']],
+cod:{f:'cupom.test.js',intro:'A função recebe o dia de hoje, em vez de perguntar ao relógio. Assim o teste escolhe a data.',
+js:`function vencido(vence, hoje) {
+  return hoje > vence;
+}
+
+test("vence no dia seguinte", () => {
+  const vence = new Date(2026, 11, 31);
+  const depois = new Date(2027, 0, 1);
+  expect(vencido(vence, depois)).toBe(true);
+});`,ask:[['Já passou do dia?','hoje > vence',1],['Declarar o teste','test("vence no dia seguinte", () => {',4],['Conferir','expect(vencido(vence, depois)).toBe(true)',7]],
+L:{py:{n:'Python',f:'test_cupom.py',c:`from datetime import date
+
+def vencido(vence, hoje):
+    return {0}
+
+{1}
+    vence = date(2026, 12, 31)
+    depois = date(2027, 1, 1)
+    {2}`,g:[
+ [['hoje.isAfter(vence)','isAfter é do Java.'],['hoje > vence',1,'O date do Python aceita > e < direto.'],['hoje - vence','Dá uma duração. Até uma negativa conta como verdadeira.']],
+ [['def dia_seguinte():','O pytest só acha função que começa com test_.'],['test("dia seguinte", () => {','Isto é JavaScript.'],['def test_dia_seguinte():',1,'O pytest acha pelo nome. Não precisa registrar nada.']],
+ [['assert vencido(vence, depois)',1,'O pytest mostra os valores quando o assert falha.'],['expect(vencido(vence, depois)).toBe(True)','expect é do Jest e do Vitest.'],['vencido(vence, depois) == True','Compara e joga o resultado fora. Este teste nunca falha.']]],end:'Rode com pytest. E repare: em Python o primeiro mês é 1. No JS, é 0.'},
+java:{n:'Java',f:'CupomTest.java',c:`boolean vencido(LocalDate vence, LocalDate hoje) {
+  return {0};
+}
+
+{1}
+void venceNoDiaSeguinte() {
+  LocalDate vence = LocalDate.of(2026, 12, 31);
+  LocalDate depois = LocalDate.of(2027, 1, 1);
+  {2};
+}`,g:[
+ [['hoje > vence','Em Java, > só funciona com números.'],['hoje.isAfter(vence)',1,'Datas são objetos, e se comparam com métodos.'],['hoje.after(vence)','after é da classe Date antiga. Prefira LocalDate.']],
+ [['@Test',1,'A anotação diz ao JUnit que este método é um teste.'],['test("vence")','JUnit usa anotação, não uma função.'],['@Override','Essa é para quem reescreve um método da classe mãe.']],
+ [['expect(vencido(vence, depois)).toBe(true)','expect é do Jest e do Vitest.'],['assert vencido(vence, depois)','O assert de Java vem desligado. O teste passaria sempre.'],['assertTrue(vencido(vence, depois))',1,'É do JUnit. Existe também assertEquals(esperado, veio).']]],end:'Para ler "agora" no código de verdade, receba um Clock. Ele é o relógio que o teste pode trocar.'},
+go:{n:'Go',f:'cupom_test.go',c:`func vencido(vence, hoje time.Time) bool {
+	return {0}
+}
+
+{1} {
+	vence := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
+	depois := vence.AddDate(0, 0, 1)
+	if {2} {
+		t.Error("deveria estar vencido")
+	}
+}`,g:[
+ [['hoje > vence','time.Time é uma struct, e struct não aceita >.'],['hoje.isAfter(vence)','Em Go o método é outro, e começa com maiúscula.'],['hoje.After(vence)',1,'Maiúscula quer dizer público, visível fora do pacote.']],
+ [['func testDiaSeguinte(t *testing.T)','Com t minúsculo, o go test nem vê.'],['func TestDiaSeguinte(t *testing.T)',1,'O go test acha pelo nome: Test com maiúscula, num arquivo _test.go.'],['test("dia seguinte", func()','Go não registra teste com uma função.']],
+ [['vencido(vence, depois)','Reclamaria justamente quando está certo.'],['assert(vencido(vence, depois))','Go não tem assert.'],['!vencido(vence, depois)',1,'Você escreve a condição de erro e chama t.Error.']]],end:'Não precisa instalar nada: go test já vem com a linguagem.'}}}});
+
+const missaoDocker=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você ligou a API ao banco, salvou os dados num volume, fez o build voltar a ser rápido e leu a configuração do ambiente em',
+ini:{host:'localhost',vol:false,ord:'tudo'},
+ilhas:{dev:[.14,.64,'~Você'],api:[.46,.4,'API','#7ee0c3'],db:[.82,.58,'db'],npm:[.48,.4,'npm ci'],src:[.82,.6,'Código','#7ee0c3']},
+cenas:[
+{t:'Na minha máquina funciona',p:'Quem entra no time passa dois dias instalando Postgres, Redis e a versão certa do Node. E mesmo assim dá diferente.',q:'O que você faria?',topo:'Dia 2 de instalação',ilhas:['dev','api','db'],rotas:['dev>api','api>db'],vai:['dev>api>dev','neutro','mal'],legs:{api:'outra versão',db:'não instalado'},mal:['db'],
+ ops:[['Escrever um passo a passo','Ajuda, mas envelhece. E cada computador já começa diferente.'],['Levar o ambiente junto com o código','É a ideia desta missão. Um arquivo descreve tudo, e um comando sobe.'],['Dar o mesmo computador para todos','Eles ficam diferentes na primeira atualização.']]},
+{t:'Suba a API e o banco juntos',ilhas:['dev','api','db'],rotas:['dev>api','api>db'],x:{n:0},placar:[['ped','pedidos no banco'],['st','API']],nota:'Cada serviço do compose roda no seu próprio container.',
+ ctl:M=>msEsc(M,'host','A API procura o banco em',[['localhost','localhost'],['db','db']])+M.chave('vol','Volume para os dados do banco'),bot:[['up','Subir e gravar'],['down','Derrubar e subir']],legs:E=>({api:`procura ${E.host}`,db:E.vol?'com volume':'sem volume'}),
+ acao:{up(E,X){if(E.host==='localhost')return {v:[['dev>api','neutro'],['api>dev','mal','mal',1]],dur:2.2,topo:'Conexão recusada',mal:['api'],placar:{ped:X.n,st:'Erro'},nota:'localhost, dentro do container da API, é o próprio container da API.',ganha:'a'};X.n++;return {v:[['dev>api>db','bom']],topo:'Gravou',placar:{ped:X.n,st:'No ar'},nota:'O compose cria uma rede, e o nome do serviço vira o endereço.',ganha:'b'}},
+  down(E,X){if(!X.n)return {v:[],dur:.4,topo:'Banco vazio',placar:{ped:0},nota:'Grave um pedido antes, para ter o que perder.'};const n=X.n;if(!E.vol)X.n=0;return {v:[['dev>api>db','neutro']],topo:E.vol?'Dados no lugar':'Dados perdidos',mal:E.vol?[]:['db'],placar:{ped:X.n,st:E.host==='db'?'No ar':'Erro'},nota:E.vol?`O container é novo, mas ${n>1?`os ${n} pedidos estavam`:"o pedido estava"} no volume.`:'O down apagou o container, e os dados moravam dentro dele.',ganha:E.vol?'d':'c'}}},
+ metas:[['a','Com localhost, suba e grave.','Cada container tem o seu localhost.'],['b','Troque para db e grave um pedido.','db é o nome do serviço no arquivo do compose.'],['c','Sem o volume, derrube e suba.','O que está dentro do container some com ele.'],['d','Ligue o volume, grave e derrube de novo.','O volume vive fora do container.']]},
+{t:'Uma linha mudou, dois minutos de build',p:'O Dockerfile copia todo o código e depois instala as dependências. Cada mudança reinstala tudo.',q:'O que você mudaria?',ilhas:['dev','npm','src'],rotas:['dev>npm','npm>src'],vai:['dev>npm','mal'],legs:{npm:'95 s',src:'1 linha'},mal:['npm'],
+ ops:[['Um computador mais rápido','Cairia um pouco, mas continuaria instalando o que não mudou.'],['Instalar antes de copiar o código','Isso. O Docker reaproveita cada etapa até a primeira que mudou.'],['Não instalar dentro da imagem','Aí a imagem depende do que cada um tem no computador.']]},
+{t:'Ponha o que muda pouco primeiro',ilhas:['dev','npm','src'],rotas:['dev>npm','npm>src'],fita:'Etapas do último build',
+ ctl:M=>msEsc(M,'ord','O Dockerfile copia',[['tudo','Tudo, depois instala'],['pkg','package.json, instala, código']]),bot:[['cod','Mudar o código'],['dep','Mudar dependência']],legs:E=>({npm:E.ord==='tudo'?'depois do código':'antes do código',src:'muda todo dia'}),
+ acao:(()=>{const r=(re,g)=>({v:re?[['dev>npm>src','mal']]:[['dev>npm','bom'],['npm>src','neutro','neutro',.8]],topo:re?'95 s':'3 s',mal:re?['npm']:[],fita:[['base: cache',true],[re?'npm ci: refeita':'npm ci: cache',!re],['código: refeita',false]],ganha:g});
+  return {cod:E=>E.ord==='tudo'?r(true,'e'):r(false,'f'),dep:E=>r(true,E.ord==='pkg'?'g':'')}})(),
+ metas:[['e','Copiando tudo antes, mude o código.','A cópia mudou, então tudo depois dela foi refeito.'],['f','Troque a ordem e mude o código.','O npm ci veio do cache. Só a cópia do código foi refeita.'],['g','Com a ordem nova, mude uma dependência.','Agora sim ele reinstala, porque precisa.']]}],
+nomes:[['Imagem e container','A imagem é o pacote pronto. O container é ela rodando, e dá para ter vários da mesma.'],['Camada','Cada instrução do Dockerfile gera uma, guardada em cache.'],['docker compose','Um arquivo que sobe vários containers numa rede, onde um acha o outro pelo nome.'],['Volume','Onde ficam os dados que precisam sobreviver ao container.'],['Não é máquina virtual','O container usa o kernel do Linux de quem hospeda. Por isso sobe rápido.']],
+cod:{f:'config.js',intro:'A mesma imagem roda no seu computador e em produção. O que muda chega por variável de ambiente. Se faltar, avise logo na partida.',
+js:`function enderecoDoBanco() {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("falta DATABASE_URL");
+  }
+  return url;
+}`,ask:[['Ler a variável','process.env.DATABASE_URL',1],['Está vazia?','!url',2],['Parar com um aviso','throw new Error("falta DATABASE_URL")',3]],
+L:{py:{n:'Python',f:'config.py',c:`import os
+
+def endereco_do_banco():
+    url = {0}
+    if {1}:
+        {2}
+    return url`,g:[
+ [['os.environ.get("DATABASE_URL")',1,'Devolve None se não existir.'],['process.env.DATABASE_URL','process é do Node.'],['os.environ["DATABASE_URL"]','Se faltar, dá KeyError antes do seu aviso.']],
+ [['!url','Python nega com not.'],['url === None','Python não tem ===.'],['not url',1,'Pega None e também texto vazio, como o ! do JS.']],
+ [['throw RuntimeError("falta DATABASE_URL")','Python não usa throw.'],['raise RuntimeError("falta DATABASE_URL")',1,'raise é o throw do Python, sem new.'],['return Error("falta DATABASE_URL")','Devolver não interrompe nada.']]],end:'Em projetos maiores, a pydantic-settings lê e valida todas as variáveis de uma vez.'},
+java:{n:'Java',f:'Config.java',c:`String enderecoDoBanco() {
+  String url = {0};
+  if ({1}) {
+    {2};
+  }
+  return url;
+}`,g:[
+ [['process.env.DATABASE_URL','process é do Node.'],['System.getProperty("DATABASE_URL")','Quase. Esse lê o que vem com -D na linha de comando, não o ambiente.'],['System.getenv("DATABASE_URL")',1,'Devolve null se não existir.']],
+ [['!url','Em Java, ! só funciona com boolean.'],['url == null || url.isBlank()',1,'São duas perguntas: existe, e tem algo dentro? A ordem evita erro com null.'],['url === null','Java não tem ===.']],
+ [['throw new IllegalStateException("falta DATABASE_URL")',1,'O programa não está em condição de seguir. O nome já diz.'],['throw "falta DATABASE_URL"','Java só lança exceções, não textos.'],['raise IllegalStateException("falta DATABASE_URL")','raise é do Python.']]],end:'No Spring, isso vira configuração, e o app já não sobe se a variável obrigatória faltar.'},
+go:{n:'Go',f:'config.go',c:`func enderecoDoBanco() (string, error) {
+	url := {0}
+	if {1} {
+		{2}
+	}
+	return url, nil
+}`,g:[
+ [['os.environ["DATABASE_URL"]','Isso é Python.'],['os.Getenv("DATABASE_URL")',1,'Devolve texto vazio se não existir.'],['process.env.DATABASE_URL','process é do Node.']],
+ [['url == ""',1,'string em Go nunca é nil. O vazio é "".'],['!url','Em Go, ! só funciona com bool.'],['url == nil','string em Go nunca é nil, então não compila.']],
+ [['throw errors.New("falta DATABASE_URL")','Go não tem throw.'],['panic("falta DATABASE_URL")','Derruba o programa. Para um erro esperado, devolva.'],['return "", errors.New("falta DATABASE_URL")',1,'Go devolve o erro como um valor, e quem chamou decide.']]],end:'Se precisar diferenciar "vazia" de "não existe", use os.LookupEnv.'}}}});
+
+const missaoActions=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você impediu que código quebrado chegasse na main, fez a conferência caber no intervalo do café e escreveu um executor de passos em',
+ini:{pr:'ruim',ci:false,prot:false,cache:false,par:false},
+ilhas:{pr:[.14,.62,'~PR'],ci:[.48,.38,'Testes','#7ee0c3'],main:[.82,.58,'main'],inst:[.4,.62,'Instalar'],lint:[.64,.34,'Lint','#7ee0c3'],tes:[.84,.72,'Testes','#7ee0c3']},
+cenas:[
+{t:'A main amanheceu quebrada',p:'Alguém juntou um PR na sexta sem rodar os testes. Na segunda, ninguém conseguia trabalhar.',q:'Como você evitaria?',topo:'main quebrada',ilhas:['pr','main'],rotas:['pr>main'],vai:['pr>main','mal'],legs:{main:'não roda'},mal:['main'],
+ ops:[['Pedir mais cuidado para o time','Todo mundo concorda, e um dia alguém esquece de novo.'],['Rodar os testes sozinho em cada PR','É a ideia desta missão. A máquina não esquece e não tem pressa.'],['Proibir juntar na sexta','Aí a main quebra na quinta.']]},
+{t:'Proteja a main',ilhas:['pr','ci','main'],rotas:E=>E.ci?['pr>ci','ci>main']:['pr>main'],apaga:E=>({ci:E.ci?1:.35}),nota:'Escolha o PR e as regras do repositório.',
+ ctl:M=>msEsc(M,'pr','O PR',[['bom','Está certo'],['ruim','Quebra um teste']])+M.chave('ci','Rodar testes em cada PR')+M.chave('prot','Só juntar se estiver verde'),bot:[['juntar','Juntar o PR']],legs:E=>({ci:E.ci?'a cada PR':'desligado',main:E.prot?'protegida':'aberta'}),
+ acao:{juntar(E){const ruim=E.pr==='ruim',via=E.ci?'pr>ci>main':'pr>main';
+  if(E.prot&&!E.ci)return {v:[['pr>main>pr','neutro','mal']],topo:'Esperando',nota:'A main exige verde, mas nenhum teste roda. O PR fica esperando para sempre.'};
+  if(ruim&&E.ci&&E.prot)return {v:[['pr>ci>pr','neutro','mal']],topo:'Barrado',nota:'1 teste falhou. O botão de juntar ficou bloqueado.',ganha:'c'};
+  if(ruim)return {v:[[via,'mal']],dur:2.2,topo:'main quebrada',mal:['main'],nota:E.ci?'O PR ficou vermelho, e alguém juntou mesmo assim.':'Ninguém conferiu. O erro só vai aparecer depois.',ganha:E.ci?'b':'a'};
+  return {v:[[via,'bom']],dur:2.2,topo:'Juntou',nota:'Tudo verde, e a main continua funcionando.',ganha:E.ci&&E.prot?'d':''}}},
+ metas:[['a','Sem nenhuma regra, junte o PR que quebra um teste.','Foi o que aconteceu na sexta.'],['b','Ligue só os testes e junte de novo.','Avisar não impede. Alguém com pressa passa por cima.'],['c','Exija verde e tente mais uma vez.','Agora a regra é do repositório, não da memória das pessoas.'],['d','Com as duas regras, junte o PR certo.','Quem faz certo passa sem pedir licença.']]},
+{t:'A conferência leva 15 minutos',p:'As pessoas abrem o PR, vão fazer outra coisa e esquecem dele. Algumas pedem para pular os testes.',q:'O que você faria?',ilhas:['pr','inst','lint','tes'],rotas:['pr>inst','inst>lint','lint>tes'],vai:['pr>inst>lint>tes','neutro'],legs:{inst:'5 min',lint:'3 min',tes:'7 min'},
+ ops:[['Apagar os testes mais lentos','Eles costumam ser os que pegam os erros mais caros.'],['Guardar o que não muda e rodar junto','Isso. Cache nas dependências, e lint ao mesmo tempo que os testes.'],['Rodar só de madrugada','O erro só apareceria no dia seguinte, já dentro da main.']]},
+{t:'Deixe a conferência rápida',ilhas:['pr','inst','lint','tes'],rotas:E=>E.par?['pr>inst','inst>lint','inst>tes']:['pr>inst','inst>lint','lint>tes'],placar:[['ins','instalar'],['tot','total']],
+ ctl:M=>M.chave('cache','Guardar as dependências em cache')+M.chave('par','Lint e testes ao mesmo tempo'),bot:[['rodar','Rodar']],legs:E=>({inst:E.cache?'1 min':'5 min',lint:'3 min',tes:'7 min'}),
+ acao:{rodar(E){const i=E.cache?1:5,tot=i+(E.par?7:10);return {v:E.par?[['pr>inst>lint','bom'],['pr>inst>tes','bom']]:[['pr>inst>lint>tes','bom']],dur:E.par?2:3,topo:`${tot} min`,placar:{ins:`${i} min`,tot:`${tot} min`},ganha:tot===15?'e':tot===12?'f':tot===8?'g':''}}},
+ metas:[['e','Rode sem mudar nada.','Um passo de cada vez, e tudo baixado do zero.'],['f','Ligue só "ao mesmo tempo".','O total agora é o do caminho mais longo, não a soma.'],['g','Ligue também o cache.','As dependências só baixam quando o package-lock muda.']]}],
+nomes:[['Workflow','O arquivo YAML em .github/workflows. Diz quando roda e o quê.'],['Job e step','Jobs rodam em máquinas separadas, ao mesmo tempo. Os steps de um job vão em ordem.'],['needs','Faz um job esperar outro.'],['Proteção de branch','A regra que só deixa juntar com os testes verdes.'],['Código de saída','Zero é sucesso. Qualquer outro número deixa o passo vermelho.']],
+cod:{f:'rodar.js',intro:'É o coração de um CI: roda os passos em ordem e para no primeiro que falhar. Sucesso é o código 0.',
+js:`function rodar(passos) {
+  for (const passo of passos) {
+    const codigo = passo.executar();
+    if (codigo !== 0) {
+      console.error("falhou:", passo.nome);
+      return codigo;
+    }
+  }
+  return 0;
+}`,ask:[['Passar por cada um','for (const passo of passos)',1],['Falhou?','codigo !== 0',3],['Escrever na saída de erro','console.error("falhou:", passo.nome)',4]],
+L:{py:{n:'Python',f:'rodar.py',c:`import sys
+
+def rodar(passos):
+    {0}:
+        codigo = passo.executar()
+        if {1}:
+            {2}
+            return codigo
+    return 0`,g:[
+ [['for passo in passos',1,'O in do Python já dá o item, como o of do JS.'],['for passo of passos','Python usa in.'],['for (const passo of passos)','Isto é JavaScript.']],
+ [['codigo !== 0','Python não tem !==.'],['codigo is not 0','is compara objetos, e o Python até avisa que isso está errado.'],['codigo != 0',1,'!= em Python não converte tipos.']],
+ [['console.error("falhou:", passo.nome)','console é do JavaScript.'],['print("falhou:", passo.nome, file=sys.stderr)',1,'O mesmo print, com o destino trocado.'],['print("falhou:", passo.nome)','Escreve na saída normal, misturado com o resultado.']]],end:'No fim do script, sys.exit(rodar(passos)) entrega o código para o CI.'},
+java:{n:'Java',f:'Rodar.java',c:`int rodar(List<Passo> passos) {
+  {0} {
+    int codigo = passo.executar();
+    if ({1}) {
+      {2};
+      return codigo;
+    }
+  }
+  return 0;
+}`,g:[
+ [['for (Passo passo of passos)','Java usa dois-pontos no lugar do of.'],['for (Passo passo : passos)',1,'Leia os dois-pontos como "de".'],['for (Passo passo in passos)','in não existe no for de Java.']],
+ [['codigo != 0',1,'Em números, != compara o valor.'],['codigo !== 0','Java não tem !==.'],['codigo','O if de Java só aceita boolean.']],
+ [['System.err.println("falhou:", passo.nome())','println aceita um argumento só.'],['console.error("falhou:", passo.nome())','console é do JavaScript.'],['System.err.println("falhou: " + passo.nome())',1,'System.err é a saída de erro. O texto se junta com +.']]],end:'No main, System.exit(rodar(passos)) entrega o código para o CI.'},
+go:{n:'Go',f:'rodar.go',c:`func rodar(passos []Passo) int {
+	{0} {
+		codigo := passo.Executar()
+		if {1} {
+			{2}
+			return codigo
+		}
+	}
+	return 0
+}`,g:[
+ [['for passo := range passos','Com um nome só, o range dá a posição, não o item.'],['for passo of passos','of não existe em Go.'],['for _, passo := range passos',1,'O range dá posição e item. O _ joga a posição fora.']],
+ [['codigo','O if de Go só aceita bool.'],['codigo != 0',1,'Go não tem !==, e o != já exige o mesmo tipo.'],['codigo <> 0','Isso é de SQL.']],
+ [['fmt.Fprintln(os.Stderr, "falhou:", passo.Nome)',1,'O F é de "file": o primeiro argumento diz onde escrever.'],['fmt.Println("falhou:", passo.Nome)','Vai para a saída normal, misturado com o resultado.'],['console.error("falhou:", passo.Nome)','console é do JavaScript.']]],end:'No main, os.Exit(rodar(passos)) entrega o código para o CI.'}}}});
+/* ---------- missões de Serviços na AWS: Lambda, DynamoDB ou Postgres, logs do CloudWatch ---------- */
+const missaoLambda=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você viu o cold start acontecer, reaproveitou a conexão, protegeu o banco de um pico e escreveu uma função Lambda em',
+ini:{conn:'dentro',carga:'1',proxy:false,tar:'curta'},
+ilhas:{cli:[.14,.64,'~Webhook'],lam:[.48,.38,'Lambda','#7ee0c3'],db:[.82,.6,'Postgres'],px:[.46,.82,'Proxy','#4f7cff']},
+cenas:[
+{t:'Duas máquinas ligadas para dez minutos de trabalho',p:'Um webhook recebe 5 mil chamadas de uma vez, uma vez por dia. No resto do tempo, as máquinas ficam paradas, e a conta corre.',q:'O que você faria?',topo:'Paradas 23h50 por dia',ilhas:['cli','lam'],rotas:['cli>lam'],vai:['cli>lam>cli','neutro','bom'],legs:{lam:'só quando chamam'},
+ ops:[['Deixar uma máquina só','Paga menos, mas o pico derruba, e ela continua parada quase o dia todo.'],['Pagar só quando alguém chamar','É a ideia desta missão. A função nasce com a chamada, e você não cuida de servidor.'],['Ligar as máquinas na hora do pico','Se o pico atrasar ou vier outro, ninguém atende.']]},
+{t:'Aqueça a função',ilhas:['cli','lam','db'],rotas:['cli>lam','lam>db'],x:{q:0,on:0},placar:[['est','ambiente'],['ms','tempo'],['con','conexões abertas']],
+ ctl:M=>msEsc(M,'conn','A conexão com o banco é criada',[['dentro','A cada chamada'],['fora','Fora do handler']]),bot:[['chamar','Chamar'],['esperar','Ficar parado']],legs:E=>({lam:E.conn==='fora'?'guarda a conexão':'abre toda vez',db:'atende'}),
+ acao:{chamar(E,X){const frio=!X.q;X.q=1;const nova=E.conn==='dentro'||!X.on;X.on=E.conn==='fora'?1:0;X.c=(X.c||0)+(nova?1:0);const ms=(frio?600:5)+(nova?80:0)+10;
+   return {v:[['cli>lam>db>lam>cli',frio?'mal':'neutro','bom']],dur:3.3,topo:`${ms} ms`,placar:{est:frio?'Frio':'Quente',ms:`${ms} ms`,con:X.c},ganha:frio?'a':nova?'':'b'}},
+  esperar(E,X){const q=X.q;X.q=0;X.on=0;return {v:[],dur:.8,topo:'Ambiente encerrado',placar:{est:'Nenhum'},ganha:q?'c':''}}},
+ metas:[['a','Chame a função pela primeira vez.','Cold start: a AWS criou o ambiente e carregou o seu código.'],['b','Crie a conexão fora do handler e chame até ela ser reaproveitada.','O ambiente continuou quente, e o que está fora do handler sobrevive.'],['c','Fique parado um tempo.','A AWS encerra o ambiente. A próxima chamada começa fria de novo.']]},
+{t:'500 chamadas no mesmo segundo',p:'Cada ambiente da Lambda atende uma chamada por vez. O Postgres aceita 100 conexões.',q:'O que acontece?',ilhas:['cli','lam','db'],rotas:['cli>lam','lam>db'],vai:['cli>lam>db','mal'],legs:{lam:'500 ambientes',db:'100 conexões'},mal:['db'],
+ ops:[['A Lambda põe as chamadas em fila','Numa chamada direta, ela abre mais ambientes até o limite da conta. Não espera.'],['O banco recusa a maioria','Isso. São 500 ambientes, cada um com a sua conexão. A Lambda escala, o banco não.'],['Um ambiente atende todas','Seria assim num servidor Node. Na Lambda comum, cada ambiente cuida de uma por vez.']]},
+{t:'Proteja o banco e o cliente',ilhas:['cli','lam','px','db'],rotas:E=>E.proxy?['cli>lam','lam>px','px>db']:['cli>lam','lam>db'],apaga:E=>({px:E.proxy?1:.35}),nota:'Escolha a carga e o tamanho do trabalho.',
+ ctl:M=>msEsc(M,'carga','Chamadas juntas',[['1','1'],['500','500']])+msEsc(M,'tar','O trabalho leva',[['curta','50 ms'],['longa','2 minutos']])+M.chave('proxy','RDS Proxy na frente do banco'),bot:[['mandar','Mandar']],legs:E=>({lam:E.carga==='1'?'1 ambiente':'500 ambientes',px:E.proxy?'divide conexões':'desligado',db:'100 conexões'}),
+ acao:{mandar(E){const m=E.carga==='500',n=m?8:1,via=E.proxy?'cli>lam>px>db':'cli>lam>db';
+  if(E.tar==='longa')return {v:[['cli>lam>cli','neutro','mal']],topo:'Tempo esgotado',mal:['lam'],nota:'O API Gateway desistiu antes, perto dos 30 segundos. Trabalho longo vai para uma fila, e a resposta sai na hora.',ganha:'f'};
+  if(m&&!E.proxy)return {v:[[via,'mal','mal',0,n]],dur:3.2,topo:'400 erros',mal:['db'],nota:'100 conseguiram conexão. As outras 400 receberam "too many connections".',ganha:'d'};
+  return {v:[[via,'bom','bom',0,n]],dur:m?4:3,topo:'Todas atendidas',nota:m?'O proxy usa poucas conexões e reveza entre as 500 chamadas.':'Uma chamada, uma conexão. Tudo tranquilo.',ganha:m?'e':''}}},
+ metas:[['d','Mande 500 juntas, sem o proxy.','Quem escala sem limite derruba quem não escala.'],['e','Ligue o RDS Proxy e mande de novo.','Ele segura as conexões e divide entre todos.'],['f','Mande um trabalho de 2 minutos.','O cliente não espera tanto. Responda "recebi" e processe depois.']]}],
+nomes:[['Lambda','Uma função que roda quando chamam. Você paga pelo tempo de execução.'],['API Gateway','Recebe o HTTP e chama a função com um evento.'],['Cold start','A primeira chamada de um ambiente novo. Pacote pequeno ajuda.'],['Handler','A função que a AWS chama. O que fica fora dela é reaproveitado.'],['Limites','A Lambda vai até 15 minutos, mas o API Gateway desiste bem antes.']],
+cod:{f:'handler.js',intro:'Uma Lambda atrás do API Gateway. Ela lê o corpo, que chega como texto, e devolve status e corpo, também em texto.',
+js:`export const handler = async (evento) => {
+  const pedido = JSON.parse(evento.body);
+  if (!pedido.id) {
+    return { statusCode: 400, body: "falta id" };
+  }
+  const corpo = JSON.stringify({ ok: true });
+  return { statusCode: 200, body: corpo };
+};`,ask:[['Ler o corpo','JSON.parse(evento.body)',1],['Falta o id?','!pedido.id',2],['Virar texto','JSON.stringify({ ok: true })',5]],
+L:{py:{n:'Python',f:'handler.py',c:`import json
+
+def handler(evento, contexto):
+    pedido = {0}
+    if {1}:
+        return {"statusCode": 400, "body": "falta id"}
+    corpo = {2}
+    return {"statusCode": 200, "body": corpo}`,g:[
+ [['JSON.parse(evento.body)','Em Python o módulo é json, e o evento é um dict.'],['json.loads(evento["body"])',1,'O s é de string: lê a partir de um texto.'],['json.load(evento["body"])','Sem o s, ele espera um arquivo aberto.']],
+ [['!pedido.id','Python nega com not, e dict não aceita ponto.'],['pedido["id"] is None','Se a chave falta, dá KeyError antes de comparar.'],['not pedido.get("id")',1,'get devolve None quando falta, sem erro.']],
+ [['json.dumps({"ok": True})',1,'dumps vira texto. E True, em Python, tem maiúscula.'],['json.stringify({"ok": True})','stringify é do JavaScript.'],['str({"ok": True})','Daria aspas simples e True com maiúscula, que não é JSON.']]],end:'Crie o cliente do banco fora do handler, no topo do arquivo. Ele é reaproveitado enquanto o ambiente estiver quente.'},
+java:{n:'Java',f:'Handler.java',c:`Resposta handleRequest(Evento evento, ObjectMapper json) throws Exception {
+  Pedido pedido = {0};
+  if ({1}) {
+    return new Resposta(400, "falta id");
+  }
+  String corpo = {2};
+  return new Resposta(200, corpo);
+}`,g:[
+ [['json.readValue(evento.body(), Pedido.class)',1,'O Jackson precisa saber em qual classe montar.'],['JSON.parse(evento.body())','JSON.parse é do JavaScript.'],['(Pedido) evento.body()','Um cast não transforma texto em objeto.']],
+ [['!pedido.id()','Em Java, ! só funciona com boolean.'],['pedido.id() == null',1,'O Jackson deixa null no campo que não veio.'],['pedido.id() === undefined','Java só tem null, e não tem ===.']],
+ [['Map.of("ok", true).toString()','Daria {ok=true}, que não é JSON.'],['json.stringify(Map.of("ok", true))','stringify é do JavaScript.'],['json.writeValueAsString(Map.of("ok", true))',1,'O caminho contrário do readValue.']]],end:'Java costuma ter o cold start mais longo dos três. O SnapStart da AWS guarda a função já iniciada para reduzir isso.'},
+go:{n:'Go',f:'main.go',c:`func handler(evento Evento) (Resposta, error) {
+	var pedido Pedido
+	if err := {0}; err != nil {
+		return Resposta{400, "corpo inválido"}, nil
+	}
+	if {1} {
+		return Resposta{400, "falta id"}, nil
+	}
+	corpo, err := {2}
+	return Resposta{200, string(corpo)}, err
+}`,g:[
+ [['json.Unmarshal(evento.Body, pedido)','Falta converter para bytes, e sem o & ele não consegue preencher o pedido.'],['json.Unmarshal([]byte(evento.Body), &pedido)',1,'O & entrega o endereço, para o Unmarshal preencher a sua variável.'],['json.parse(evento.Body)','parse não existe no pacote json de Go.']],
+ [['pedido.ID == nil','string em Go nunca é nil.'],['!pedido.ID','Em Go, ! só funciona com bool.'],['pedido.ID == ""',1,'Campo que não veio fica com o valor zero do tipo. O da string é "".']],
+ [['json.Marshal(map[string]bool{"ok": true})',1,'Devolve bytes e um erro. Por isso o string(corpo) depois.'],['json.stringify(map[string]bool{"ok": true})','stringify é do JavaScript.'],['fmt.Sprint(map[string]bool{"ok": true})','Daria map[ok:true], que não é JSON.']]],end:'Go gera um executável único, e o cold start costuma ser curto.'}}}});
+
+const missaoDynamo=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você escolheu o banco pela pergunta, viu um Scan sair caro, espalhou uma partição quente e agrupou por chave em',
+ini:{bd:'dyn',per:'cli',pk:'status'},
+ilhas:{app:[.14,.62,'~App'],dyn:[.5,.36,'Dynamo','#4f7cff'],pg:[.8,.64,'Postgres','#7ee0c3'],p1:[.48,.34,'Partição 1'],p2:[.76,.52,'Partição 2'],p3:[.48,.8,'Partição 3']},
+cenas:[
+{t:'Dois pedidos para o mesmo time',p:'O carrinho precisa responder em milissegundos para milhões de pessoas. O financeiro quer relatórios novos toda semana.',q:'Qual banco você usaria?',ilhas:['app','dyn','pg'],rotas:['app>dyn','app>pg'],vai:['app>dyn>app','neutro','bom'],legs:{dyn:'busca por chave',pg:'pergunta livre'},
+ ops:[['DynamoDB para os dois','O carrinho adora. O relatório vai sofrer, porque não existe JOIN.'],['Um para cada problema','É a ideia desta missão. Primeiro veja as perguntas, depois escolha.'],['Postgres para os dois','Funciona bem até bastante gente. É um bom começo quando você ainda não sabe as perguntas.']]},
+{t:'Faça as perguntas aos dois',ilhas:['app','dyn','pg'],rotas:['app>dyn','app>pg'],placar:[['lid','itens lidos'],['ms','tempo']],nota:'São 10 milhões de pedidos em cada banco. A chave no Dynamo é o cliente.',
+ ctl:M=>msEsc(M,'bd','Banco',[['dyn','DynamoDB'],['pg','Postgres']])+msEsc(M,'per','Pergunta',[['cli','Pedidos do cliente 42'],['prod','Vendas por produto']]),bot:[['perg','Perguntar']],legs:()=>({dyn:'chave: cliente',pg:'tabelas e JOIN'}),
+ acao:{perg(E){const d=E.bd==='dyn',via=`app>${E.bd}>app`;
+  if(E.per==='cli')return {v:[[via,'neutro','bom']],topo:'Rápido',placar:{lid:'20',ms:d?'5 ms':'3 ms'},nota:d?'Foi direto à partição do cliente 42. Com 10 bilhões de itens, levaria o mesmo tempo.':'O índice por cliente resolveu.',ganha:d?'a':''};
+  return d?{v:[[via,'mal','mal',0,12]],dur:3.4,topo:'Scan',mal:['dyn'],placar:{lid:'10 milhões',ms:'minutos'},nota:'Sem a chave, ele leu a tabela inteira. E cobra por cada leitura.',ganha:'b'}:{v:[[via,'neutro','bom',0,3]],dur:2.4,topo:'Um JOIN',placar:{lid:'10 milhões',ms:'4 s'},nota:'Também leu bastante, mas bastou escrever a consulta. Dá para rodar numa réplica.',ganha:'c'}}},
+ metas:[['a','No DynamoDB, peça os pedidos do cliente 42.','Com a chave na mão, ele é rápido em qualquer tamanho.'],['b','No DynamoDB, peça vendas por produto.','A tabela não foi desenhada para essa pergunta.'],['c','Faça a mesma pergunta ao Postgres.','Ele aceita perguntas que você ainda não conhecia.']]},
+{t:'O Dynamo ficou lento na promoção',p:'Os pedidos foram gravados com a chave de partição status. Quase tudo é "aberto".',q:'O que está errado?',ilhas:['app','p1','p2','p3'],rotas:['app>p1','app>p2','app>p3'],vai:['app>p1','mal'],legs:{p1:'aberto',p2:'pago',p3:'cancelado'},mal:['p1'],
+ ops:[['Faltou contratar mais capacidade','Capacidade extra não ajuda se tudo cai na mesma partição.'],['Uma partição recebe quase tudo','Isso. A chave decide onde o item mora, e só existem três valores.'],['O Dynamo não serve para promoção','Serve muito bem, desde que a chave espalhe os itens.']]},
+{t:'Espalhe os pedidos',ilhas:['app','p1','p2','p3'],rotas:['app>p1','app>p2','app>p3'],placar:[['a','partição 1'],['b','partição 2'],['c','partição 3']],nota:'Cada partição aguenta 1.000 gravações por segundo.',
+ ctl:M=>msEsc(M,'pk','Chave de partição',[['status','status'],['data','data de hoje'],['cli','cliente']]),bot:[['gravar','3.000 pedidos por segundo']],legs:E=>E.pk==='status'?{p1:'aberto',p2:'pago',p3:'cancelado'}:E.pk==='data'?{p1:'hoje',p2:'ontem',p3:'anteontem'}:{p1:'parte dos clientes',p2:'outra parte',p3:'outra parte'},
+ acao:{gravar(E){if(E.pk==='cli')return {v:[['app>p1','bom','bom',0,4],['app>p2','bom','bom',.05,4],['app>p3','bom','bom',.1,4]],dur:2.2,topo:'Tudo gravado',placar:{a:'1.010',b:'980',c:'1.010'},nota:'Milhares de clientes diferentes, espalhados quase por igual. Na vida real, haveria mais partições.',ganha:'f'};
+  const h=E.pk==='data';return {v:[['app>p1','mal','mal',0,11]],dur:2.6,topo:'Gravações recusadas',mal:['p1'],placar:h?{a:'3.000',b:'0',c:'0'}:{a:'2.900',b:'80',c:'20'},nota:h?'Hoje, todos os pedidos têm a data de hoje.':'A partição "aberto" passou do limite, com as outras quase vazias.',ganha:h?'e':'d'}}},
+ metas:[['d','Com status, mande os pedidos.','Poucos valores, uma partição quente.'],['e','Troque para a data de hoje.','Parece variado, mas no dia é um valor só.'],['f','Troque para o cliente.','Muitos valores, e acesso espalhado. É também como você vai buscar.']]}],
+nomes:[['Partition key','Decide em qual partição o item mora. Escolha uma com muitos valores.'],['Sort key','Ordena os itens dentro da partição. Boa para data.'],['Query e Scan','Query usa a chave e lê pouco. Scan lê tudo.'],['GSI','Um índice secundário: a mesma tabela com outra chave, para outra pergunta.'],['ACID e JOIN','O forte do Postgres: juntar tabelas e mudar de pergunta sem redesenhar.']],
+cod:{f:'particao.js',intro:'Como a chave vira uma partição: soma o código das letras e pega o resto da divisão. A mesma chave cai sempre no mesmo lugar.',
+js:`function particao(chave, total) {
+  let soma = 0;
+  for (const letra of chave) {
+    soma += letra.charCodeAt(0);
+  }
+  return soma % total;
+}`,ask:[['Passar por cada letra','for (const letra of chave)',2],['Somar o código da letra','soma += letra.charCodeAt(0)',3],['Escolher a partição','soma % total',5]],
+L:{py:{n:'Python',f:'particao.py',c:`def particao(chave, total):
+    soma = 0
+    {0}:
+        {1}
+    return {2}`,g:[
+ [['for letra in chave',1,'Um texto em Python já pode ser percorrido letra a letra.'],['for letra of chave','Python usa in.'],['for letra in len(chave)','len dá um número, e número não se percorre.']],
+ [['soma += letra','Não dá para somar número com texto. Em Python isso é TypeError.'],['soma += ord(letra)',1,'ord dá o código da letra. O contrário é chr.'],['soma += letra.charCodeAt(0)','charCodeAt é do JavaScript.']],
+ [['soma / total','Dá a divisão, com vírgula. Você quer o resto.'],['soma // total','Dá a divisão inteira, não o resto.'],['soma % total',1,'Com total 3, o resto é sempre 0, 1 ou 2.']]],end:'Na vida real use um hash de verdade, como hashlib.md5. Não use hash() do Python: em textos, ele muda a cada execução.'},
+java:{n:'Java',f:'Particao.java',c:`int particao(String chave, int total) {
+  int soma = 0;
+  {0} {
+    {1};
+  }
+  return {2};
+}`,g:[
+ [['for (char letra : chave)','String não pode ser percorrida direto.'],['for (char letra : chave.toCharArray())',1,'toCharArray transforma o texto num array de letras.'],['for (char letra of chave)','Java usa dois-pontos no lugar do of.']],
+ [['soma += letra',1,'Em Java, char é um número por baixo. Somar já usa o código.'],['soma += letra.charCodeAt(0)','char é primitivo e não tem métodos.'],['soma += Integer.parseInt(letra)','parseInt lê o texto "7" como 7. Não dá o código da letra, nem aceita char.']],
+ [['Math.mod(soma, total)','Esse método não existe. Quase: é Math.floorMod.'],['soma / total','Dá a divisão, não o resto.'],['soma % total',1,'Com total 3, o resto é sempre 0, 1 ou 2.']]],end:'Com hashCode() no lugar da soma, use Math.floorMod: o hashCode pode ser negativo, e o % também ficaria.'},
+go:{n:'Go',f:'particao.go',c:`func particao(chave string, total int) int {
+	soma := 0
+	{0} {
+		{1}
+	}
+	return {2}
+}`,g:[
+ [['for letra := range chave','Com um nome só, vem a posição, não a letra.'],['for _, letra := range chave',1,'Cada letra vem como rune, que é o código dela.'],['for letra of chave','of não existe em Go.']],
+ [['soma += letra','letra é rune e soma é int. Go não mistura tipos sozinho.'],['soma += int(letra)',1,'Você converte de propósito. Go nunca converte escondido.'],['soma += ord(letra)','ord é do Python.']],
+ [['soma % total',1,'Com total 3, o resto é sempre 0, 1 ou 2.'],['soma / total','Dá a divisão, não o resto.'],['mod(soma, total)','Go usa o operador %.']]],end:'Na vida real, use um hash pronto, como o pacote hash/fnv.'}}}});
+
+const missaoLogs=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você achou um pedido sumido pelos logs, seguiu uma requisição por três serviços sem vazar dado pessoal e escreveu um log que dá para filtrar em',
+ini:{log:'solto',filtro:'erro',id:false,cpf:true},
+ilhas:{cli:[.14,.64,'~Cliente'],log:[.6,.52,'Logs','#7ee0c3'],a:[.44,.36,'Pedidos'],b:[.8,.46,'Fila'],c:[.62,.82,'Estoque']},
+cenas:[
+{t:'"Meu pedido sumiu"',p:'O cliente manda o número 4812. No log do dia existem 80 mil linhas, e muitas dizem só "erro".',q:'O que mais teria ajudado?',topo:'erro erro erro erro',ilhas:['cli','log'],rotas:['cli>log'],vai:['cli>log','mal'],legs:{log:'80 mil linhas'},mal:['log'],
+ ops:[['Escrever mais logs','Mais linhas de "erro" só aumentam o palheiro.'],['Pôr o número do pedido em cada log','É a ideia desta missão. Com campos, o log vira uma tabela que você consulta.'],['Pedir para o cliente tentar de novo','Pode passar desta vez, mas o motivo continua lá.']]},
+{t:'Ache o pedido 4812',ilhas:['cli','log'],rotas:['cli>log'],placar:[['ach','linhas achadas'],['tem','para entender']],nota:'Escolha como o sistema escreve e o que você procura.',
+ ctl:M=>msEsc(M,'log','O código escreve',[['solto','"erro ao salvar"'],['json','JSON com campos']])+msEsc(M,'filtro','Filtrar por',[['erro','erro'],['ped','pedido 4812']]),bot:[['buscar','Buscar no Logs Insights']],legs:E=>({log:E.log==='json'?'nível, pedido, motivo':'texto solto'}),
+ acao:{buscar(E){const j=E.log==='json',p=E.filtro==='ped';
+  if(!j)return {v:[['cli>log>cli','neutro','mal']],topo:p?'Nada':'Muita coisa',placar:{ach:p?'0':'3.140',tem:'?'},nota:p?'O número do pedido não foi escrito em lugar nenhum.':'3.140 linhas iguais: "erro ao salvar". De quem? Por quê?',ganha:p?'b':'a'};
+  return {v:[['cli>log>cli','neutro','bom']],topo:p?'Achou':'Já dá para agrupar',placar:{ach:p?'4':'3.140',tem:p?'2 min':'10 min'},nota:p?'Recebido, na fila, falhou 3 vezes, DLQ. Motivo: cep nulo, app versão 2.1.':'Agrupando por motivo: 3.100 são "cep nulo".',ganha:p?'c':''}}},
+ metas:[['a','Com texto solto, filtre por erro.','Você sabe que algo falhou, e mais nada.'],['b','Com texto solto, procure o pedido.','O que não foi escrito não dá para achar.'],['c','Troque para JSON e procure o pedido.','Quatro linhas contam a história inteira.']]},
+{t:'O pedido passa por três serviços',p:'Cada um tem o seu log. No Estoque, o erro não diz de qual requisição veio.',q:'Como você junta as pontas?',ilhas:['cli','a','b','c'],rotas:['cli>a','a>b','b>c'],vai:['cli>a>b>c','neutro'],legs:{a:'log 1',b:'log 2',c:'log 3'},
+ ops:[['Comparar os horários','Com muita gente usando, dezenas de requisições têm o mesmo segundo.'],['Passar o mesmo id de um para o outro','Isso. É o correlation id. Um filtro só traz os três logs.'],['Juntar tudo num log só','Junta as linhas, mas elas continuam sem dizer a quem pertencem.']]},
+{t:'Siga a requisição sem vazar dado',ilhas:['cli','a','b','c'],rotas:['cli>a','a>b','b>c'],fita:'Linhas que o filtro trouxe',nota:'Mande uma requisição e veja o que ficou no log.',
+ ctl:M=>M.chave('id','Passar o id adiante')+M.chave('cpf','Escrever o corpo inteiro no log'),bot:[['mandar','Mandar requisição']],legs:E=>({a:E.id?'id 7f3':'sem id',b:E.id?'id 7f3':'sem id',c:E.id?'id 7f3':'sem id'}),
+ acao:{mandar(E){const l=E.id?[['pedidos',true],['fila',true],['estoque',true]]:[['pedidos',true],['fila ?',false],['estoque ?',false]];if(E.cpf)l.push(['CPF no log',false]);
+  return {v:[['cli>a>b>c',E.id?'bom':'neutro']],dur:2.8,topo:E.id?'Caminho completo':'Perdeu o rastro',mal:E.cpf?['a']:[],fita:l,nota:E.cpf?'O log guardou CPF e token. Todo mundo que lê o log agora lê isso também.':E.id?'Três serviços, um filtro, e nenhum dado pessoal.':'Sem dado pessoal, mas sem saber quem é quem.',ganha:(E.id?'':'d')+(E.cpf&&E.id?'e':'')+(E.id&&!E.cpf?'f':'')}}},
+ metas:[['d','Sem passar o id, mande uma requisição.','Depois do primeiro serviço, ninguém sabe de quem é a linha.'],['e','Ligue o id e mande com o corpo inteiro.','Achou tudo, mas o CPF do cliente foi junto para o log.'],['f','Desligue o corpo inteiro e mande.','Escreva só os campos que ajudam a investigar.']]}],
+nomes:[['Log group','Onde cada Lambda escreve. Defina por quanto tempo guardar, senão é para sempre.'],['Log estruturado','JSON com campos, em vez de frases.'],['Logs Insights','A consulta do CloudWatch: filter, sort, stats.'],['Correlation id','O mesmo id em todos os serviços por onde a requisição passa.'],['Dado sensível','Senha, token, CPF e cartão não vão para o log.']],
+cod:{f:'log.js',intro:'Escreve um log em JSON, com horário e campos. Uma linha por evento, para a ferramenta conseguir filtrar.',
+js:`function log(nivel, msg, campos) {
+  const linha = {
+    ...campos,
+    hora: new Date().toISOString(),
+    nivel,
+    msg,
+  };
+  console.log(JSON.stringify(linha));
+}`,ask:[['Copiar os campos','...campos',2],['Hora de agora','new Date().toISOString()',3],['Escrever em JSON','console.log(JSON.stringify(linha))',7]],
+L:{py:{n:'Python',f:'log.py',c:`import json
+from datetime import datetime, timezone
+
+def log(nivel, msg, campos):
+    linha = {
+        {0},
+        "hora": {1},
+        "nivel": nivel,
+        "msg": msg,
+    }
+    {2}`,g:[
+ [['...campos','Python usa asteriscos no lugar dos três pontos.'],['**campos',1,'Dois asteriscos espalham um dict. Um só é para lista.'],['*campos','Um asterisco é para lista. Num dict, são dois.']],
+ [['datetime.now(timezone.utc).isoformat()',1,'Sempre em UTC, para todos os serviços concordarem.'],['new Date().toISOString()','Isto é JavaScript.'],['datetime.now()','É um objeto, sem fuso, e o json não sabe escrever.']],
+ [['print(linha)','Escreve com aspas simples, que não é JSON.'],['console.log(json.dumps(linha))','console é do JavaScript.'],['print(json.dumps(linha))',1,'Na Lambda, o que você imprime vai para o CloudWatch.']]],end:'Existe pronto: o módulo logging com um formato JSON, ou o Powertools for AWS Lambda.'},
+java:{n:'Java',f:'Log.java',c:`void log(String nivel, String msg, Map<String, Object> campos, ObjectMapper json) throws Exception {
+  Map<String, Object> linha = {0};
+  linha.put("hora", {1});
+  linha.put("nivel", nivel);
+  linha.put("msg", msg);
+  {2};
+}`,g:[
+ [['{ ...campos }','Java não tem o operador de espalhar.'],['campos','Seria o mesmo Map, e você mudaria o de quem chamou.'],['new LinkedHashMap<>(campos)',1,'Copia os campos e mantém a ordem.']],
+ [['new Date()','Funciona mal: o formato muda e a classe é antiga.'],['Instant.now().toString()',1,'Instant é sempre UTC, e o texto já sai em ISO.'],['LocalDateTime.now()','Não tem fuso. Cada servidor diria uma hora.']],
+ [['System.out.println(json.writeValueAsString(linha))',1,'Uma linha de JSON por evento.'],['System.out.println(linha)','Escreve {nivel=erro}, com igual. Não é JSON.'],['console.log(linha)','console é do JavaScript.']]],end:'Em projetos, use SLF4J com Logback e um formato JSON. O id da requisição vai no MDC e aparece em todas as linhas.'},
+go:{n:'Go',f:'log.go',c:`func registrar(nivel, msg string, campos map[string]any) {
+	linha := {0}
+	linha["hora"] = {1}
+	linha["nivel"] = nivel
+	linha["msg"] = msg
+	b, _ := json.Marshal(linha)
+	{2}
+}`,g:[
+ [['maps.Clone(campos)',1,'Copia o map, para não mudar o de quem chamou.'],['campos','Map em Go é uma referência. Você mudaria o original.'],['{...campos}','Go não tem o operador de espalhar em map.']],
+ [['time.Now()','Vira texto com o fuso da máquina. Prefira UTC.'],['new Date()','Isto é JavaScript.'],['time.Now().UTC().Format(time.RFC3339)',1,'RFC3339 é o mesmo formato do toISOString.']],
+ [['fmt.Println(b)','Escreve os números dos bytes: [123 34 ...].'],['fmt.Println(string(b))',1,'Marshal devolve bytes, então converta para texto.'],['console.log(string(b))','console é do JavaScript.']]],end:'A linguagem já traz isso: log/slog com slog.NewJSONHandler.'}}}});
 /* ---------- missão: load balancer ---------- */
 const MS_COD_BALANCEADOR={f:'rodizio.js',intro:'É o rodízio que o balanceador faz: separa as máquinas vivas e manda uma visita para cada, em ordem.',
 js:`let vez = 0;

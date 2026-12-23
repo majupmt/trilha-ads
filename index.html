@@ -708,6 +708,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;curso
 .m-placar b{display:block;font:600 26px/1.2 Geist,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .m-par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:8px 12px;font-weight:500}
 .m-par small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.m-dois{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.m-placar b{font-size:21px;white-space:nowrap}}
 .m-fim{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 .m-pick{max-width:420px;margin-bottom:18px}
 details{margin:0 0 14px;border-top:1px solid var(--line)}
@@ -2976,7 +2978,10 @@ const MISSOES=[
 {id:'cache',t:'Cache: rápido, mas com prazo de validade',min:5,xp:30,chamada:'A promoção começou e a loja parou',texto:'Dê um palpite, mexa no mapa até salvar o banco e escreva o cache em Python, Java ou Go.',jogar:missaoCache},
 {id:'filas',t:'Filas, retentativas e dead-letter queue',min:5,xp:30,chamada:'O serviço de notas caiu e ninguém consegue comprar',texto:'Salve as vendas com uma fila, cuide do pedido que falha sempre e escreva o consumidor em Python, Java ou Go.',jogar:missaoFilas},
 {id:'balanceador',t:'EC2, Auto Scaling e Load Balancer',min:5,xp:30,chamada:'A única máquina caiu no dia da matrícula',texto:'Derrube máquinas sem o aluno perceber, faça a conta crescer e encolher sozinha e escreva o rodízio em Python, Java ou Go.',jogar:missaoBalanceador},
-{id:'comunicacao',t:'Comunicação entre serviços: síncrona ou assíncrona',min:5,xp:30,chamada:'O e-mail ficou lento e o checkout parou',texto:'Decida quem espera por quem, segure um serviço que oscila e escreva o retry em Python, Java ou Go.',jogar:missaoComunicacao}];
+{id:'comunicacao',t:'Comunicação entre serviços: síncrona ou assíncrona',min:5,xp:30,chamada:'O e-mail ficou lento e o checkout parou',texto:'Decida quem espera por quem, segure um serviço que oscila e escreva o retry em Python, Java ou Go.',jogar:missaoComunicacao},
+{id:'idempotencia',t:'Idempotência em APIs e webhooks',min:5,xp:30,chamada:'O mesmo pagamento deu pontos duas vezes',texto:'Receba o aviso repetido sem repetir o efeito, vença dois ao mesmo tempo e escreva a cobrança em Python, Java ou Go.',jogar:missaoIdempotencia},
+{id:'explain',t:'Plano de execução de consultas SQL',min:5,xp:30,chamada:'A tela de pedidos ficou lenta',texto:'Veja o caminho que o banco escolhe, conserte uma previsão errada e escreva um índice em Python, Java ou Go.',jogar:missaoExplain},
+{id:'iam',t:'Princípio do menor privilégio',min:5,xp:30,chamada:'A credencial da função foi parar na internet',texto:'Encolha o estrago, monte regras de Allow e Deny e escreva a decisão em Python, Java ou Go.',jogar:missaoIam}];
 const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
 const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
 const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
@@ -3486,6 +3491,110 @@ passos:[
  <div class="m-ctl"><div><h2>Quando falha, tentar de novo</h2>${M.escolha('modo','Quando falha, tentar de novo',[['ja','Na mesma hora'],['espera','Esperando mais']])}</div>${M.chave('no','Frete no ar')}${M.chave('cb','Circuit breaker')}</div>
  ${M.metas([['d','Com "Na mesma hora", derrube o frete e ligue de novo.','Ele não levanta: as tentativas acumuladas sufocam o serviço.'],['e','Troque para "Esperando mais" e deixe ele voltar.','Com menos chamadas, ele consegue respirar.'],['f','Ligue o circuit breaker e derrube o frete de novo.','O checkout para de insistir, mostra um frete padrão e testa de vez em quando.']])}`,done:()=>M.fez('def')},
 {h:()=>M.nomes([['Síncrono','Chama e espera a resposta. Use quando a tela depende dela.'],['Assíncrono','Deixa o aviso numa fila ou evento e segue. O resultado chega um pouco depois.'],['Timeout','O máximo que você aceita esperar. Toda chamada de rede precisa de um.'],['Backoff com jitter','Esperar mais a cada tentativa, com um pouco de acaso, para os clientes não voltarem todos juntos.'],['Circuit breaker','Depois de muitas falhas, para de chamar por um tempo e usa um plano B.']]),done:()=>1}]}})}
+/* ---------- missão: EXPLAIN ---------- */
+const MS_COD_EXPLAIN={f:'indice.js',intro:'É um índice feito à mão. Você passa pela lista uma vez e separa os pedidos por cliente. Depois, achar os de um cliente é uma busca direta. O Hash Join começa assim.',
+js:`function indexar(pedidos) {
+  const indice = new Map();
+  for (const p of pedidos) {
+    if (!indice.has(p.cliente)) {
+      indice.set(p.cliente, []);
+    }
+    indice.get(p.cliente).push(p);
+  }
+  return indice;
+}`,
+ask:[['Cliente novo?','!indice.has(p.cliente)',3],['Criar a lista vazia','indice.set(p.cliente, [])',4],['Pôr o pedido na lista','indice.get(p.cliente).push(p)',6]],
+L:{
+py:{n:'Python',f:'indice.py',c:`def indexar(pedidos):
+    indice = {}
+    for p in pedidos:
+        if {0}:
+            {1}
+        {2}
+    return indice`,g:[
+ [['!indice.has(p.cliente)','Python nega com not, e o dict não tem has.'],['p.cliente not in indice',1,'not in é um operador só, e lê quase como português.'],['not indice[p.cliente]','Se o cliente é novo, os colchetes já dão KeyError.']],
+ [['indice[p.cliente] = []',1,'Colchetes para gravar, e [] é a lista vazia, como no JS.'],['indice[p.cliente] = {}','Chaves criam um dict, que não tem append.'],['indice.set(p.cliente, [])','set é do Map do JavaScript.']],
+ [['indice[p.cliente].push(p)','push é do JavaScript.'],['indice[p.cliente] += p','Em lista, += espera outra lista, não um item.'],['indice[p.cliente].append(p)',1,'append põe no fim, como o push.']]],
+ end:'Na prática, use defaultdict(list) do módulo collections. Ele cria a lista vazia sozinho, e o if some.'},
+java:{n:'Java',f:'Indice.java',c:`Map<String, List<Pedido>> indexar(List<Pedido> pedidos) {
+  Map<String, List<Pedido>> indice = new HashMap<>();
+  for (Pedido p : pedidos) {
+    if ({0}) {
+      {1};
+    }
+    {2};
+  }
+  return indice;
+}`,g:[
+ [['!indice.has(p.cliente())','Mesmo conceito, outro nome em Java.'],['!indice.contains(p.cliente())','contains é de Set e List. O Map diz se é chave ou valor.'],['!indice.containsKey(p.cliente())',1,'O Map tem containsKey e containsValue.']],
+ [['indice.put(p.cliente(), new ArrayList<>())',1,'O <> vazio pede para o compilador deduzir o tipo da lista.'],['indice.put(p.cliente(), [])','Java não tem lista literal com colchetes.'],['indice.set(p.cliente(), new ArrayList<>())','O Map de Java grava com put.']],
+ [['indice.get(p.cliente()).push(p)','List não tem push.'],['indice.get(p.cliente()).add(p)',1,'add põe no fim da lista.'],['indice[p.cliente()].add(p)','Colchetes em Java são só para arrays.']]],
+ end:'Na prática, computeIfAbsent(cliente, k -> new ArrayList<>()).add(p) faz o if e o put numa linha.'},
+go:{n:'Go',f:'indice.go',c:`func indexar(pedidos []Pedido) map[string][]Pedido {
+	indice := map[string][]Pedido{}
+	for _, p := range pedidos {
+		if _, tem := indice[p.Cliente]; {0} {
+			{1}
+		}
+		{2}
+	}
+	return indice
+}`,g:[
+ [['!tem',1,'O if de Go pode ter duas partes: primeiro lê o map, depois testa.'],['not tem','Go nega com !, como o JS.'],['tem == nil','tem é bool, e bool não se compara com nil.']],
+ [['indice[p.Cliente] = []','Go precisa do tipo dos itens.'],['indice[p.Cliente] = []Pedido{}',1,'Uma lista vazia de Pedido, com o tipo escrito.'],['indice.set(p.Cliente, []Pedido{})','Map em Go não tem métodos.']],
+ [['indice[p.Cliente].push(p)','Slice em Go não tem métodos.'],['append(indice[p.Cliente], p)','Quase. append devolve a lista nova, e aqui ela se perde. Go nem compila.'],['indice[p.Cliente] = append(indice[p.Cliente], p)',1,'append devolve a lista nova, então você guarda de volta.']]],
+ end:'Em Go dá para apagar o if inteiro: append aceita uma lista que ainda não existe (nil) e cria uma.'}}};
+function missaoExplain(R,ctx){return msJogo(R,ctx,M=>{
+const {E}=M,VERDE='#7ee0c3',CORAL='#ff6b57';
+const G1=[
+ ['Contratar um banco maior','Pode aliviar, mas ele continuaria lendo 2 milhões de linhas para mostrar 20.'],
+ ['Perguntar ao banco como ele faz a busca','É a ideia desta missão. O EXPLAIN mostra o caminho, e aí você sabe o que mudar.'],
+ ['Criar índice em todas as colunas','Cada índice deixa a gravação mais lenta e ocupa disco. Primeiro veja qual falta.']];
+const G2=[
+ ['O servidor está sem memória','Isso apareceria de outro jeito. Aqui o banco errou a previsão antes de começar.'],
+ ['O banco decidiu com informação velha','Isso. Ele escolhe o caminho pelas estatísticas da tabela, e elas não viram os pedidos novos.'],
+ ['O índice quebrou','Índice não perde linhas assim. O problema está na previsão, não na leitura.']];
+let ag=[],t=0,tp=0,U,J;
+const daqui=(s,f)=>ag.push({t:t+s,f});
+/* passo 2: tempos de exemplo, na ordem de grandeza de um Postgres */
+function plano(){if(E.n===100)return {no:'Seq',lidas:100,ms:'0,1 ms'};return E.ind?{no:'Index',lidas:20,ms:'0,1 ms'}:{no:'Seq',lidas:2000000,ms:'812 ms'}}
+function rodar(){if(U.roda)return;const p=plano(),lento=p.lidas>1000;U.roda=1;U.p=null;numeros();
+ if(p.no==='Index')M.barco({p:['q','idx','tab','q'],vira:2,cv:VERDE});
+ else for(let i=0;i<(lento?14:1);i++)daqui(i*.18,()=>M.barco({p:['q','tab','q'],vira:1,c:lento?CORAL:'#fff',cv:lento?CORAL:VERDE}));
+ daqui(lento?3.4:2,()=>{U.roda=0;U.p=p;if(lento)M.ganha('a');else if(p.no==='Index')M.ganha('b');else if(E.ind)M.ganha('c');numeros()})}
+function numeros(){const p=U.p;M.poe('no',p?p.no+' Scan':'...');M.poe('lidas',p?M.n1(p.lidas):'...');M.poe('ms',p?p.ms:'...');rotulos()}
+/* passo 4: est = o que as estatísticas dizem; E.vol = quantas linhas existem de verdade */
+function juntar(){if(J.roda)return;const real=E.vol,hash=J.est>1000,lento=!hash&&real>1000;J.roda=1;J.p=null;num2();
+ const n=lento?22:hash?3:2;for(let i=0;i<n;i++)daqui(i*.15,()=>M.barco({p:['ped','cli','ped'],vira:1,c:lento?CORAL:'#fff',cv:lento?CORAL:VERDE}));
+ daqui(lento?4.2:2.2,()=>{J.roda=0;J.p={no:hash?'Hash Join':'Nested Loop',est:J.est,real,ms:lento?'40 s':real>1000?'0,9 s':'1 ms'};
+  if(real===10)M.ganha('d');else M.ganha(lento?'e':'f');num2()})}
+function num2(){const p=J.p;M.poe('est',p?M.n1(p.est):'...');M.poe('real',p?M.n1(p.real):'...');M.poe('seg',p?p.ms:'...');rotulos()}
+function rotulos(){
+ const p=E.step;
+ if(p===0){M.leg('q','Meus pedidos');M.leg('tab','2 milhões');M.topo('Carregando...');return}
+ if(p===1&&U){M.leg('q','Consulta');M.leg('idx',E.ind?'por cliente e data':'não existe');M.leg('tab',E.n===100?'100 linhas':'2 milhões');M.topo(U.roda?'Rodando':U.p?`${U.p.no} Scan`:'');return}
+ if(p===3&&J){M.leg('ped',E.vol===10?'10 linhas':'400 mil linhas');M.leg('cli','um por pedido');M.topo(J.roda?'Rodando':J.p?J.p.no:'');return}
+ M.leg('q','Consulta');M.leg('idx','aponta');M.leg('tab','guarda');M.leg('ped','400 mil linhas');M.leg('cli','um por pedido');M.topo('')}
+return {cod:MS_COD_EXPLAIN,ini:{g1:-1,g2:-1,ind:false,n:2000000,vol:10},
+resumo:'Você achou por que a tela demorava, viu quando o índice não compensa, corrigiu uma previsão errada do banco e escreveu um índice em',
+ilhas:{q:[.14,.7],idx:[.45,.36],tab:[.8,.6],ped:[.24,.56],cli:[.72,.56]},
+mapa(){const p=E.step;if(p===2||p===3)return M.rota('ped','cli')+M.ilha('ped','Pedidos','#fff','#10262b')+M.ilha('cli','Clientes','#4f7cff','#fff');
+ const i=p>1||(p===1&&E.ind);return M.rota('q','tab',i?.25:.6)+(i?M.rota('q','idx')+M.rota('idx','tab'):'')+M.navio('q')+(p?M.ilha('idx','Índice',VERDE,'#0b2a31',i?1:.35):'')+M.ilha('tab','Pedidos','#fff','#10262b')},
+rotulos,
+entra(p){ag=[];t=tp=0;if(p===1){U={};numeros()}if(p===3){E.vol=10;J={est:10};const b=M.$('[data-seg=vol]');if(b)M.repinta();num2()}},
+mudou(k){if(k==='ind')M.redesenha();rotulos()},
+acao:{rodar,juntar,analisar(){if(J.roda)return;J.est=E.vol;J.p=null;num2();M.topo('Estatísticas em dia')}},
+tick(dt){t+=dt;const ja=ag.filter(x=>x.t<=t);ag=ag.filter(x=>x.t>t);ja.forEach(x=>x.f());
+ if(E.step===0){tp+=dt;if(tp>.3){tp=0;M.barco({p:['q','tab','q'],vira:1,c:CORAL,cv:CORAL})}}},
+passos:[
+{h:()=>`<h1>A tela "Meus pedidos" ficou lenta</h1><p>Ela mostra só os 20 últimos pedidos de um cliente. Mas a loja cresceu, a tabela tem 2 milhões de linhas, e a busca leva quase 1 segundo.</p><h2>O que você faria primeiro?</h2>${M.palpite(G1,'g1')}`,done:()=>E.g1>=0},
+{h:()=>`<h1>Veja o caminho que o banco escolhe</h1>${M.placar([['no','plano'],['lidas','linhas lidas'],['ms','tempo']])}<div class="m-ctl"><button class="btn go" data-ac="rodar">Rodar a consulta</button><div><h2>Tamanho da tabela</h2>${M.escolha('n','Tamanho da tabela',[[100,'100 linhas'],[2000000,'2 milhões']])}</div>${M.chave('ind','Índice por cliente e data')}</div>
+ ${M.metas([['a','Sem índice, rode com 2 milhões de linhas.','Seq Scan: leu a tabela inteira para devolver 20.'],['b','Ligue o índice e rode de novo.','Index Scan: foi direto nas 20 linhas.'],['c','Com o índice ligado, rode com 100 linhas.','O banco ignorou o índice. Em tabela pequena, ler tudo é mais barato.']])}`,done:()=>M.fez('abc')},
+{h:()=>`<h1>O relatório passou de instantâneo a 40 segundos</h1><p>Ninguém mexeu no código. No plano, o banco esperava 10 pedidos, e vieram 400 mil.</p><h2>O que essa diferença conta?</h2>${M.palpite(G2,'g2')}`,done:()=>E.g2>=0},
+{h:()=>`<h1>Conserte a previsão do banco</h1>${M.placar([['est','linhas previstas'],['real','linhas reais'],['seg','tempo']])}
+ <div class="m-ctl"><div class="m-par m-dois"><button class="btn go" data-ac="juntar">Rodar relatório</button><button class="btn" data-ac="analisar">Rodar ANALYZE</button></div><div><h2>Pedidos na tabela</h2>${M.escolha('vol','Pedidos na tabela',[[10,'10'],[400000,'400 mil']])}</div></div>
+ ${M.metas([['d','Rode o relatório com 10 pedidos.','Nested Loop: para cada pedido, busca o cliente. Com 10, é rápido.'],['e','Troque para 400 mil e rode sem o ANALYZE.','O banco ainda acha que são 10, e faz 400 mil buscas, uma por uma.'],['f','Rode o ANALYZE e o relatório de novo.','Com a previsão certa, ele muda para Hash Join e junta tudo de uma vez.']])}`,done:()=>M.fez('def')},
+{h:()=>M.nomes([['EXPLAIN','Mostra o plano sem rodar. Com ANALYZE junto, roda de verdade, então cuidado com UPDATE e DELETE.'],['Seq Scan e Index Scan','Ler a tabela toda, ou ir direto pelo índice. Seq Scan em tabela pequena é normal.'],['Previsto e real','Compare os dois números de linhas. Diferença grande é a melhor pista.'],['ANALYZE','Atualiza as estatísticas. O Postgres faz isso sozinho, mas pode atrasar depois de uma carga grande.'],['Nested Loop e Hash Join','Buscar um por um, ou montar um índice na memória e juntar tudo.']]),done:()=>1}]}})}
 /* ---------- missão: filas ---------- */
 const MS_COD_FILAS={f:'notas.js',intro:'É o consumidor da fila de notas. Ele tira uma mensagem por vez e ignora a que já fez, porque a fila pode entregar repetido.',
 js:`const feitas = new Set();
@@ -3625,6 +3734,223 @@ passos:[
  <div class="m-ctl" style="margin-top:16px"><button class="btn go" data-ac="ruim">Mandar pedido com CPF errado</button><div><h2>Tempo invisível depois de lida</h2>${M.escolha('vis','Tempo invisível',[[1,'1 s'],[4,'4 s']])}</div>${M.chave('dlq','DLQ depois de 3 tentativas')}</div>
  ${M.metas([['d','Mande um pedido errado e veja ele falhar três vezes.','Sem limite, ele volta para sempre.'],['e','Ligue a DLQ e veja o pedido sair da fila.','Ele espera separado, para alguém olhar.'],['f','Deixe o tempo invisível em 1 s e veja uma nota sair em dobro.','A nota leva 2 s. A mensagem reapareceu antes do fim, e outro consumidor pegou.']])}`,done:()=>M.fez('def')},
 {h:()=>M.nomes([['Desacoplar','Quem produz não espera quem consome. Se um cai, o outro continua.'],['Visibility timeout','O tempo que a mensagem lida fica escondida. Tem que ser maior que o trabalho.'],['Dead-letter queue (DLQ)','Para onde vai o que falhou demais. Crie um alarme, senão ninguém olha.'],['Pelo menos uma vez','A fila comum da SQS pode entregar repetido. Por isso o consumidor precisa ser idempotente: fazer duas vezes dá o mesmo resultado que fazer uma.']]),done:()=>1}]}})}
+/* ---------- missão: IAM ---------- */
+const MS_COD_IAM={f:'pode.js',intro:'É a decisão que a AWS toma a cada pedido, em miniatura. A função bate(regra, acao, recurso) já existe e diz se a regra fala deste pedido.',
+js:`function pode(regras, acao, recurso) {
+  const valem = regras.filter((r) => bate(r, acao, recurso));
+  if (valem.some((r) => r.efeito === "Deny")) {
+    return false;
+  }
+  return valem.length > 0;
+}`,
+ask:[['Separar as regras que valem','regras.filter((r) => bate(r, acao, recurso))',1],['Tem algum Deny?','valem.some((r) => r.efeito === "Deny")',2],['Alguma regra liberou?','valem.length > 0',5]],
+L:{
+py:{n:'Python',f:'pode.py',c:`def pode(regras, acao, recurso):
+    valem = {0}
+    if {1}:
+        return False
+    return {2}`,g:[
+ [['regras.filter(r => bate(r, acao, recurso))','Lista em Python não tem filter, e a seta não existe.'],['[r for r in regras if bate(r, acao, recurso)]',1,'A compreensão de lista faz o papel do filter.'],['filter(bate, regras)','filter existe, mas chamaria bate só com a regra, sem a ação e o recurso.']],
+ [['any(r.efeito == "Deny" for r in valem)',1,'any é o some do Python, e para no primeiro que achar.'],['all(r.efeito == "Deny" for r in valem)','all é o every. Um Deny no meio de um Allow passaria batido.'],['valem.some(r.efeito == "Deny")','Lista em Python não tem some.']],
+ [['valem.length > 0','O tamanho vem de uma função, não de uma propriedade.'],['len(valem) > 0',1,'len funciona em lista, texto, dict e set.'],['valem is not None','A lista vazia não é None, então isto liberaria tudo.']]],
+ end:'Sem nenhuma regra, a resposta é False. É o "negado por padrão" do IAM: ninguém precisa escrever o não.'},
+java:{n:'Java',f:'Pode.java',c:`boolean pode(List<Regra> regras, String acao, String recurso) {
+  List<Regra> valem = {0};
+  if ({1}) {
+    return false;
+  }
+  return {2};
+}`,g:[
+ [['regras.filter(r -> bate(r, acao, recurso))','List não tem filter. Antes é preciso abrir um stream.'],['regras.stream().filter(r => bate(r, acao, recurso)).toList()','Quase. A seta de Java é -> e não =>.'],['regras.stream().filter(r -> bate(r, acao, recurso)).toList()',1,'Abre o stream, filtra e junta numa lista de novo.']],
+ [['valem.stream().some(r -> r.efeito().equals("Deny"))','Mesmo conceito, outro nome em Java.'],['valem.stream().anyMatch(r -> r.efeito().equals("Deny"))',1,'anyMatch é o some. E texto em Java se compara com equals.'],['valem.stream().anyMatch(r -> r.efeito() == "Deny")','Compila, mas == compara se é o mesmo objeto. Pode dar false com textos iguais.']],
+ [['!valem.isEmpty()',1,'O mesmo que size() > 0, e mais claro de ler.'],['valem.length > 0','length é de array. List usa size().'],['valem.size > 0','size é método, então precisa de parênteses.']]],
+ end:'Sem nenhuma regra, a resposta é false. É o "negado por padrão" do IAM: ninguém precisa escrever o não.'},
+go:{n:'Go',f:'pode.go',c:`func pode(regras []Regra, acao, recurso string) bool {
+	liberou := false
+	for _, r := range regras {
+		if {0} {
+			continue
+		}
+		if {1} {
+			return false
+		}
+		liberou = true
+	}
+	return {2}
+}`,g:[
+ [['bate(r, acao, recurso)','Isto pularia justamente as regras que valem.'],['!bate(r, acao, recurso)',1,'Em Go é comum trocar o filter por um for que pula o que não serve.'],['not bate(r, acao, recurso)','Go nega com !, como o JS.']],
+ [['r.Efeito === "Deny"','Go não tem ===. O == já exige o mesmo tipo.'],['r.Efeito.equals("Deny")','string em Go não tem métodos.'],['r.Efeito == "Deny"',1,'Em Go, == compara o texto mesmo.']],
+ [['len(regras) > 0','Conta todas as regras, até as que não falam deste pedido.'],['true','Liberaria por padrão, o contrário do IAM.'],['liberou',1,'Só é true se alguma regra que vale passou pelo laço.']]],
+ end:'A variável começa em false e só muda se alguma regra liberar. É o "negado por padrão" do IAM.'}}};
+function missaoIam(R,ctx){return msJogo(R,ctx,M=>{
+const {E}=M,VERDE='#7ee0c3',CORAL='#ff6b57';
+const G1=[
+ ['Trocar a credencial assim que descobrir','Faça isso também. Mas robôs acham credencial exposta em minutos, antes de você.'],
+ ['Ter dado só as permissões que a função usa','É a ideia desta missão. O tamanho do estrago é o tamanho da permissão.'],
+ ['Deixar o repositório privado','Ajuda, mas credencial vaza também por log, print e computador roubado.']];
+const G2=[
+ ['Pode, porque a regra que libera veio primeiro','A ordem das regras não importa no IAM.'],
+ ['Não pode, porque o Deny sempre ganha','Isso. Basta um Deny que fale do pedido, não importa quantos Allow existam.'],
+ ['Depende de qual é mais específica','Em outros sistemas é assim. No IAM, não.']];
+let ag=[],t=0,tp=0,V,D;
+const daqui=(s,f)=>ag.push({t:t+s,f});
+/* passo 2: [permissão, ilha, texto]. A função usa as duas primeiras. */
+const PERM=[['ler','ped','ler'],['env','fila','enviar'],['apg','bkp','apagar']];
+const anota=(x,ok)=>{V.log.push([x,ok]);if(V.log.length>12)V.log.shift();M.pintaFita(V.log)};
+function tenta(quem,lista,fim){V.roda=1;V.quem=quem;rotulos();lista.forEach(([k,ilha,nome],i)=>daqui(i*.5,()=>{const ok=E[k],cor=quem==='ladrao'?CORAL:'#fff';
+  M.barco({p:['fn',ilha,'fn'],vira:1,c:cor,cv:quem==='ladrao'?(ok?CORAL:'#fff'):(ok?VERDE:CORAL)});
+  daqui(1,()=>{anota(ok?nome:`${nome} negado`,quem==='ladrao'?!ok:ok);if(quem==='ladrao'&&ok)V.mal[ilha]=1;rotulos()})}));
+ daqui(lista.length*.5+1.2,()=>{V.roda=0;fim();rotulos()})}
+function rodar(){if(V.roda)return;V.mal={};V.fim='';tenta('funcao',PERM.slice(0,2),()=>{const ok=E.ler&&E.env;V.fim=ok?'Função funcionou':'AccessDenied';if(ok&&!E.apg)M.ganha('b')})}
+function vazar(){if(V.roda)return;V.mal={};V.fim='';tenta('ladrao',PERM,()=>{V.fim=E.apg?'Backups apagados':'Backups a salvo';if(E.ler&&E.env&&E.apg)M.ganha('a');if(!E.apg&&E.ler&&E.env)M.ganha('c')})}
+/* passo 4: Allow de ler e apagar em Pedidos; Deny de apagar em qualquer tabela */
+function testar(){if(D.roda)return;D.roda=1;D.fim='';rotulos();
+ const allow=E.al&&E.rec==='ped',deny=E.dn&&E.acao==='DeleteItem',ok=allow&&!deny;
+ M.barco({p:['fn',E.rec,'fn'],vira:1,cv:ok?VERDE:CORAL});
+ daqui(1.6,()=>{D.roda=0;D.fim=ok?'Permitido':'Negado';const w=M.$('#ms-iam');
+  if(w)w.textContent=ok?'Permitido. Um Allow fala deste pedido, e nenhum Deny.':deny&&allow?'Negado. Um Allow libera, mas o Deny ganha.':deny?'Negado. O Deny fala deste pedido.':'Negado. Nenhuma regra libera este pedido.';
+  if(ok)M.ganha('e');else if(deny&&allow)M.ganha('f');else if(!deny)M.ganha('d');rotulos()})}
+function rotulos(){
+ const p=E.step;M.leg('fn','Função');
+ if(p===0){M.topo('Credencial vazou');M.leg('ped','copiada');M.leg('fila','invadida');M.leg('bkp','apagada');['ped','fila','bkp'].forEach(k=>M.bandeira(k,CORAL));return}
+ if(p===1&&V){M.leg('ped',E.ler?'pode ler':'negado');M.leg('fila',E.env?'pode enviar':'negado');M.leg('bkp',E.apg?'pode apagar':'negado');['ped','fila','bkp'].forEach(k=>M.bandeira(k,V.mal[k]?CORAL:'#fff'));M.topo(V.roda?(V.quem==='ladrao'?'Invasor tentando':'Função rodando'):V.fim);return}
+ if(p===3&&D){M.leg('ped','tabela');M.leg('cli','tabela');M.topo(D.roda?'Conferindo':D.fim);return}
+ M.leg('ped','tabela');M.leg('cli','tabela');M.leg('fila','fila');M.leg('bkp','arquivos');M.topo('')}
+return {cod:MS_COD_IAM,ini:{g1:-1,g2:-1,ler:true,env:true,apg:true,acao:'GetItem',rec:'ped',al:false,dn:false},
+resumo:'Você encolheu o estrago de uma credencial vazada, viu o "negado por padrão" e o Deny ganhando do Allow, e escreveu a decisão em',
+ilhas:{fn:[.14,.62],ped:[.5,.34],fila:[.82,.5],bkp:[.52,.82],cli:[.7,.78]},
+mapa(){const d=E.step===2||E.step===3,I=(k,n,c='#fff')=>M.ilha(k,n,c,'#10262b');
+ return d?M.rota('fn','ped')+M.rota('fn','cli')+M.navio('fn')+I('ped','Pedidos')+I('cli','Clientes'):M.rota('fn','ped')+M.rota('fn','fila')+M.rota('fn','bkp')+M.navio('fn')+I('ped','Pedidos')+I('fila','Fila')+I('bkp','Backups')},
+rotulos,
+entra(p){ag=[];t=tp=0;if(p===1)V={log:[],mal:{},fim:''};if(p===3)D={fim:''};rotulos()},
+mudou(){if(V){V.mal={};V.fim=''}if(D){D.fim='';const w=M.$('#ms-iam');if(w)w.textContent='Monte o pedido e as regras, e teste.'}rotulos()},
+acao:{rodar,vazar,testar},
+tick(dt){t+=dt;const ja=ag.filter(x=>x.t<=t);ag=ag.filter(x=>x.t>t);ja.forEach(x=>x.f());
+ if(E.step===0){tp+=dt;if(tp>.8){tp=0;V=V||{n:0,mal:{},log:[]};V.n=(V.n||0)+1;M.barco({p:['fn',['ped','fila','bkp'][V.n%3],'fn'],vira:1,c:CORAL,cv:CORAL})}}},
+passos:[
+{h:()=>`<h1>A credencial da função foi parar na internet</h1><p>Alguém publicou o arquivo errado. A função só lê pedidos e envia para uma fila, mas tinha permissão para tudo. Em minutos, os backups foram apagados.</p><h2>O que mais teria diminuído o estrago?</h2>${M.palpite(G1,'g1')}`,done:()=>E.g1>=0},
+{h:()=>`<h1>Tire da função o que ela não usa</h1>${M.fita('O que foi tentado')}
+ <div class="m-ctl" style="margin-top:16px"><div class="m-par m-dois"><button class="btn go" data-ac="rodar">Rodar a função</button><button class="btn" data-ac="vazar">Vazar a credencial</button></div>${M.chave('ler','Ler Pedidos')}${M.chave('env','Enviar para a Fila')}${M.chave('apg','Apagar Backups')}</div>
+ ${M.metas([['a','Com tudo liberado, vaze a credencial.','Quem pega a credencial pode tudo o que ela pode.'],['b','Desligue o que sobra e rode a função.','Ela só precisava de duas permissões. Se faltasse uma, viria AccessDenied.'],['c','Vaze de novo, com o mínimo ligado.','O estrago encolheu. Ainda dá para ler pedidos, então troque a credencial.']])}`,done:()=>M.fez('abc')},
+{h:()=>`<h1>Uma regra libera, a outra proíbe</h1><p>A função tem um Allow para apagar pedidos. O time de segurança pôs um Deny para apagar em qualquer tabela.</p><h2>Ela pode apagar um pedido?</h2>${M.palpite(G2,'g2')}`,done:()=>E.g2>=0},
+{h:()=>`<h1>Decida como a AWS decide</h1>
+ <div class="m-ctl"><div><h2>O pedido</h2>${M.escolha('acao','Ação',[['GetItem','Ler'],['DeleteItem','Apagar']])}<div style="height:8px"></div>${M.escolha('rec','Tabela',[['ped','Pedidos'],['cli','Clientes']])}</div><div><h2>As regras</h2>${M.chave('al','Allow: ler e apagar em Pedidos')}${M.chave('dn','Deny: apagar em qualquer tabela')}</div><button class="btn go" data-ac="testar">Testar</button></div><p class="m-say" id="ms-iam" aria-live="polite">Monte o pedido e as regras, e teste.</p>
+ ${M.metas([['d','Teste um pedido que nenhuma regra libera.','No IAM, o que ninguém liberou está negado.'],['e','Ligue o Allow e consiga ler Pedidos.','Agora uma regra fala desta ação e desta tabela.'],['f','Com as duas regras ligadas, tente apagar em Pedidos.','O Deny ganha sempre.']])}`,done:()=>M.fez('def')},
+{h:()=>M.nomes([['Policy','O documento com as regras: Effect (Allow ou Deny), Action e Resource.'],['Menor privilégio','Só as ações e os recursos que o código usa. Evite o "*".'],['Negado por padrão','Sem um Allow, a resposta é não.'],['Deny explícito','Ganha de qualquer Allow.'],['Role','Uma identidade que a função assume. A credencial é temporária e vence sozinha, em vez de uma chave fixa no código.']]),done:()=>1}]}})}
+/* ---------- missão: idempotência ---------- */
+const MS_COD_IDEM={f:'pagar.js',intro:'É uma cobrança que pode ser repetida sem medo. Quem chama manda uma chave, e a mesma chave recebe sempre a mesma resposta.',
+js:`const respostas = new Map();
+
+function pagar(chave, valor) {
+  const antiga = respostas.get(chave);
+  if (antiga !== undefined) {
+    return antiga;
+  }
+  const nova = cobrar(valor);
+  respostas.set(chave, nova);
+  return nova;
+}`,
+ask:[['Buscar a resposta antiga','respostas.get(chave)',3],['Ela existe?','antiga !== undefined',4],['Guardar a nova','respostas.set(chave, nova)',8]],
+L:{
+py:{n:'Python',f:'pagar.py',c:`respostas = {}
+
+def pagar(chave, valor):
+    antiga = {0}
+    if {1}:
+        return antiga
+    nova = cobrar(valor)
+    {2}
+    return nova`,g:[
+ [['respostas[chave]','Com colchetes, chave que não existe dá KeyError, e a primeira cobrança quebraria.'],['respostas.get(chave)',1,'Igual ao get do Map, só que devolve None quando não acha.'],['respostas.find(chave)','find é de texto. O dict não tem.']],
+ [['antiga !== undefined','Python não tem !== nem undefined.'],['antiga is not None',1,'None é o "nada" do Python, e se compara com is.'],['antiga.exists()','Esse método não existe.']],
+ [['respostas.set(chave, nova)','set é do Map do JavaScript.'],['respostas.append(nova)','append é de lista, e a chave se perderia.'],['respostas[chave] = nova',1,'Para gravar, o dict usa colchetes.']]],
+ end:'Este dict some quando o processo reinicia, e cada servidor teria o seu. Em produção, a chave e a resposta ficam no banco, com UNIQUE na chave.'},
+java:{n:'Java',f:'Pagar.java',c:`Map<String, String> respostas = new HashMap<>();
+
+String pagar(String chave, int valor) {
+  String antiga = {0};
+  if ({1}) {
+    return antiga;
+  }
+  String nova = cobrar(valor);
+  {2};
+  return nova;
+}`,g:[
+ [['respostas[chave]','Colchetes em Java são só para arrays.'],['respostas.get(chave)',1,'Mesmo nome do JS. Se não achar, devolve null.'],['respostas.find(chave)','O Map de Java não tem find.']],
+ [['antiga != null',1,'Java só tem null, não undefined.'],['antiga !== null','Java não tem !==. O != já não converte tipos.'],['antiga.isPresent()','isPresent é de Optional. Aqui antiga é um String que pode ser null.']],
+ [['respostas.set(chave, nova)','Em Java, o Map grava com outro verbo.'],['respostas.add(chave, nova)','add é de List e Set.'],['respostas.put(chave, nova)',1,'put grava, ou troca se a chave já existir.']]],
+ end:'Com várias threads, duas chamadas podem passar pelo if juntas. Em produção, quem decide é o banco, com UNIQUE na chave.'},
+go:{n:'Go',f:'pagar.go',c:`var respostas = map[string]string{}
+
+func pagar(chave string, valor int) string {
+	antiga, achou := {0}
+	if {1} {
+		return antiga
+	}
+	nova := cobrar(valor)
+	{2}
+	return nova
+}`,g:[
+ [['respostas.get(chave)','Map em Go não tem métodos.'],['respostas[chave]',1,'Ler um map em Go pode devolver dois valores: o conteúdo e se a chave existia.'],['respostas(chave)','Parênteses chamam função. Map usa colchetes.']],
+ [['antiga != nil','string em Go nunca é nil, então isto não compila.'],['antiga','O if de Go só aceita bool. Não existe valor "verdadeiro" como no JS.'],['achou',1,'O segundo valor já é a resposta, true ou false.']],
+ [['respostas[chave] = nova',1,'Para gravar, colchetes também.'],['respostas.set(chave, nova)','Map em Go não tem métodos.'],['append(respostas, nova)','append é só para slice.']]],
+ end:'Este map não aguenta várias goroutines gravando juntas. Em produção, a chave fica no banco com UNIQUE.'}}};
+function missaoIdempotencia(R,ctx){return msJogo(R,ctx,M=>{
+const {E}=M,VERDE='#7ee0c3',CORAL='#ff6b57';
+const G1=[
+ ['Pedir para o provedor não reenviar','Ele reenvia porque não ouviu a sua resposta. Sem isso, um aviso perdido seria um pagamento perdido.'],
+ ['Guardar o número do aviso e ignorar o repetido','É a ideia desta missão. O mesmo aviso pode chegar dez vezes e só vale uma.'],
+ ['Ignorar avisos com o mesmo horário','Duas pessoas podem pagar no mesmo segundo, e uma delas ficaria sem pontos.']];
+const G2=[
+ ['Um espera o outro terminar','Cada servidor cuida da sua vida. Um não sabe que o outro existe.'],
+ ['Os dois ouvem "não" e dão os pontos','Isso. Entre perguntar e gravar existe um espaço, e o outro passa por ele.'],
+ ['O banco recusa o segundo','Só recusa se você tiver pedido isso a ele. Uma pergunta sozinha não reserva nada.']];
+/* agenda: coisas que acontecem daqui a s segundos */
+let ag=[],t=0,tp=0,P,B;
+const daqui=(s,f)=>ag.push({t:t+s,f});
+/* passo 2: um aviso por vez; vale 10 pontos */
+function aviso(id,vez){
+ M.barco({p:['prov','a','prov'],vira:1,c:vez>1?CORAL:'#fff',cv:VERDE});
+ daqui(1,()=>{const rep=E.guarda&&P.vistos[id];let volta=vez===1&&E.perde;
+  if(rep){P.ign++;if(P.ign>=3)M.ganha('b');if(E.resp==='erro'){volta=true;if(vez>=4)M.ganha('c')}}
+  else{P.pts+=10;if(P.vistos[id])M.ganha('a');else P.pag++;P.vistos[id]=1}
+  numeros();if(volta&&vez<5)daqui(.7,()=>aviso(id,vez+1));else daqui(1.2,()=>aviso(P.id++,1))})}
+function numeros(){M.poe('pag',P.pag);M.poe('pts',P.pts);M.poe('ign',P.ign);rotulos()}
+/* passo 4: dois servidores e um banco */
+const anota=(x,ok)=>{B.log.push([x,ok]);if(B.log.length>12)B.log.shift();M.pintaFita(B.log)};
+const vai=(a,b,c='#fff')=>M.barco({p:[a,b],c});
+function dobro(){if(B.ocupado)return;B.ocupado=1;const n=B.id++,un=E.modo==='unique';vai('prov','a');vai('prov','b');
+ daqui(1.1,()=>{vai('a','db');vai('b','db')});
+ daqui(2.2,()=>{anota(`${n} +10`,true);anota(un?`${n} recusado`:`${n} +10 de novo`,un);M.ganha(un?'e':'d');B.ocupado=0})}
+function cair(){if(B.ocupado)return;B.ocupado=1;const n=B.id++,tx=E.tx;vai('prov','a');daqui(1.1,()=>vai('a','db'));
+ daqui(2.2,()=>{B.caiu=1;anota(tx?`${n} desfeito`:`${n} marcado`,tx);rotulos()});
+ daqui(3.2,()=>vai('prov','b',CORAL));daqui(4.3,()=>vai('b','db'));
+ daqui(5.4,()=>{anota(tx?`${n} +10`:`${n} sem pontos`,tx);M.ganha(tx?'g':'f');B.caiu=B.ocupado=0;rotulos()})}
+function rotulos(){
+ const p=E.step;M.leg('prov','Pagamentos');
+ if(p===0){M.topo('Pontos em dobro');M.leg('a','+10 e +10');return}
+ if(p===1&&P){const x=P.pts-P.pag*10;M.leg('a',E.guarda?'confere o número':'não confere');M.topo(x?`${x} pontos a mais`:'Pontos certos');return}
+ if(p===3&&B){M.leg('a',B.caiu?'caiu':'servidor');M.bandeira('a',B.caiu?CORAL:'#fff');M.leg('b','servidor');M.leg('db',E.modo==='unique'?'UNIQUE':'só guarda');M.topo('');return}
+ M.leg('a','servidor');M.leg('b','servidor');M.leg('db','guarda');M.topo('')}
+return {cod:MS_COD_IDEM,ini:{g1:-1,g2:-1,perde:false,guarda:false,resp:'ok',modo:'select',tx:false},
+resumo:'Você parou os pontos em dobro, venceu dois avisos no mesmo instante, sobreviveu a uma queda no meio do trabalho e escreveu a cobrança em',
+ilhas:{prov:[.14,.62],a:[.47,.36],b:[.47,.8],db:[.82,.56]},
+mapa(){const s=E.step<2;return M.rota('prov','a')+(s?'':M.rota('prov','b')+M.rota('a','db')+M.rota('b','db'))+M.navio('prov')+M.ilha('a',s?'Loja':'A','#fff','#10262b')+(s?'':M.ilha('b','B','#fff','#10262b')+M.ilha('db','Banco',VERDE,'#0b2a31'))},
+rotulos,
+entra(p){ag=[];t=tp=0;if(p===1){P={id:1,vistos:{},pag:0,pts:0,ign:0};numeros();aviso(P.id++,1)}if(p===3)B={id:1,log:[],caiu:0,ocupado:0}},
+mudou(){rotulos()},
+acao:{dobro,cair},
+tick(dt){t+=dt;const ja=ag.filter(x=>x.t<=t);ag=ag.filter(x=>x.t>t);ja.forEach(x=>x.f());
+ if(E.step===0){tp+=dt;if(tp>1.6){tp=0;M.barco({p:['prov','a','prov'],vira:1,c:CORAL,cv:CORAL})}}},
+passos:[
+{h:()=>`<h1>O mesmo pagamento deu pontos duas vezes</h1><p>A loja dá 10 pontos quando o provedor avisa que alguém pagou. A sua resposta demorou, ele achou que o aviso não chegou e mandou de novo.</p><h2>O que você faria?</h2>${M.palpite(G1,'g1')}`,done:()=>E.g1>=0},
+{h:()=>`<h1>Receba o repetido sem pagar em dobro</h1>${M.placar([['pag','pagamentos'],['pts','pontos dados'],['ign','repetidos ignorados']])}<div class="m-ctl">${M.chave('perde','Minha resposta se perde')}${M.chave('guarda','Conferir o número do aviso')}<div><h2>Para o repetido, responder</h2>${M.escolha('resp','Resposta ao repetido',[['ok','200, recebi'],['erro','Erro, já vi']])}</div></div>
+ ${M.metas([['a','Sem conferir, perca a resposta e dê pontos em dobro.','O provedor fez certo. Quem repetiu o efeito foi a loja.'],['b','Ligue a conferência e ignore três repetidos.','O aviso chega de novo, mas o efeito é um só.'],['c','Responda erro ao repetido e veja o provedor insistir.','Para ele, erro quer dizer "tente de novo". Responda 200 ao repetido também.']])}`,done:()=>M.fez('abc')},
+{h:()=>`<h1>Dois avisos iguais no mesmo instante</h1><p>Agora são dois servidores. Cada um recebe uma cópia do aviso e pergunta ao banco: já vi este número?</p><h2>O que acontece?</h2>${M.palpite(G2,'g2')}`,done:()=>E.g2>=0},
+{h:()=>`<h1>Deixe o banco decidir</h1>${M.fita('O que aconteceu com cada aviso')}
+ <div class="m-ctl" style="margin-top:16px"><div class="m-par m-dois"><button class="btn go" data-ac="dobro">Mandar em dobro</button><button class="btn" data-ac="cair">Cair no meio</button></div><div><h2>Antes de dar os pontos</h2>${M.escolha('modo','Como conferir',[['select','Perguntar e gravar'],['unique','Gravar com UNIQUE']])}</div>${M.chave('tx','Número e pontos na mesma transação')}</div>
+ ${M.metas([['d','Com "Perguntar e gravar", mande em dobro.','Os dois perguntaram antes de alguém gravar.'],['e','Com "Gravar com UNIQUE", mande em dobro.','O banco aceita um e recusa o outro, sempre.'],['f','Sem a transação, caia no meio.','O número ficou marcado, os pontos não. O reenvio foi ignorado, e o cliente ficou sem nada.'],['g','Ligue a transação e caia no meio de novo.','Ou grava tudo ou não grava nada. O reenvio resolve.']])}`,done:()=>M.fez('defg')},
+{h:()=>M.nomes([['Idempotência','Fazer duas vezes dá o mesmo resultado que fazer uma.'],['Chave de idempotência','O número que identifica o pedido. Pode ser o id do evento ou o cabeçalho Idempotency-Key.'],['Restrição UNIQUE','O banco recusa o segundo registro igual, mesmo com dois servidores ao mesmo tempo.'],['Mesma transação','O registro do número e o efeito valem juntos ou não valem.']]),done:()=>1}]}})}
 /* missoes: fim */
 function start(data){
   loadState(data);const bvN=bvNovo();applyCourse();

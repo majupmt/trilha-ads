@@ -2995,7 +2995,12 @@ const MISSOES=[
 {id:'fargate',t:'Containers gerenciados e redes privadas',min:5,xp:30,chamada:'Mil tentativas de senha por hora',texto:'Tire o banco da internet, sobreviva à queda de uma zona e escreva o serviço em Python, Java ou Go.',jogar:(R,c)=>missaoFargate(R,c)},
 {id:'segredos',t:'Gestão de segredos',min:5,xp:30,chamada:'A senha do banco foi num commit',texto:'Tire a senha do código, troque sem publicar nada e esconda um segredo em Python, Java ou Go.',jogar:(R,c)=>missaoSegredos(R,c)},
 {id:'observ',t:'Observabilidade: logs, métricas e alertas',min:5,xp:30,chamada:'O painel está verde, e o cliente reclama',texto:'Ache quem a média esconde, escolha o alerta que importa e calcule um percentil em Python, Java ou Go.',jogar:(R,c)=>missaoObserv(R,c)},
-{id:'custo',t:'Custos na nuvem',min:5,xp:30,chamada:'A conta foi de 5 para 120 dólares',texto:'Ache o culpado, crie um aviso, escolha como pagar e some a conta em Python, Java ou Go.',jogar:(R,c)=>missaoCusto(R,c)}];
+{id:'custo',t:'Custos na nuvem',min:5,xp:30,chamada:'A conta foi de 5 para 120 dólares',texto:'Ache o culpado, crie um aviso, escolha como pagar e some a conta em Python, Java ou Go.',jogar:(R,c)=>missaoCusto(R,c)},
+{id:'desenho',t:'Desenho de arquitetura',min:5,xp:30,chamada:'"Faz um sistema de venda de ingressos"',texto:'Deixe os números escolherem o desenho, defenda uma troca e escreva a estimativa em Python, Java ou Go.',jogar:(R,c)=>missaoDesenho(R,c)},
+{id:'outbox',t:'Eventos e outbox pattern',min:5,xp:30,chamada:'O pedido existe, mas ninguém separou',texto:'Veja um evento se perder de dois jeitos, feche a brecha e escreva o carteiro em Python, Java ou Go.',jogar:(R,c)=>missaoOutbox(R,c)},
+{id:'carga',t:'Teste de carga e gargalos',min:5,xp:30,chamada:'A promoção começa sexta',texto:'Derrube o sistema com robôs, conserte o lugar certo e calcule o limite em Python, Java ou Go.',jogar:(R,c)=>missaoCarga(R,c)},
+{id:'postmortem',t:'Postmortem e registro de decisões (ADR)',min:5,xp:30,chamada:'Alguém apagou a tabela errada',texto:'Pergunte até achar a causa, troque promessa por trava e guarde o porquê das decisões. Código em Python, Java ou Go.',jogar:(R,c)=>missaoPostmortem(R,c)},
+{id:'review',t:'Code review e entrega ponta a ponta',min:5,xp:30,chamada:'2.300 linhas e um "aprovado"',texto:'Ache o bug que o PR gigante escondia, entregue em partes e escreva um revisor em Python, Java ou Go.',jogar:(R,c)=>missaoReview(R,c)}];
 const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
 const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
 const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
@@ -4089,6 +4094,325 @@ go:{n:'Go',f:'conta.go',c:`func porServico(itens []Item) map[string]float64 {
  [['new(map[string]float64)','Dá um ponteiro para um map que ainda não existe.'],['{}','Go precisa do tipo das chaves e dos valores.'],['map[string]float64{}',1,'Chave texto, valor com vírgula.']],
  [['total[item.Servico]',1,'Chave que não existe já vale 0. Não precisa de ??.'],['total[item.Servico] ?? 0','Go não tem ??.'],['total.get(item.Servico, 0)','Map em Go não tem métodos.']],
  [['total[item.Servico] := antes + item.Valor',':= só cria variáveis novas.'],['total[item.Servico] = antes + item.Valor',1,'Para gravar num map, = simples.'],['total.set(item.Servico, antes + item.Valor)','Map em Go não tem métodos.']]],end:'Como a chave que falta vale 0, dá para resumir: total[item.Servico] += item.Valor.'}}}});
+/* ---------- missões de Arquitetura e autonomia ---------- */
+const missaoDesenho=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você fez as contas antes de escolher peças, viu um desenho simples ganhar de um complicado, defendeu uma troca e escreveu a estimativa em',
+ini:{vol:'peq',des:'mic',modo:'sync'},
+ilhas:{c:[.14,.62,'~Público'],api:[.42,.38,'API','#4f7cff'],p:[.8,.46,'Pagamento'],f:[.6,.82,'Fila','#7ee0c3'],s:[.72,.6,'Sistema','#7ee0c3']},
+cenas:[
+{t:'"Faz um sistema de venda de ingressos"',p:'Foi só isso que pediram. A reunião é amanhã, e já tem gente falando em Kubernetes.',q:'Por onde você começa?',topo:'Folha em branco',ilhas:['c','s'],rotas:['c>s'],vai:['c>s>c','neutro'],legs:{c:'quantos?',s:'?'},
+ ops:[['Escolhendo as tecnologias','Sem saber o problema, qualquer peça parece boa.'],['Perguntando o que faz e quanto aguenta','É a ideia desta missão. O volume, o prazo e o custo decidem o desenho.'],['Copiando a arquitetura de uma empresa famosa','Ela resolve o problema dela, com o time dela.']]},
+{t:'Deixe os números escolherem',ilhas:['c','s'],rotas:['c>s'],placar:[['req','por segundo'],['usd','por mês'],['tem','para construir']],nota:'O time tem 3 pessoas. Os valores são exemplos.',
+ ctl:M=>msEsc(M,'vol','O evento é',[['peq','Teatro do bairro'],['gra','Show no estádio']])+msEsc(M,'des','O desenho',[['sim','Um app e um banco'],['mei','App, cache e fila'],['mic','12 serviços']]),bot:[['abrir','Abrir as vendas']],legs:E=>({c:E.vol==='peq'?'200 pessoas':'200 mil pessoas',s:{sim:'app e banco',mei:'com cache e fila',mic:'12 serviços'}[E.des]}),
+ acao:{abrir(E){const g=E.vol==='gra',d=E.des,q=g&&d==='sim';return {v:[['c>s',q?'mal':'bom','',0,g?8:2]],dur:2.4,topo:q?'Caiu na abertura':'Vendendo',mal:q?['s']:[],placar:{req:g?'5.000':'2',usd:{sim:'US$ 40',mei:'US$ 400',mic:'US$ 3.000'}[d],tem:{sim:'3 semanas',mei:'2 meses',mic:'1 ano'}[d]},
+  nota:q?'O banco não aguentou todo mundo no mesmo minuto.':d==='mic'?'Aguenta, mas são 12 serviços para 3 pessoas cuidarem.':g?'O cache mostra os lugares, e a fila organiza as compras.':d==='sim'?'Duas vendas por segundo. Sobra máquina.':'Funciona, mas o teatro não precisava disso.',ganha:g?(d==='sim'?'c':d==='mei'?'d':''):d==='mic'?'a':d==='sim'?'b':''}}},
+ metas:[['a','Teatro com 12 microsserviços.','Um ano de obra para 2 vendas por segundo.'],['b','Teatro com um app e um banco.','Simples não é amador. É do tamanho do problema.'],['c','Show no estádio com o mesmo desenho simples.','O mesmo desenho, outro número, outro resultado.'],['d','Show no estádio com cache e fila.','Cada peça entrou por causa de um número.']]},
+{t:'"Por que você pôs uma fila aí?"',p:'Na apresentação, a pessoa mais experiente da sala aponta para o seu desenho.',q:'Qual resposta defende melhor?',ilhas:['c','api','f'],rotas:['c>api','api>f'],vai:['c>api>f','neutro'],legs:{api:'recebe',f:'por quê?'},
+ ops:[['"Porque é boa prática"','Boa prática para quem? A pergunta continua no ar.'],['"Ganho isto, perco aquilo, e descartei tal opção"','Isso. Toda escolha é uma troca, e você mostrou que sabe qual fez.'],['"É o único jeito"','Quase nunca é. A sala vai achar outro em um minuto.']]},
+{t:'Mostre os dois lados da troca',ilhas:['c','api','p','f'],rotas:E=>E.modo==='sync'?['c>api','api>p']:['c>api','api>f','f>p'],apaga:E=>({f:E.modo==='fila'?1:.3}),fita:'O que o cliente recebeu',nota:'O pagamento é de outra empresa, e às vezes cai.',
+ ctl:M=>msEsc(M,'modo','A compra passa',[['sync','Direto'],['fila','Pela fila']]),bot:[['ok','Comprar'],['cai','Comprar com pagamento fora']],legs:E=>({api:E.modo==='sync'?'espera':'só anota',p:'outra empresa',f:E.modo==='fila'?'guarda':''}),
+ acao:{ok:E=>E.modo==='sync'?{v:[['c>api>p>api>c','bom']],dur:3,topo:'Confirmado na hora',fita:[['ingresso em 2 s',true]],nota:'O cliente esperou 2 segundos e saiu com a resposta final.',ganha:'e'}:{v:[['c>api>c','bom'],['api>f>p','neutro','',1]],dur:3.4,topo:'Pedido recebido',fita:[['resposta por e-mail',true]],nota:'Resposta imediata, mas é "estamos processando". O ingresso vem depois, e a tela precisa explicar.',ganha:'g'},
+  cai:E=>E.modo==='sync'?{v:[['c>api>p','mal','mal']],dur:2.4,topo:'Compra perdida',mal:['p'],fita:[['erro',false]],nota:'O pagamento caiu, e a venda caiu junto.',ganha:'f'}:{v:[['c>api>f','bom'],['f>p','bom','',2]],dur:3.8,topo:'Pago depois',fita:[['guardado e pago',true]],nota:'A fila segurou e tentou de novo quando o pagamento voltou.',ganha:'h'}},
+ metas:[['e','Direto, faça uma compra.','Este é o ganho do caminho direto.'],['f','Direto, com o pagamento fora.','E este é o preço dele.'],['g','Pela fila, faça uma compra.','A fila também tem preço: a resposta final demora.'],['h','Pela fila, com o pagamento fora.','Agora você sabe defender os dois.']]}],
+nomes:[['Requisito funcional','O que o sistema faz.'],['Requisito não funcional','Quanto aguenta, quão rápido, quanto pode custar.'],['Trade-off','O que você ganha e o que paga por isso.'],['C4','Um jeito de desenhar do geral ao detalhe: contexto, containers, componentes e código.'],['Ponto de quebra','O que cai primeiro se o volume crescer dez vezes.']],
+cod:{f:'estimativa.js',intro:'A conta de guardanapo que abre toda conversa de arquitetura: quantas requisições por segundo no pico.',
+js:`function porSegundo(pessoas, acoes, pico) {
+  const porDia = pessoas * acoes;
+  const media = porDia / 86400;
+  return Math.ceil(media * pico);
+}`,ask:[['Total do dia','pessoas * acoes',1],['Média por segundo','porDia / 86400',2],['Pico, para cima','Math.ceil(media * pico)',3]],
+L:{py:{n:'Python',f:'estimativa.py',c:`import math
+
+def por_segundo(pessoas, acoes, pico):
+    por_dia = {0}
+    media = {1}
+    return {2}`,g:[
+ [['pessoas ** acoes','** é potência, igual no JS.'],['pessoas * acoes',1,'Igual ao JS.'],['pessoas x acoes','A multiplicação é o asterisco.']],
+ [['por_dia // 86400','// corta a sobra. Meia requisição por segundo viraria 0.'],['por_dia / 86400',1,'A / do Python sempre guarda a vírgula. Um dia tem 86.400 segundos.'],['por_dia % 86400','% dá o resto da divisão.']],
+ [['math.ceil(media * pico)',1,'Arredonda para cima e devolve um inteiro.'],['Math.ceil(media * pico)','Em Python, o módulo é minúsculo.'],['int(media * pico)','int corta para baixo. Faltaria capacidade.']]],end:'Em Python dá para escrever 86_400, com o separador, e fica mais fácil de ler. No JS também.'},
+java:{n:'Java',f:'Estimativa.java',c:`long porSegundo(int pessoas, int acoes, int pico) {
+  long porDia = {0};
+  double media = {1};
+  return {2};
+}`,g:[
+ [['pessoas * acoes','int vezes int dá int. Acima de 2 bilhões, a conta estoura e fica negativa.'],['(long) pessoas * acoes',1,'Um lado long já faz a conta toda em long.'],['(long) (pessoas * acoes)','Converte tarde demais: já estourou dentro dos parênteses.']],
+ [['porDia / 86400','Inteiro por inteiro corta a sobra.'],['porDia // 86400','Em Java, // começa um comentário.'],['porDia / 86400.0',1,'O .0 mantém a vírgula.']],
+ [['(long) Math.ceil(media * pico)',1,'Math.ceil devolve double, e o cast leva para long.'],['Math.ceil(media * pico)','É double, e não cabe em long sem cast.'],['Math.round(media * pico)','Pode arredondar para baixo.']]],end:'No JS, números inteiros são seguros até 9 quatrilhões. Em Java, o int para em 2 bilhões, e em silêncio.'},
+go:{n:'Go',f:'estimativa.go',c:`func porSegundo(pessoas, acoes, pico int) int {
+	porDia := {0}
+	media := {1}
+	return {2}
+}`,g:[
+ [['pessoas * acoes',1,'Em máquinas de 64 bits, o int de Go é grande o bastante.'],['pessoas ** acoes','Go não tem **.'],['pessoas.times(acoes)','Número em Go não tem esse método.']],
+ [['porDia / 86400','Inteiro por inteiro corta a sobra.'],['porDia / 86400.0','Go recusa: a variável é int e não vira float sozinha.'],['float64(porDia) / 86400',1,'Converte a variável. O 86400 escrito direto se adapta.']],
+ [['int(media * pico)','media é float64 e pico é int. Go não mistura.'],['int(math.Ceil(media * float64(pico)))',1,'Cada conversão fica à vista.'],['math.Ceil(media * pico)','Faltou converter o pico e o resultado.']]],end:'Go é o mais chato dos quatro com tipos de número, e por isso o que menos surpreende.'}}}});
+
+const missaoOutbox=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você viu um evento se perder de dois jeitos, salvou os dois casos com a outbox, tratou a repetição e escreveu o carteiro em',
+ini:{ord:'dep',idem:false,limpa:false},
+ilhas:{api:[.14,.62,'~Loja'],db:[.44,.38,'Banco','#4f7cff'],ev:[.8,.5,'Estoque','#7ee0c3'],rel:[.54,.8,'Carteiro']},
+cenas:[
+{t:'O pedido existe, mas ninguém separou',p:'O banco tem o pedido 81. O estoque nunca ficou sabendo. O servidor reiniciou bem naquele segundo.',q:'O que aconteceu?',topo:'Pedido 81 parado',ilhas:['api','db','ev'],rotas:['api>db','api>ev'],vai:['api>db','bom'],legs:{db:'pedido 81',ev:'não sabe'},mal:['ev'],
+ ops:[['O banco perdeu o dado','O pedido está lá. O que faltou foi o aviso.'],['Gravou, mas caiu antes de avisar','Isso. São duas operações, e dá para cair no meio.'],['O estoque ignorou o aviso','Não havia aviso. Ele nunca saiu.']]},
+{t:'Feche a brecha',ilhas:['api','db','ev','rel'],rotas:E=>E.ord==='out'?['api>db','db>rel','rel>ev']:['api>db','api>ev'],apaga:E=>({rel:E.ord==='out'?1:.3}),fita:'Banco e estoque',nota:'Escolha a ordem e faça a loja cair no meio.',
+ ctl:M=>msEsc(M,'ord','A loja',[['dep','Grava e avisa'],['ant','Avisa e grava'],['out','Usa a outbox']]),bot:[['ok','Vender'],['cai','Cair no meio']],legs:E=>({db:E.ord==='out'?'pedido e aviso':'pedido',ev:'separa',rel:E.ord==='out'?'lê os avisos':''}),
+ acao:{ok:E=>({v:E.ord==='out'?[['api>db','bom'],['db>rel>ev','bom','',1.2]]:E.ord==='dep'?[['api>db','bom'],['api>ev','bom','',.9]]:[['api>ev','bom'],['api>db','bom','',.9]],dur:3.2,topo:'Tudo certo',fita:[['iguais',true]],nota:'Sem queda, os três jeitos funcionam. Por isso o erro passa nos testes.'}),
+  cai:E=>E.ord==='dep'?{v:[['api>db','bom']],topo:'Aviso perdido',mal:['ev'],fita:[['só no banco',false]],nota:'Gravou e caiu. O estoque nunca vai saber.',ganha:'a'}:E.ord==='ant'?{v:[['api>ev','mal']],topo:'Aviso de um pedido que não existe',mal:['db'],fita:[['só no estoque',false]],nota:'Avisou e caiu antes de gravar. O estoque separou um fantasma.',ganha:'b'}:{v:[['api>db','bom'],['db>rel>ev','bom','',1.4]],dur:3.4,topo:'Avisado mesmo assim',fita:[['iguais',true]],nota:'Pedido e aviso foram gravados na mesma transação. O carteiro lê o aviso e entrega.',ganha:'c'}},
+ metas:[['a','Grave, avise e caia no meio.','Pedido sem aviso.'],['b','Inverta a ordem e caia no meio.','Aviso sem pedido. Trocar a ordem só troca o problema.'],['c','Use a outbox e caia no meio.','Ou grava os dois, ou nenhum. O aviso sai depois.']]},
+{t:'E se o carteiro cair?',p:'Ele entregou o aviso, mas caiu antes de anotar que entregou. Quando volta, o aviso ainda está pendente.',q:'O que ele faz?',ilhas:['db','rel','ev'],rotas:['db>rel','rel>ev'],vai:['db>rel>ev','bom'],legs:{db:'aviso pendente',rel:'caiu',ev:'já recebeu'},mal:['rel'],
+ ops:[['Entrega de novo','Isso. É "pelo menos uma vez": nunca some, mas pode repetir.'],['Pula, porque já entregou','Ele não tem como saber. A anotação não foi feita.'],['Apaga o aviso','Se não tivesse entregado, ele se perderia para sempre.']]},
+{t:'Conviva com a repetição',ilhas:['db','rel','ev'],rotas:['db>rel','rel>ev'],placar:[['sep','caixas separadas'],['lin','linhas na tabela']],nota:'Um pedido, uma caixa. Esse é o objetivo.',
+ ctl:M=>M.chave('idem','Estoque confere o id')+M.chave('limpa','Apagar avisos antigos'),bot:[['cai','Carteiro cai e volta'],['ano','Passar um ano']],legs:E=>({db:'outbox',rel:'Carteiro',ev:E.idem?'confere o id':'separa tudo'}),
+ acao:{cai:E=>({v:[['db>rel>ev','bom'],['db>rel>ev',E.idem?'neutro':'mal','',1.6]],dur:4,topo:E.idem?'Uma caixa só':'Duas caixas',mal:E.idem?[]:['ev'],placar:{sep:E.idem?'1':'2'},nota:E.idem?'O segundo aviso trouxe o mesmo id, e o estoque ignorou.':'O mesmo aviso chegou duas vezes, e ele separou duas.',ganha:E.idem?'e':'d'}),
+  ano:E=>({v:[['db>rel',E.limpa?'bom':'mal','',0,3]],topo:E.limpa?'Tabela pequena':'Tabela enorme',mal:E.limpa?[]:['db'],placar:{lin:E.limpa?'20 mil':'36 milhões'},nota:E.limpa?'Só os avisos dos últimos dias ficam guardados.':'Todo aviso já entregue continua lá, e cada consulta demora mais.',ganha:E.limpa?'g':'f'})},
+ metas:[['d','Deixe o carteiro cair e voltar.','A outbox garante a entrega, não a entrega única.'],['e','Confira o id e repita.','Quem recebe precisa ser idempotente.'],['f','Passe um ano sem limpar.','A tabela cresce em silêncio.'],['g','Ligue a limpeza e passe outro ano.','Uma tarefa diária resolve.']]}],
+nomes:[['Escrita dupla','Gravar em dois lugares sem uma transação que cubra os dois. É a origem do problema.'],['Outbox','Uma tabela de avisos, gravada na mesma transação do dado.'],['Relay','O carteiro: lê os pendentes, publica e marca.'],['CDC','Em vez de consultar a tabela, lê o log do banco. Debezium e DynamoDB Streams fazem isso.'],['Pelo menos uma vez','Nunca some, mas pode repetir.']],
+cod:{f:'carteiro.js',intro:'O carteiro em miniatura: pega o que está pendente, publica e só então marca como enviado.',
+js:`function enviar(outbox, publicar) {
+  let total = 0;
+  for (const linha of outbox) {
+    if (linha.enviado) continue;
+    publicar(linha.evento);
+    linha.enviado = true;
+    total++;
+  }
+  return total;
+}`,ask:[['Percorrer as linhas','for (const linha of outbox)',2],['Pular as enviadas','if (linha.enviado) continue',3],['Marcar depois de publicar','linha.enviado = true',5]],
+L:{py:{n:'Python',f:'carteiro.py',c:`def enviar(outbox, publicar):
+    total = 0
+    {0}:
+        if linha["enviado"]:
+            {1}
+        publicar(linha["evento"])
+        {2}
+        total += 1
+    return total`,g:[
+ [['for linha of outbox','of é do JavaScript.'],['for linha in outbox',1,'O in do Python dá os itens, como o of do JS.'],['for linha in range(outbox)','range recebe um número.']],
+ [['continue',1,'Vai para a próxima linha. Mesmo nome do JS.'],['pass','pass não faz nada: seguiria e publicaria de novo.'],['return','Sairia da função na primeira linha já enviada.']],
+ [['linha["enviado"] = true','Em Python, True tem maiúscula.'],['linha["enviado"] == True','Isso compara, não grava.'],['linha["enviado"] = True',1,'linha é a mesma da lista, então a mudança fica.']]],end:'Python não tem ++. O jeito é total += 1.'},
+java:{n:'Java',f:'Carteiro.java',c:`int enviar(List<Linha> outbox, Consumer<String> publicar) {
+  int total = 0;
+  {0} {
+    if (linha.enviado) continue;
+    {1};
+    {2};
+    total++;
+  }
+  return total;
+}`,g:[
+ [['for (Linha linha : outbox)',1,'Os dois-pontos fazem o papel do of.'],['for (Linha linha of outbox)','of é do JavaScript.'],['for (Linha linha in outbox)','in não existe no for de Java.']],
+ [['publicar(linha.evento)','Em Java, uma função recebida é um objeto. Não dá para chamar direto.'],['publicar.accept(linha.evento)',1,'Consumer é "recebe um valor e não devolve nada". O método se chama accept.'],['publicar.call(linha.evento)','call é do JavaScript.']],
+ [['linha.enviado == true','Isso compara. Sozinho, nem compila.'],['linha.enviado = True','Em Java, true é minúsculo.'],['linha.enviado = true',1,'Só depois de publicar. Antes, uma queda perderia o aviso.']]],end:'Uma função que devolve algo seria uma Function, com o método apply.'},
+go:{n:'Go',f:'carteiro.go',c:`func enviar(outbox []Linha, publicar func(string)) int {
+	total := 0
+	{0} {
+		if outbox[i].Enviado {
+			{1}
+		}
+		publicar(outbox[i].Evento)
+		{2}
+		total++
+	}
+	return total
+}`,g:[
+ [['for _, linha := range outbox','Aqui linha seria uma cópia. Marcar nela não muda a lista.'],['for i := range outbox',1,'Com a posição, você mexe na linha de verdade.'],['for i in outbox','in não existe em Go.']],
+ [['pass','pass é do Python.'],['next','Não existe em Go.'],['continue',1,'Mesmo nome do JS.']],
+ [['outbox[i].Enviado = true',1,'Grava direto na lista.'],['outbox[i].Enviado := true',':= só cria variáveis novas.'],['outbox[i].enviado = true','Maiúscula importa. O campo é Enviado.']]],end:'Essa é a pegadinha mais famosa do range: o segundo valor é sempre uma cópia. No JS, seria o próprio objeto.'}}}});
+
+const missaoCarga=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você derrubou o sistema de propósito, consertou o lugar certo, escolheu o teste para cada defeito e calculou o limite em',
+ini:{gente:'10',mud:'nada',tipo:'carga',note:false},
+ilhas:{c:[.14,.62,'~Robôs'],api:[.46,.38,'App','#7ee0c3'],db:[.8,.6,'Banco','#4f7cff'],sis:[.74,.56,'Sistema','#7ee0c3']},
+cenas:[
+{t:'A promoção começa sexta',p:'Hoje o site atende 10 pessoas por vez. Na sexta, o marketing espera 500. Ninguém sabe se aguenta.',q:'O que você faria?',topo:'Faltam 3 dias',ilhas:['c','sis'],rotas:['c>sis'],vai:['c>sis','neutro'],legs:{c:'500?',sis:'aguenta 10'},
+ ops:[['Dobrar os servidores e torcer','Pode ser que o problema nem esteja neles.'],['Simular 500 pessoas antes','É a ideia desta missão. Melhor quebrar hoje, com robôs, do que na sexta, com clientes.'],['Avisar que pode ficar lento','Honesto, mas quem não consegue comprar vai embora.']]},
+{t:'Ache o gargalo e prove o conserto',ilhas:['c','api','db'],rotas:['c>api','api>db'],placar:[['p95','p95'],['err','erros']],nota:'O objetivo é p95 abaixo de 300 ms com 500 pessoas.',
+ ctl:M=>msEsc(M,'gente','Pessoas ao mesmo tempo',[['10','10'],['500','500']])+msEsc(M,'mud','O que você mudou',[['nada','Nada'],['srv','Mais servidores'],['idx','Índice no banco']]),bot:[['rodar','Rodar o teste']],legs:E=>({c:E.gente+' robôs',api:E.mud==='srv'?'4 cópias, CPU 5%':'CPU 20%',db:E.gente==='10'?'tranquilo':E.mud==='idx'?'CPU 35%':'CPU 100%'}),
+ acao:{rodar(E){const g=E.gente==='500',ok=!g||E.mud==='idx';return {v:[['c>api>db',ok?'bom':'mal','',0,g?8:2]],dur:3,topo:ok?'Dentro do objetivo':'Travou no banco',mal:ok?[]:['db'],placar:{p95:g?{nada:'4.200 ms',srv:'5.100 ms',idx:'180 ms'}[E.mud]:E.mud==='idx'?'60 ms':'120 ms',err:g?{nada:'12%',srv:'19%',idx:'0%'}[E.mud]:'0%'},
+  nota:!g?'Com 10, tudo parece ótimo. Isso não diz nada sobre sexta.':E.mud==='nada'?'Olhe as legendas: o app está folgado, e o banco está em 100%.':E.mud==='srv'?'Mais servidores abriram mais conexões num banco que já estava no limite. Piorou.':'A consulta parou de ler a tabela inteira. O mesmo banco agora sobra.',ganha:g?{nada:'b',srv:'c',idx:'d'}[E.mud]:E.mud==='nada'?'a':''}}},
+ metas:[['a','Rode com 10 pessoas.','Este é o seu ponto de comparação.'],['b','Rode com 500.','Agora você sabe o que quebra primeiro.'],['c','Ponha mais servidores e rode de novo.','Reforçar o lugar errado pode piorar.'],['d','Troque por um índice no banco e rode.','Mesmo teste, antes e depois. Isso é prova.']]},
+{t:'Passou no teste e caiu mesmo assim',p:'O teste de 10 minutos ficou verde. No sábado, depois de 6 horas no ar, o app ficou sem memória.',q:'O que faltou?',ilhas:['c','sis'],rotas:['c>sis'],vai:['c>sis','mal'],legs:{c:'Clientes',sis:'sem memória'},mal:['sis'],
+ ops:[['Mais robôs no teste','Mais gente por 10 minutos não mostra um problema que leva 6 horas.'],['Um teste mais longo','Isso. Cada tipo de teste acha um tipo de defeito.'],['Nada, foi azar','Memória que só cresce é defeito, e volta todo sábado.']]},
+{t:'Escolha o teste para cada defeito',ilhas:['c','sis'],rotas:['c>sis'],fita:'O que o teste achou',nota:'Este sistema tem dois defeitos escondidos.',
+ ctl:M=>msEsc(M,'tipo','Tipo de teste',[['carga','Carga'],['pico','Pico'],['longo','Resistência']])+M.chave('note','Rodar do meu notebook'),bot:[['rodar','Rodar']],legs:E=>({c:E.note?'Wi-Fi de casa':'na nuvem',sis:{carga:'500 por 10 min',pico:'0 a 500 em 5 s',longo:'500 por 8 h'}[E.tipo]}),
+ acao:{rodar(E){if(E.note)return {v:[['c>sis','mal','mal',0,4]],dur:2.4,topo:'O Wi-Fi travou',mal:['c'],fita:[['inválido',false]],nota:'Os robôs nem chegaram ao sistema. Você testou a sua internet.',ganha:'h'};const t=E.tipo;return {v:[['c>sis',t==='carga'?'bom':'mal','',0,t==='pico'?10:5]],dur:2.6,topo:{carga:'Verde',pico:'Erros por 2 minutos',longo:'Caiu na hora 6'}[t],mal:t==='carga'?[]:['sis'],fita:[[{carga:'nada',pico:'escala devagar',longo:'vaza memória'}[t],t==='carga']],nota:{carga:'O volume esperado passa. Os defeitos continuam escondidos.',pico:'As cópias novas levam 2 minutos para subir, e a multidão chegou em 5 segundos.',longo:'A memória sobe um pouco por hora e nunca desce.'}[t],ganha:{carga:'e',pico:'f',longo:'g'}[t]}}},
+ metas:[['e','Rode o teste de carga.','Responde: aguenta o dia normal?'],['f','Rode o teste de pico.','Responde: aguenta a abertura da promoção?'],['g','Rode o de resistência.','Responde: aguenta o fim de semana?'],['h','Rode qualquer um do notebook.','Confira sempre se o gargalo não é quem testa.']]}],
+nomes:[['Carga','O volume esperado.'],['Estresse','Sobe até quebrar, para ver como quebra.'],['Pico','Um salto repentino.'],['Resistência','Horas seguidas, para achar o que cresce devagar.'],['Gargalo','O lugar mais estreito. Só melhorar ele muda o resultado.'],['k6','A ferramenta mais comum para isso, e os testes são escritos em JavaScript.']],
+cod:{f:'limite.js',intro:'O teste sobe de etapa em etapa. A função devolve quantas pessoas o sistema aguentou antes de sair do objetivo.',
+js:`function limite(etapas) {
+  let melhor = 0;
+  for (const e of etapas) {
+    if (e.p95 > 300 || e.erros > 0.01) {
+      break;
+    }
+    melhor = e.pessoas;
+  }
+  return melhor;
+}`,ask:[['Saiu do objetivo?','e.p95 > 300 || e.erros > 0.01',3],['Parar aqui','break',4],['Guardar a última boa','melhor = e.pessoas',6]],
+L:{py:{n:'Python',f:'limite.py',c:`def limite(etapas):
+    melhor = 0
+    for e in etapas:
+        if {0}:
+            {1}
+        {2}
+    return melhor`,g:[
+ [['e.p95 > 300 || e.erros > 0.01','Em Python, o || se escreve or.'],['e.p95 > 300 or e.erros > 0.01',1,'or por extenso.'],['e.p95 > 300 and e.erros > 0.01','Só pararia se os dois estivessem ruins.']],
+ [['continue','Pularia a etapa ruim e seguiria. O limite sairia maior que o real.'],['exit()','Fecharia o programa inteiro.'],['break',1,'Sai do for, igual ao JS.']],
+ [['melhor = e.pessoas',1,'Sem let: a variável já existe na função.'],['let melhor = e.pessoas','let não existe em Python.'],['melhor == e.pessoas','Isso compara, não grava.']]],end:'Em Python, o for não cria um bloco próprio: o que você define dentro continua valendo depois.'},
+java:{n:'Java',f:'Limite.java',c:`int limite(List<Etapa> etapas) {
+  int melhor = 0;
+  for (Etapa e : etapas) {
+    if ({0}) {
+      {1};
+    }
+    {2};
+  }
+  return melhor;
+}`,g:[
+ [['e.p95() > 300 or e.erros() > 0.01','or por extenso é do Python.'],['e.p95() > 300 || e.erros() > 0.01',1,'Igual ao JS.'],['e.p95() > 300 | e.erros() > 0,01','Número em código usa ponto, não vírgula.']],
+ [['break',1,'Igual ao JS.'],['return','A função promete devolver um int, e return vazio não compila.'],['continue','Seguiria testando depois da etapa ruim.']],
+ [['int melhor = e.pessoas()','Já existe uma melhor aqui em cima. Java não deixa criar outra.'],['melhor == e.pessoas()','Isso compara. Sozinho, nem compila.'],['melhor = e.pessoas()',1,'Troca o valor da que já existe.']]],end:'Com streams, seria um takeWhile, que para no primeiro que não serve.'},
+go:{n:'Go',f:'limite.go',c:`func limite(etapas []Etapa) int {
+	melhor := 0
+	for _, e := range etapas {
+		if {0} {
+			{1}
+		}
+		{2}
+	}
+	return melhor
+}`,g:[
+ [['e.P95 > 300 || e.Erros > 0.01',1,'Igual ao JS.'],['e.P95 > 300 or e.Erros > 0.01','or por extenso é do Python.'],['(e.P95 > 300) ?? (e.Erros > 0.01)','Go não tem ??.']],
+ [['continue','Seguiria testando depois da etapa ruim.'],['break',1,'Sai do for.'],['stop','Não existe em Go.']],
+ [['melhor := e.Pessoas','Criaria outra melhor, só dentro do for. A de fora ficaria 0.'],['var melhor = e.Pessoas','Mesmo problema: é uma variável nova.'],['melhor = e.Pessoas',1,'Um = simples muda a que já existe.']]],end:'Trocar = por := dentro de um bloco é um dos erros mais comuns em Go. Aqui o compilador avisa que a variável não foi usada.'}}}});
+
+const missaoPostmortem=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você foi do "quem errou" ao "por que foi possível", trocou uma promessa por uma trava, guardou o porquê de uma decisão e cobrou ações atrasadas em',
+ini:{acao:'cuid',onde:'cab',muda:'edita'},
+ilhas:{v:[.14,.62,'~Time'],dev:[.46,.38,'Terminal','#4f7cff'],prod:[.78,.6,'Produção','#7ee0c3'],novo:[.14,.62,'~Pessoa nova'],doc:[.48,.38,'ADR','#7ee0c3'],cod:[.78,.6,'Código','#4f7cff']},
+cenas:[
+{t:'Alguém apagou a tabela errada',p:'Era para ser no ambiente de testes, e foi em produção. Uma hora fora do ar. Já passou.',q:'O que você faz agora?',topo:'1 h fora do ar',ilhas:['v','dev','prod'],rotas:['v>dev','dev>prod'],vai:['v>dev>prod','mal'],legs:{dev:'DROP TABLE',prod:'sem a tabela'},mal:['prod'],
+ ops:[['Descobrir quem foi e dar bronca','Da próxima vez, a pessoa esconde. E a próxima vez vem.'],['Escrever o que houve, sem culpado','É a ideia desta missão. Se uma pessoa conseguiu, qualquer uma conseguiria.'],['Seguir em frente, já resolveu','O caminho até o erro continua aberto.']]},
+{t:'Pergunte até achar a causa',ilhas:['v','dev','prod'],rotas:['v>dev','dev>prod'],x:{n:0},fita:'Os porquês',nota:'O fato: uma tabela de produção foi apagada.',
+ ctl:M=>msEsc(M,'acao','Ação combinada',[['cuid','Ter mais cuidado'],['trava','Tirar a permissão']]),bot:[['pq','Por quê?'],['rep','A situação se repete']],legs:E=>({dev:E.acao==='trava'?'só leitura':'pode tudo',prod:'dados reais'}),
+ acao:{pq(E,X){const P=[['terminal errado','A pessoa digitou no terminal errado. Dá para parar aqui e culpar alguém. Pergunte de novo.'],['telas iguais','Os terminais de teste e de produção são idênticos. Continue.'],['todos podem apagar','E qualquer pessoa do time tem permissão de apagar em produção. Aí está a causa.']];if(X.n>=3)return {dur:.3,topo:'Causa encontrada',nota:'Todos podem apagar. Agora escolha a ação.'};const k=P[X.n++];return {v:[['prod>dev','neutro']],dur:1.2,topo:`Porquê ${X.n}`,fita:[[k[0],X.n===3]],nota:k[1],ganha:X.n===3?'a':''}},
+  rep:E=>E.acao==='cuid'?{v:[['v>dev>prod','mal']],dur:2.4,topo:'Apagou de novo',mal:['prod'],nota:'Todo mundo estava tomando cuidado. Era sexta, seis da tarde.',ganha:'b'}:{v:[['v>dev','neutro','mal']],dur:2,topo:'Acesso negado',nota:'A mesma pessoa, o mesmo engano, e nada aconteceu.',ganha:'c'}},
+ metas:[['a','Pergunte "por quê?" até o fim.','Pare quando a resposta for algo que dá para mudar no sistema.'],['b','Combine "ter mais cuidado" e repita a situação.','Promessa não é ação.'],['c','Tire a permissão e repita.','Boa ação tem dono, prazo e funciona numa sexta cansada.']]},
+{t:'"Por que a gente usa DynamoDB?"',p:'A pessoa nova pergunta. Quem decidiu saiu da empresa. Alguém sugere trocar por Postgres.',q:'O que teria ajudado?',ilhas:['novo','cod'],rotas:['novo>cod'],vai:['novo>cod>novo','neutro'],legs:{cod:'usa DynamoDB'},
+ ops:[['Um comentário no código','Ajuda, mas ninguém acha, e não cabe o que foi descartado.'],['Uma página com a decisão e o porquê','Isso. Chama-se ADR, e mora no repositório.'],['Perguntar no grupo','Funciona enquanto quem sabe ainda está lá.']]},
+{t:'Guarde o porquê',ilhas:['novo','doc','cod'],rotas:E=>E.onde==='adr'?['novo>doc','doc>cod']:['novo>cod'],apaga:E=>({doc:E.onde==='adr'?1:.3}),fita:'O que se sabe',nota:'Um ADR tem contexto, decisão, alternativas e consequências.',
+ ctl:M=>msEsc(M,'onde','O porquê fica',[['cab','Na cabeça'],['adr','Num ADR']])+msEsc(M,'muda','Se a decisão mudar',[['edita','Editar o antigo'],['novo','Criar outro']]),bot:[['perg','Perguntar o porquê'],['mudar','Mudar a decisão']],legs:E=>({doc:E.onde==='adr'?'uma página':'',cod:'usa DynamoDB'}),
+ acao:{perg:E=>E.onde==='cab'?{v:[['novo>cod>novo','mal']],topo:'Ninguém sabe',fita:[['dois dias de reunião',false]],nota:'O time refez a discussão inteira e chegou à mesma conclusão.',ganha:'d'}:{v:[['novo>doc>novo','bom']],topo:'Lido em 3 minutos',fita:[['volume alto, busca por id',true]],nota:'Estava lá: o volume, a opção descartada e o que se perderia.',ganha:'e'},
+  mudar:E=>E.onde==='cab'?{v:[['novo>cod','mal']],topo:'Mudou sem registro',fita:[['sem registro',false]],nota:'Daqui a um ano, a mesma pergunta volta.'}:E.muda==='edita'?{v:[['novo>doc','mal']],topo:'História apagada',mal:['doc'],fita:[['só a decisão nova',false]],nota:'Ninguém mais sabe o que valia antes, nem por que mudou.',ganha:'f'}:{v:[['novo>doc>cod','bom']],dur:2.2,topo:'ADR 12 substitui o 4',fita:[['as duas decisões',true]],nota:'O antigo ganha um aviso, "substituído pelo 12", e continua lá.',ganha:'g'}},
+ metas:[['d','Com o porquê na cabeça, pergunte.','A empresa paga duas vezes pela mesma decisão.'],['e','Guarde num ADR e pergunte.','Uma página basta.'],['f','Mude a decisão editando o ADR.','A decisão antiga fazia sentido na época. Isso também é informação.'],['g','Mude criando outro ADR.','Um ADR aceito não muda, é substituído.']]}],
+nomes:[['Sem culpados','Pessoas erram. A pergunta é por que o sistema deixou.'],['Cinco porquês','Perguntar de novo até chegar em algo que dá para mudar.'],['Linha do tempo','Quando começou, quando alguém viu, quando voltou.'],['Ação','Tem dono, prazo e alguém que confere.'],['ADR','Architecture Decision Record. Uma decisão por arquivo, junto do código.']],
+cod:{f:'cobrar.js',intro:'Um postmortem só vale se as ações acontecem. Esta função diz de quem são as que passaram do prazo.',
+js:`function atrasadas(acoes, hoje) {
+  return acoes
+    .filter((a) => !a.feita)
+    .filter((a) => a.prazo < hoje)
+    .map((a) => a.dono);
+}`,ask:[['Ainda não foi feita','!a.feita',2],['Passou do prazo','a.prazo < hoje',3],['Pegar só o dono','a.dono',4]],
+L:{py:{n:'Python',f:'cobrar.py',c:`def atrasadas(acoes, hoje):
+    return [
+        {2}
+        for a in acoes
+        if {0}
+        and {1}
+    ]`,g:[
+ [['!a.feita','Em Python, a negação se escreve not.'],['not a.feita',1,'not por extenso.'],['a.feita is None','Uma ação não feita é False, não None.']],
+ [['a.prazo < hoje',1,'Datas como "2026-12-23" ficam na ordem certa até como texto.'],['a.prazo.before(hoje)','before é de datas em Java e Go.'],['a.prazo > hoje','Pegaria as que ainda têm prazo.']],
+ [['a => a.dono','Seta é do JavaScript.'],['return a.dono','A lista já é o resultado. Não vai return dentro dela.'],['a.dono',1,'O map vem no começo da compreensão, antes do for.']]],end:'A ordem é diferente do JS: primeiro o que você quer, depois de onde vem, depois a condição.'},
+java:{n:'Java',f:'Cobrar.java',c:`List<String> atrasadas(List<Acao> acoes, String hoje) {
+  return acoes.stream()
+    .filter({0})
+    .filter({1})
+    .map({2})
+    .toList();
+}`,g:[
+ [['a -> !a.feita()',1,'A seta de Java é -> .'],['a => !a.feita()','=> é do JavaScript.'],['a -> not a.feita()','not por extenso é do Python.']],
+ [['a -> a.prazo() < hoje','Em Java, < não compara textos.'],['a -> a.prazo().compareTo(hoje) < 0',1,'compareTo dá um número negativo quando vem antes.'],['a -> a.prazo().before(hoje)','String não tem before.']],
+ [['a -> a.dono','No record, o campo é lido como método: a.dono().'],['a.dono()','Faltou a seta: map recebe uma função.'],['Acao::dono',1,'Atalho para a -> a.dono().']]],end:'Num projeto real, use LocalDate, que tem isBefore e recusa datas impossíveis.'},
+go:{n:'Go',f:'cobrar.go',c:`func atrasadas(acoes []Acao, hoje string) []string {
+	donos := []string{}
+	for _, a := range acoes {
+		if {0} && {1} {
+			{2}
+		}
+	}
+	return donos
+}`,g:[
+ [['not a.Feita','not por extenso é do Python.'],['a.Feita == nil','bool em Go nunca é nil.'],['!a.Feita',1,'Igual ao JS.']],
+ [['a.Prazo < hoje',1,'Em Go, < funciona com textos, como no JS.'],['a.Prazo.compareTo(hoje) < 0','compareTo é de Java.'],['a.Prazo.Before(hoje)','Before é de time.Time. Aqui o prazo é texto.']],
+ [['donos.push(a.Dono)','Slice em Go não tem métodos.'],['donos = append(donos, a.Dono)',1,'append devolve a lista nova, então você guarda de volta.'],['donos += a.Dono','+= não junta item em lista.']]],end:'Filtrar e transformar no mesmo for é o jeito comum em Go.'}}}});
+
+const missaoReview=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você achou o bug que o PR gigante escondia, entregou em partes, descobriu um erro antes do cliente e escreveu um revisor automático em',
+ini:{tam:'gra',foco:'est',ent:'fim',met:false},
+ilhas:{v:[.14,.62,'~Você'],pr:[.48,.38,'PR','#4f7cff'],prod:[.78,.6,'Produção','#7ee0c3'],cli:[.78,.6,'Cliente','#7ee0c3'],app:[.48,.38,'App','#4f7cff']},
+cenas:[
+{t:'2.300 linhas e um "aprovado"',p:'O PR tinha 41 arquivos. A revisão levou dois minutos. O desconto de 10% saiu como 100%.',q:'Qual foi o problema?',topo:'Aprovado em 2 min',ilhas:['v','pr','prod'],rotas:['v>pr','pr>prod'],vai:['v>pr>prod','mal'],legs:{pr:'2.300 linhas',prod:'tudo de graça'},mal:['prod'],
+ ops:[['Quem revisou foi preguiçoso','Ninguém revisa 2.300 linhas de verdade. O tamanho já decidiu.'],['O PR era grande demais','Isso. Quanto maior, mais rápido aprovam.'],['Faltou uma segunda aprovação','Seriam duas pessoas passando os olhos no mesmo PR gigante.']]},
+{t:'Ache o bug do desconto',ilhas:['v','pr','prod'],rotas:['v>pr','pr>prod'],fita:'Comentários na revisão',nota:'O bug está lá. Mude o tamanho do PR e para onde olhar.',
+ ctl:M=>msEsc(M,'tam','Tamanho',[['gra','2.300 linhas'],['peq','180 linhas']])+msEsc(M,'foco','Olhar primeiro',[['est','Estilo'],['comp','Comportamento']]),bot:[['rev','Revisar']],legs:E=>({pr:E.tam==='gra'?'2.300 linhas':'180 linhas',prod:'clientes'}),
+ acao:{rev(E){const g=E.tam==='gra',c=E.foco==='comp',ok=!g&&c;return {v:ok?[['v>pr>v','bom']]:[['v>pr>prod','mal']],dur:2.4,topo:ok?'Bug encontrado':'O bug passou',mal:ok?[]:['prod'],fita:[[g?'"parece bom"':c?'"e se vier 10?"':'"falta um espaço"',ok]],nota:g?'Muita coisa para ler. No terceiro arquivo, a atenção acabou.':c?'"O que acontece se o desconto vier como 10, e não 0.1?" A pergunta achou o erro.':'Doze comentários sobre espaços e nomes. O lint faria isso sozinho.',ganha:g?'a':c?'c':'b'}}},
+ metas:[['a','Revise o PR de 2.300 linhas.','Um PR que cabe na cabeça tem até umas 400.'],['b','Revise o pequeno olhando o estilo.','Deixe isso para a ferramenta.'],['c','Revise o pequeno olhando o comportamento.','Resolve o problema certo? E os casos estranhos? Tem teste?']]},
+{t:'Seis semanas em silêncio',p:'Você construiu a tela de relatórios inteira. Na apresentação, a pessoa diz: "eu só queria um botão de exportar".',q:'O que teria evitado isso?',ilhas:['v','app','cli'],rotas:['v>app','app>cli'],vai:['v>app>cli','neutro','mal'],legs:{app:'6 semanas',cli:'não era isso'},mal:['cli'],
+ ops:[['Um documento mais detalhado','Ajuda, mas as pessoas costumam saber o que querem só quando veem.'],['Mostrar algo pequeno na primeira semana','Isso. O erro custaria uma semana, não seis.'],['Trabalhar mais rápido','Você erraria o alvo mais cedo, mas erraria.']]},
+{t:'Entregue até o fim',ilhas:['v','app','cli'],rotas:['v>app','app>cli'],placar:[['sem','semanas perdidas'],['desc','para descobrir o erro']],nota:'O merge não é o fim. O fim é funcionar para alguém.',
+ ctl:M=>msEsc(M,'ent','Entregar',[['fim','Tudo no fim'],['part','Em partes']])+M.chave('met','Acompanhar depois do deploy'),bot:[['ent','Entregar'],['bug','Um erro foi junto']],legs:E=>({app:E.ent==='fim'?'uma entrega':'toda semana',cli:'usa'}),
+ acao:{ent:E=>E.ent==='fim'?{v:[['v>app>cli','neutro','mal']],dur:2.6,topo:'Não era isso',mal:['cli'],placar:{sem:'6'},nota:'Seis semanas, e uma conversa que podia ter sido no primeiro dia.',ganha:'d'}:{v:[['v>app>cli>app>v','bom']],dur:3,topo:'Ajustado na semana 1',placar:{sem:'1'},nota:'A primeira parte já mostrou o desvio, e o resto foi pelo caminho certo.',ganha:'e'},
+  bug:E=>E.met?{v:[['app>v','bom']],topo:'Você viu primeiro',placar:{desc:'10 min'},nota:'A taxa de erro subiu logo depois do deploy, e você voltou a versão.',ganha:'g'}:{v:[['app>cli>app>v','mal']],dur:2.8,topo:'O cliente avisou',mal:['cli'],placar:{desc:'3 dias'},nota:'Para você estava pronto desde o merge. Para o cliente, quebrado desde o merge.',ganha:'f'}},
+ metas:[['d','Entregue tudo no fim.','O risco cresce enquanto ninguém vê.'],['e','Entregue em partes.','Cada parte funciona sozinha e já traz uma resposta.'],['f','Sem acompanhar, deixe um erro ir junto.','Merge feito não é problema resolvido.'],['g','Acompanhe e repita.','Dez minutos olhando um gráfico.']]}],
+nomes:[['PR pequeno','Uma ideia por vez, com o porquê e como testar na descrição.'],['Ordem da revisão','Problema certo, desenho, bugs e segurança, testes. Nomes e estilo por último.'],['Comentário bom','É sobre o código, traz o motivo e diz se é opcional.'],['Critério de aceite','Como todo mundo vai saber que ficou pronto.'],['Ponta a ponta','Da dúvida até a métrica depois do deploy.']],
+cod:{f:'revisor.js',intro:'Um revisor automático: barra PR grande demais ou sem teste, antes de gastar o tempo de alguém.',
+js:`function avaliar(arquivos) {
+  const linhas = arquivos.reduce((s, a) => s + a.linhas, 0);
+  const temTeste = arquivos.some((a) => a.nome.includes("test"));
+  if (linhas > 400) return "dividir";
+  if (!temTeste) return "falta teste";
+  return "pode revisar";
+}`,ask:[['Somar as linhas','arquivos.reduce((s, a) => s + a.linhas, 0)',1],['Algum é de teste?','arquivos.some((a) => a.nome.includes("test"))',2],['Não tem teste?','!temTeste',4]],
+L:{py:{n:'Python',f:'revisor.py',c:`def avaliar(arquivos):
+    linhas = {0}
+    tem_teste = {1}
+    if linhas > 400:
+        return "dividir"
+    if {2}:
+        return "falta teste"
+    return "pode revisar"`,g:[
+ [['sum(a.linhas for a in arquivos)',1,'sum já começa do zero.'],['arquivos.reduce(lambda s, a: s + a.linhas, 0)','Lista em Python não tem reduce.'],['sum(arquivos.linhas)','A lista não tem linhas. Cada arquivo tem.']],
+ [['arquivos.some(lambda a: "test" in a.nome)','some é do JavaScript.'],['any("test" in a.nome for a in arquivos)',1,'any é o some, e in é o includes.'],['all("test" in a.nome for a in arquivos)','all é o every: exigiria teste em todos.']],
+ [['!tem_teste','Em Python, a negação se escreve not.'],['tem_teste = False','Isso grava. Dentro do if, nem roda.'],['not tem_teste',1,'not por extenso.']]],end:'sum, any e all recebem o for direto, sem criar uma lista no meio do caminho.'},
+java:{n:'Java',f:'Revisor.java',c:`String avaliar(List<Arquivo> arquivos) {
+  int linhas = {0};
+  boolean temTeste = {1};
+  if (linhas > 400) return "dividir";
+  if ({2}) return "falta teste";
+  return "pode revisar";
+}`,g:[
+ [['arquivos.stream().sum(Arquivo::linhas)','sum não recebe função, e só existe em streams de número.'],['arquivos.stream().mapToInt(Arquivo::linhas).sum()',1,'mapToInt cria um stream de números, que tem sum.'],['arquivos.stream().map(Arquivo::linhas).sum()','O map comum dá um stream de objetos, sem sum.']],
+ [['arquivos.stream().some(a -> a.nome().includes("test"))','some e includes são do JavaScript.'],['arquivos.contains("test")','Procuraria um arquivo igual ao texto. Nunca acha.'],['arquivos.stream().anyMatch(a -> a.nome().contains("test"))',1,'some vira anyMatch, e includes vira contains.']],
+ [['!temTeste',1,'Igual ao JS.'],['temTeste == null','boolean em Java nunca é null.'],['not temTeste','not por extenso é do Python.']]],end:'every vira allMatch, e ainda existe um noneMatch, que o JS não tem.'},
+go:{n:'Go',f:'revisor.go',c:`func avaliar(arquivos []Arquivo) string {
+	linhas, temTeste := 0, false
+	for _, a := range arquivos {
+		{0}
+		if {1} {
+			temTeste = true
+		}
+	}
+	if linhas > 400 {
+		return "dividir"
+	}
+	if {2} {
+		return "falta teste"
+	}
+	return "pode revisar"
+}`,g:[
+ [['linhas := linhas + a.Linhas','Criaria outra linhas, só dentro do for.'],['linhas += a.Linhas',1,'Soma na variável de fora.'],['linhas =+ a.Linhas','A ordem é +=. Assim, só guardaria o último.']],
+ [['a.Nome.includes("test")','string em Go não tem métodos.'],['"test" in a.Nome','in é do Python.'],['strings.Contains(a.Nome, "test")',1,'As funções de texto moram no pacote strings.']],
+ [['!temTeste',1,'Igual ao JS.'],['temTeste == nil','bool em Go nunca é nil.'],['not temTeste','not por extenso é do Python.']]],end:'Um for só faz a soma e a busca. Em Go, é assim que se escreve no dia a dia.'}}}});
 /* ---------- missão: load balancer ---------- */
 const MS_COD_BALANCEADOR={f:'rodizio.js',intro:'É o rodízio que o balanceador faz: separa as máquinas vivas e manda uma visita para cada, em ordem.',
 js:`let vez = 0;

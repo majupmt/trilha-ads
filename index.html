@@ -2989,7 +2989,13 @@ const MISSOES=[
 {id:'actions',t:'Integração contínua com GitHub Actions',min:5,xp:30,chamada:'A main amanheceu quebrada',texto:'Barre o PR que quebra testes, deixe a conferência rápida e escreva um executor em Python, Java ou Go.',jogar:(R,c)=>missaoActions(R,c)},
 {id:'lambda',t:'Funções serverless e API Gateway',min:5,xp:30,chamada:'Duas máquinas ligadas para dez minutos de trabalho',texto:'Aqueça uma função, proteja o banco de um pico e escreva a Lambda em Python, Java ou Go.',jogar:(R,c)=>missaoLambda(R,c)},
 {id:'dynamo',t:'Banco relacional ou NoSQL?',min:5,xp:30,chamada:'O carrinho e o financeiro querem coisas diferentes',texto:'Faça as mesmas perguntas aos dois bancos, espalhe uma partição quente e escreva a divisão em Python, Java ou Go.',jogar:(R,c)=>missaoDynamo(R,c)},
-{id:'logs',t:'Investigando erros pelos logs',min:5,xp:30,chamada:'"Meu pedido sumiu"',texto:'Ache um pedido entre 80 mil linhas, siga a requisição por três serviços e escreva um log em Python, Java ou Go.',jogar:(R,c)=>missaoLogs(R,c)}];
+{id:'logs',t:'Investigando erros pelos logs',min:5,xp:30,chamada:'"Meu pedido sumiu"',texto:'Ache um pedido entre 80 mil linhas, siga a requisição por três serviços e escreva um log em Python, Java ou Go.',jogar:(R,c)=>missaoLogs(R,c)},
+{id:'terraform',t:'Infraestrutura como código',min:5,xp:30,chamada:'Duas semanas para copiar um ambiente',texto:'Leia o plano antes de aplicar, proteja o state e escreva um plan em miniatura em Python, Java ou Go.',jogar:(R,c)=>missaoTerraform(R,c)},
+{id:'deploy',t:'Deploy contínuo por ambiente',min:5,xp:30,chamada:'Sexta, dez da noite, planilha na mão',texto:'Promova a imagem testada, publique com freio e escreva o gatilho de voltar atrás em Python, Java ou Go.',jogar:(R,c)=>missaoDeploy(R,c)},
+{id:'fargate',t:'Containers gerenciados e redes privadas',min:5,xp:30,chamada:'Mil tentativas de senha por hora',texto:'Tire o banco da internet, sobreviva à queda de uma zona e escreva o serviço em Python, Java ou Go.',jogar:(R,c)=>missaoFargate(R,c)},
+{id:'segredos',t:'Gestão de segredos',min:5,xp:30,chamada:'A senha do banco foi num commit',texto:'Tire a senha do código, troque sem publicar nada e esconda um segredo em Python, Java ou Go.',jogar:(R,c)=>missaoSegredos(R,c)},
+{id:'observ',t:'Observabilidade: logs, métricas e alertas',min:5,xp:30,chamada:'O painel está verde, e o cliente reclama',texto:'Ache quem a média esconde, escolha o alerta que importa e calcule um percentil em Python, Java ou Go.',jogar:(R,c)=>missaoObserv(R,c)},
+{id:'custo',t:'Custos na nuvem',min:5,xp:30,chamada:'A conta foi de 5 para 120 dólares',texto:'Ache o culpado, crie um aviso, escolha como pagar e some a conta em Python, Java ou Go.',jogar:(R,c)=>missaoCusto(R,c)}];
 const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
 const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
 const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
@@ -3707,6 +3713,382 @@ go:{n:'Go',f:'log.go',c:`func registrar(nivel, msg string, campos map[string]any
  [['maps.Clone(campos)',1,'Copia o map, para não mudar o de quem chamou.'],['campos','Map em Go é uma referência. Você mudaria o original.'],['{...campos}','Go não tem o operador de espalhar em map.']],
  [['time.Now()','Vira texto com o fuso da máquina. Prefira UTC.'],['new Date()','Isto é JavaScript.'],['time.Now().UTC().Format(time.RFC3339)',1,'RFC3339 é o mesmo formato do toISOString.']],
  [['fmt.Println(b)','Escreve os números dos bytes: [123 34 ...].'],['fmt.Println(string(b))',1,'Marshal devolve bytes, então converta para texto.'],['console.log(string(b))','console é do JavaScript.']]],end:'A linguagem já traz isso: log/slog com slog.NewJSONHandler.'}}}});
+/* ---------- missões de Infraestrutura e operação ---------- */
+const missaoTerraform=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você leu o plano antes de aplicar, salvou um banco de ser recriado, protegeu o state e escreveu um plano em miniatura em',
+ini:{mud:'tag',onde:'local'},
+ilhas:{t:[.14,.62,'~Time'],st:[.48,.36,'State','#4f7cff'],aws:[.78,.6,'AWS','#7ee0c3']},
+cenas:[
+{t:'Duas semanas para copiar um ambiente',p:'Um cliente grande pediu um ambiente de teste igual ao de produção. O original foi montado clicando no console, e ninguém lembra de tudo.',q:'Como você evitaria isso?',topo:'Dia 9, ainda clicando',ilhas:['t','aws'],rotas:['t>aws'],vai:['t>aws','mal'],legs:{aws:'montada à mão'},
+ ops:[['Fotografar cada tela do console','Ajuda uma vez. Na próxima mudança, as fotos já estão velhas.'],['Descrever tudo num arquivo','É a ideia desta missão. O arquivo vai para o Git, e um comando cria outro igual.'],['Testar direto na produção','É rápido até o primeiro teste apagar um dado de verdade.']]},
+{t:'Leia o plano antes de aplicar',ilhas:['t','st','aws'],rotas:['t>st','st>aws'],x:{b:1},nota:'O banco tem os dados dos clientes. Escolha a mudança.',
+ ctl:M=>msEsc(M,'mud','Você mudou no código',[['tag','A etiqueta do banco'],['nome','O nome do banco']]),bot:[['plan','plan'],['apply','apply']],legs:(E,X)=>({st:'o que já existe',aws:X.b?'banco com dados':'banco vazio'}),
+ acao:{plan(E){const n=E.mud==='nome';return {v:[['t>st>t','neutro',n?'mal':'bom']],topo:n?'1 destruir, 1 criar':'1 alterar',nota:n?'Este banco não pode trocar de nome. Para mudar, o Terraform apagaria e criaria outro.':'Só a etiqueta muda. O banco continua o mesmo.',ganha:n?'c':'a'}},
+  apply(E,X){const n=E.mud==='nome';if(n)X.b=0;return {v:[['t>st>aws',n?'mal':'bom']],dur:2.4,topo:n?'Banco recriado':'Aplicado',mal:n?['aws']:[],nota:n?'O banco novo está de pé, e vazio. O plano tinha avisado.':'A AWS ficou igual ao código.',ganha:n?'':'b'}}},
+ metas:[['a','Mude a etiqueta e rode o plan.','Ele compara o código com o state e mostra a diferença.'],['b','Rode o apply da etiqueta.','Aplicou só o que o plano mostrou.'],['c','Mude o nome e rode o plan.','A palavra "destruir" é a que você procura em todo plano.']]},
+{t:'Alguém mexeu pelo console',p:'Numa urgência, uma pessoa aumentou a máquina clicando. Funcionou, e ninguém mudou o código.',q:'O que o próximo apply faz?',ilhas:['t','st','aws'],rotas:['t>st','st>aws'],vai:['t>st>aws','neutro'],legs:{st:'máquina pequena',aws:'máquina grande'},
+ ops:[['Nada, a mudança já está feita','Ele olha a AWS, vê que está diferente do código e quer corrigir.'],['Volta para a máquina pequena','Isso. O código é quem manda. A diferença se chama drift.'],['Atualiza o código sozinho','Ele nunca escreve no seu código. Quem precisa mudar é você.']]},
+{t:'Cuide do state',ilhas:['t','st','aws'],rotas:['t>st','st>aws'],fita:'O que aconteceu',nota:'O state é o registro do que o Terraform criou.',
+ ctl:M=>msEsc(M,'onde','O state fica',[['local','No meu computador'],['s3','No S3, com trava']]),bot:[['dois','Dois aplicam juntos'],['perde','Perder o computador']],legs:E=>({st:E.onde==='s3'?'compartilhado':'num computador só',aws:'ambiente'}),
+ acao:{dois(E){const s=E.onde==='s3';return {v:[['t>st>aws',s?'bom':'mal'],['t>st'+(s?'':'>aws'),s?'neutro':'mal',null,.3]],dur:2.6,topo:s?'Um de cada vez':'Tudo em dobro',mal:s?[]:['aws'],fita:[[s?'segundo esperou':'duplicado',s]],nota:s?'O primeiro pegou a trava. O segundo recebeu um aviso e esperou.':'Cada um tinha o seu state, e os dois criaram as mesmas coisas.',ganha:s?'e':'d'}},
+  perde(E){const s=E.onde==='s3';return {v:[['t>st',s?'bom':'mal']],topo:s?'Nada se perdeu':'State perdido',mal:s?[]:['st'],fita:[[s?'state a salvo':'state sumiu',s]],nota:s?'Outra pessoa baixa o código e continua de onde parou.':'O Terraform acha que nada existe e quer criar tudo de novo.',ganha:s?'g':'f'}}},
+ metas:[['d','Com o state no computador, dois aplicam juntos.','Dois registros, duas verdades.'],['e','Mude para o S3 e repita.','A trava deixa passar um por vez.'],['f','Volte para o computador e perca ele.','O ambiente existe, mas o Terraform esqueceu.'],['g','Com o S3, perca o computador.','O state também guarda segredos, então proteja esse bucket.']]}],
+nomes:[['Declarativo','Você descreve como quer que fique, e a ferramenta descobre os passos.'],['State','O registro do que já foi criado. Compartilhado e com trava.'],['plan e apply','O primeiro mostra, o segundo faz. Leia o primeiro sempre.'],['Drift','Quando a realidade fica diferente do código.'],['CDK','A mesma ideia, escrita em TypeScript. Por baixo vira CloudFormation, e a AWS guarda o estado.']],
+cod:{f:'plano.js',intro:'Um plan em miniatura: compara o que você quer com o que existe e lista as ações.',
+js:`function plano(desejado, atual) {
+  const acoes = [];
+  for (const nome of Object.keys(desejado)) {
+    if (!(nome in atual)) {
+      acoes.push("criar " + nome);
+    } else if (desejado[nome] !== atual[nome]) {
+      acoes.push("alterar " + nome);
+    }
+  }
+  return acoes;
+}`,ask:[['Passar pelos nomes','for (const nome of Object.keys(desejado))',2],['Ainda não existe?','!(nome in atual)',3],['Anotar a ação','acoes.push("criar " + nome)',4]],
+L:{py:{n:'Python',f:'plano.py',c:`def plano(desejado, atual):
+    acoes = []
+    {0}:
+        if {1}:
+            {2}
+        elif desejado[nome] != atual[nome]:
+            acoes.append(f"alterar {nome}")
+    return acoes`,g:[
+ [['for nome in desejado.values()','values dá os valores. Você quer as chaves.'],['for nome in desejado',1,'Percorrer um dict já dá as chaves.'],['for nome of Object.keys(desejado)','Isto é JavaScript.']],
+ [['nome not in atual',1,'not in é um operador só.'],['atual[nome] is None','Se a chave falta, os colchetes dão KeyError antes.'],['!(nome in atual)','Python nega com not.']],
+ [['acoes.push("criar " + nome)','push é do JavaScript.'],['acoes.append("criar {nome}")','Faltou o f antes das aspas. Sairia {nome} escrito.'],['acoes.append(f"criar {nome}")',1,'O f antes das aspas é o template string do Python.']]],end:'Repare no elif: é o else if do Python.'},
+java:{n:'Java',f:'Plano.java',c:`List<String> plano(Map<String, String> desejado, Map<String, String> atual) {
+  List<String> acoes = new ArrayList<>();
+  {0} {
+    if ({1}) {
+      {2};
+    } else if (!desejado.get(nome).equals(atual.get(nome))) {
+      acoes.add("alterar " + nome);
+    }
+  }
+  return acoes;
+}`,g:[
+ [['for (String nome : desejado)','Um Map não pode ser percorrido direto.'],['for (String nome : desejado.values())','values dá os valores. Você quer as chaves.'],['for (String nome : desejado.keySet())',1,'keySet dá as chaves. Se precisar dos dois, use entrySet.']],
+ [['!atual.containsKey(nome)',1,'O Map diz se é chave ou valor no nome do método.'],['!(nome in atual)','in não existe em Java.'],['!atual.has(nome)','Mesmo conceito, outro nome em Java.']],
+ [['acoes.push("criar " + nome)','List não tem push.'],['acoes.add("criar " + nome)',1,'add põe no fim da lista.'],['acoes.append("criar " + nome)','append é de StringBuilder.']]],end:'Repare no equals: em textos, != compararia se é o mesmo objeto.'},
+go:{n:'Go',f:'plano.go',c:`func plano(desejado, atual map[string]string) []string {
+	acoes := []string{}
+	{0} {
+		if {1} {
+			{2}
+		} else if desejado[nome] != atual[nome] {
+			acoes = append(acoes, "alterar "+nome)
+		}
+	}
+	return acoes
+}`,g:[
+ [['for nome := range desejado',1,'Num map, com um nome só, o range dá a chave.'],['for _, nome := range desejado','O segundo é o valor. Você quer a chave.'],['for nome in desejado','in não existe em Go.']],
+ [['!(nome in atual)','in não existe em Go.'],['_, tem := atual[nome]; !tem',1,'Lê o map e testa na mesma linha.'],['atual[nome] == nil','string em Go nunca é nil.']],
+ [['append(acoes, "criar "+nome)','append devolve a lista nova, e aqui ela se perde.'],['acoes.push("criar " + nome)','Slice em Go não tem métodos.'],['acoes = append(acoes, "criar "+nome)',1,'append devolve a lista nova, então você guarda de volta.']]],end:'Em Go, a ordem do range num map muda a cada execução. Para um plano sempre igual, ordene os nomes antes.'}}}});
+
+const missaoDeploy=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você promoveu a mesma imagem de dev para prod, limitou o estrago de uma versão ruim e escreveu o gatilho de voltar atrás em',
+ini:{img:'re',apr:false,est:'tudo',ver:'ruim'},
+ilhas:{m:[.14,.62,'~main'],dev:[.46,.38,'dev','#4f7cff'],prod:[.78,.6,'prod','#7ee0c3'],at:[.5,.36,'Versão 1'],nv:[.72,.72,'Versão 2','#7ee0c3']},
+cenas:[
+{t:'Sexta, dez da noite, planilha na mão',p:'A publicação tem 23 passos manuais. Alguém pulou o 14, e o site ficou fora até a madrugada.',q:'O que você mudaria?',topo:'Passo 14 de 23',ilhas:['m','prod'],rotas:['m>prod'],vai:['m>prod','mal'],legs:{prod:'fora do ar'},mal:['prod'],
+ ops:[['Uma planilha melhor','Continua dependendo de alguém cansado seguir 23 linhas.'],['Um caminho automático a cada mudança','É a ideia desta missão. A máquina faz igual sempre, e publicar vira rotina.'],['Publicar só uma vez por mês','Aí vão cem mudanças juntas, e ninguém sabe qual quebrou.']]},
+{t:'Leve para prod o que você testou',ilhas:['m','dev','prod'],rotas:['m>dev','dev>prod'],x:{},nota:'Entre dev e prod, uma biblioteca lançou uma versão com defeito.',
+ ctl:M=>msEsc(M,'img','Para prod, você',[['re','Monta de novo'],['mesma','Usa a mesma imagem']])+M.chave('apr','Aprovação antes de prod'),bot:[['juntar','Juntar na main'],['aprovar','Aprovar']],legs:(E,X)=>({dev:'testado',prod:X.esp?'esperando':'clientes'}),
+ acao:(()=>{const vai=E=>E.img==='re'?{v:[['m>prod','mal']],topo:'prod quebrou',mal:['prod'],nota:'A imagem de prod foi montada depois e veio com a biblioteca ruim. O que foi testado não foi o que subiu.'}:{v:[['dev>prod','bom']],topo:'No ar',nota:'A mesma imagem, identificada pelo commit, saiu de dev e chegou em prod.'};
+  return {juntar(E,X){if(E.apr){X.esp=1;return {v:[['m>dev','bom']],topo:'Esperando aprovação',nota:'Já está em dev. Alguém olha e aprova quando quiser.'}}const r=vai(E);return {...r,v:[['m>dev','bom'],[...r.v[0].slice(0,2),null,1.2]],dur:2.8,ganha:E.img==='re'?'a':'b'}},
+  aprovar(E,X){if(!X.esp)return {dur:.3,topo:'Nada para aprovar',nota:'Ligue a aprovação e junte uma mudança antes.'};X.esp=0;const r=vai(E);return {...r,ganha:E.img==='re'?'':'c'}}}})(),
+ metas:[['a','Montando de novo, junte na main.','Mesmo código, imagem diferente.'],['b','Use a mesma imagem e junte.','Você promove o que testou, não refaz.'],['c','Ligue a aprovação, junte e aprove.','O caminho é automático, mas a hora é sua.']]},
+{t:'Um erro que só aparece com gente de verdade',p:'A versão passou em todos os testes. Em produção, ela quebra para quem tem carrinho antigo.',q:'Como você diminui o estrago?',ilhas:['m','at','nv'],rotas:['m>at','m>nv'],vai:['m>nv>m','neutro','mal'],legs:{m:'10 mil pessoas',at:'funciona',nv:'com erro'},mal:['nv'],
+ ops:[['Testar mais em dev','Ajuda, mas dev nunca terá todos os carrinhos do mundo.'],['Mandar pouca gente primeiro','Isso. Se der errado, dá errado para poucos, e você volta.'],['Publicar de madrugada','Você descobre o erro às nove, com todo mundo dentro.']]},
+{t:'Publique com freio',ilhas:['m','at','nv'],rotas:['m>at','m>nv'],x:{},placar:[['err','viram erro'],['vol','para voltar']],nota:'São 10 mil pessoas usando. A versão 2 tem um erro.',
+ ctl:M=>msEsc(M,'est','Como publicar',[['tudo','Para todos'],['can','Canário 5%'],['bg','Blue/green']])+msEsc(M,'ver','Versão 2',[['ruim','Com erro'],['boa','Boa']]),bot:[['pub','Publicar'],['volta','Voltar atrás']],legs:(E,X)=>({m:'Pessoas',at:X.n===undefined?'100%':`${100-X.n}%`,nv:X.n===undefined?'0%':`${X.n}%`}),
+ acao:{pub(E,X){const r=E.ver==='ruim',c=E.est==='can';X.ru=r;X.est=E.est;X.n=c&&r?5:100;
+   return {v:[['m>nv',r?'mal':'bom','',0,c?1:7],...(c?[['m>at','bom','',0,7]]:[])],dur:2.4,topo:r?(c?'Parou nos 5%':'Todos na versão ruim'):'Tudo certo',mal:r?['nv']:[],placar:{err:r?(c?'500':'10.000'):'0',vol:{tudo:'10 min',can:'segundos',bg:'segundos'}[E.est]},
+   nota:r?(c?'A taxa de erro subiu nos 5%, e a publicação parou sozinha.':E.est==='bg'?'Todo mundo foi para a versão nova, mas a antiga continua ligada ao lado.':'A versão antiga já foi desligada. Voltar é publicar de novo.'):c?'Começou com 5%, os números ficaram bons, e foi até 100%.':'Publicou sem erro.',ganha:r?(c?'e':E.est==='tudo'?'d':''):''}},
+  volta(E,X){if(X.n===undefined)return {dur:.3,topo:'Nada publicado',nota:'Publique primeiro.'};const g=X.ru&&X.est==='bg';X.n=0;return {v:[['m>at','bom','',0,6]],dur:X.est==='tudo'?3:1.4,topo:'De volta à versão 1',nota:X.est==='tudo'?'Levou 10 minutos para subir a versão antiga de novo.':'Foi só apontar o tráfego de volta.',ganha:g?'f':''}}},
+ metas:[['d','Publique a versão com erro para todos.','Todo mundo descobriu o erro junto.'],['e','Publique a mesma versão com canário.','500 pessoas em vez de 10 mil.'],['f','Use blue/green, publique e volte atrás.','A versão antiga ainda estava ligada. Custa o dobro por um tempo.']]}],
+nomes:[['Promover o artefato','A imagem testada em dev é a mesma que vai para prod.'],['Rolling','Troca as máquinas aos poucos.'],['Blue/green','Duas versões ligadas, e o tráfego muda de uma vez.'],['Canário','Uma fatia pequena primeiro, olhando os números.'],['Migração compatível','Voltar o código não volta o banco. Mude o banco de um jeito que as duas versões entendam.']],
+cod:{f:'voltar.js',intro:'O canário decide sozinho: se mais de 2% das respostas forem erro, volta para a versão anterior.',
+js:`function deveVoltar(respostas) {
+  if (respostas.length === 0) {
+    return false;
+  }
+  const erros = respostas.filter((r) => r.status >= 500).length;
+  const taxa = erros / respostas.length;
+  return taxa > 0.02;
+}`,ask:[['Está vazia?','respostas.length === 0',1],['Contar os erros','respostas.filter((r) => r.status >= 500).length',4],['Calcular a taxa','erros / respostas.length',5]],
+L:{py:{n:'Python',f:'voltar.py',c:`def deve_voltar(respostas):
+    if {0}:
+        return False
+    erros = {1}
+    taxa = {2}
+    return taxa > 0.02`,g:[
+ [['respostas is None','Uma lista vazia não é None.'],['not respostas',1,'Em Python, lista vazia conta como falso. No JS, [] conta como verdadeiro.'],['respostas.length == 0','Lista em Python não tem length.']],
+ [['sum(r.status >= 500 for r in respostas)',1,'True vale 1, então somar é contar.'],['len(r.status >= 500 for r in respostas)','Um gerador não tem tamanho.'],['respostas.filter(r => r.status >= 500).length','Isto é JavaScript.']],
+ [['erros // len(respostas)','// corta a sobra. A taxa seria quase sempre 0.'],['erros / respostas.length','Lista em Python não tem length.'],['erros / len(respostas)',1,'A / do Python sempre dá número com vírgula.']]],end:'Sem o primeiro if, uma lista vazia daria ZeroDivisionError. No JS, daria NaN em silêncio.'},
+java:{n:'Java',f:'Voltar.java',c:`boolean deveVoltar(List<Resposta> respostas) {
+  if ({0}) {
+    return false;
+  }
+  long erros = {1};
+  double taxa = {2};
+  return taxa > 0.02;
+}`,g:[
+ [['respostas.isEmpty()',1,'Mais claro que size() == 0.'],['!respostas','Em Java, ! só funciona com boolean.'],['respostas.length == 0','length é de array. List usa size().']],
+ [['respostas.filter(r -> r.status() >= 500).size()','List não tem filter. Abra um stream antes.'],['respostas.stream().filter(r -> r.status() >= 500).length','Stream não tem length.'],['respostas.stream().filter(r -> r.status() >= 500).count()',1,'count devolve um long.']],
+ [['erros / respostas.size()','Inteiro dividido por inteiro corta a sobra. Daria 0.'],['(double) erros / respostas.size()',1,'Converte um dos lados antes de dividir.'],['(double) (erros / respostas.size())','Converte tarde demais: a divisão já virou 0.']]],end:'A divisão de inteiros é um dos erros mais comuns de quem vem do JS, onde todo número tem vírgula.'},
+go:{n:'Go',f:'voltar.go',c:`func deveVoltar(respostas []Resposta) bool {
+	if {0} {
+		return false
+	}
+	erros := 0
+	for _, r := range respostas {
+		if r.Status >= 500 {
+			{1}
+		}
+	}
+	taxa := {2}
+	return taxa > 0.02
+}`,g:[
+ [['respostas == nil','Uma lista vazia pode não ser nil.'],['len(respostas) == 0',1,'Vale para nil e para vazia.'],['!respostas','Em Go, ! só funciona com bool.']],
+ [['++erros','Go só tem o ++ depois do nome.'],['erros += true','Go não soma bool com número.'],['erros++',1,'Em Go, erros++ é uma instrução. Não dá para usar dentro de outra conta.']],
+ [['float64(erros) / float64(len(respostas))',1,'Go exige que os dois lados sejam do mesmo tipo.'],['erros / len(respostas)','Inteiro por inteiro corta a sobra. Daria 0.'],['float64(erros) / len(respostas)','Go não mistura float64 com int. Não compila.']]],end:'Go não tem filter pronto para listas. O for com contador é o jeito comum.'}}}});
+
+const missaoFargate=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você tirou o banco da internet, manteve o site de pé com uma zona fora e escreveu quem mantém os containers vivos em',
+ini:{sub:'pub',sg:'all',duas:false,nat:false},
+ilhas:{net:[.14,.64,'~Internet'],alb:[.4,.36,'ALB','#4f7cff'],api:[.66,.4,'API','#7ee0c3'],db:[.8,.76,'Banco'],za:[.72,.4,'Zona A','#7ee0c3'],zb:[.72,.8,'Zona B','#7ee0c3']},
+cenas:[
+{t:'Mil tentativas de senha por hora',p:'O banco ficou com endereço público, para dar para acessar de casa. Robôs acharam no mesmo dia.',q:'O que você faria?',topo:'Senha errada, senha errada...',ilhas:['net','db'],rotas:['net>db'],vai:['net>db','mal'],legs:{db:'porta 5432 aberta'},mal:['db'],
+ ops:[['Uma senha bem maior','Bom, mas os robôs continuam batendo, e uma falha no banco dispensa a senha.'],['Tirar o banco da internet','É a ideia desta missão. O que não tem caminho não pode ser atacado por ele.'],['Trocar a porta','Os robôs testam todas. Demoram um pouco mais.']]},
+{t:'Feche os caminhos até o banco',ilhas:['net','alb','api','db'],rotas:E=>['net>alb','alb>api','api>db',...(E.sub==='pub'?['net>db']:[])],nota:'O site precisa continuar funcionando.',
+ ctl:M=>msEsc(M,'sub','Subnet do banco',[['pub','Pública'],['priv','Privada']])+msEsc(M,'sg','O security group aceita',[['all','Qualquer um'],['api','Só a API']]),bot:[['atk','Atacar o banco'],['uso','Usar o site']],legs:E=>({alb:'recebe todos',api:'privada',db:E.sub==='pub'?'com endereço':'sem endereço'}),
+ acao:{atk(E){if(E.sub==='priv')return {v:[['net>alb>net','mal','neutro']],topo:'Sem caminho',nota:'O banco não tem endereço na internet. O único que atende é o ALB, e ele só fala HTTP.',ganha:'c'};if(E.sg==='api')return {v:[['net>db>net','mal','neutro']],topo:'Recusado',nota:'O banco tem endereço, mas o security group só deixa a API entrar.',ganha:'b'};return {v:[['net>db','mal','mal',0,5]],topo:'Chegou no banco',mal:['db'],nota:'Qualquer pessoa consegue tentar senhas.',ganha:'a'}},
+  uso(E){return {v:[['net>alb>api>db','bom']],dur:2.8,topo:'Site no ar',nota:E.sub==='priv'&&E.sg==='api'?'O cliente fala com o ALB, o ALB com a API, e só ela com o banco.':'Funciona, mas o banco continua exposto.',ganha:E.sub==='priv'&&E.sg==='api'?'d':''}}},
+ metas:[['a','Com tudo aberto, ataque o banco.','Porta aberta para o mundo é convite.'],['b','Deixe só a API no security group e ataque.','É um firewall por recurso.'],['c','Mude para a subnet privada e ataque.','Sem rota da internet, o pedido nem chega.'],['d','Com as duas proteções, use o site.','Quem precisa passar continua passando.']]},
+{t:'Uma zona da AWS caiu, e o site foi junto',p:'A região tem várias zonas, que são prédios separados. O seu container estava em uma só.',q:'O que você mudaria?',ilhas:['net','alb','za'],rotas:['net>alb','alb>za'],vai:['net>alb>za','mal'],legs:{alb:'procura alguém',za:'sem energia'},mal:['za'],
+ ops:[['Uma máquina maior','Continua num prédio só.'],['Um container em cada zona','Isso. O ALB manda todo mundo para a zona que sobrou.'],['Fazer backup mais vezes','Ajuda a recuperar os dados, mas o site cai do mesmo jeito.']]},
+{t:'Sobreviva à queda de uma zona',ilhas:['net','alb','za','zb'],rotas:E=>['net>alb','alb>za',...(E.duas?['alb>zb']:[])],apaga:E=>({zb:E.duas?1:.35}),nota:'As duas zonas são subnets privadas.',
+ ctl:M=>M.chave('duas','Um container em cada zona')+M.chave('nat','NAT Gateway'),bot:[['queda','Derrubar a zona A'],['fora','Chamar API externa']],legs:E=>({alb:E.nat?'com NAT':'sem NAT',za:'1 container',zb:E.duas?'1 container':'vazia'}),
+ acao:{queda:E=>E.duas?{v:[['net>alb>zb','bom','',0,4]],dur:2.4,topo:'Continua no ar',mal:['za'],nota:'O ALB parou de mandar gente para a zona A. O ECS já está subindo outro container.',ganha:'f'}:{v:[['net>alb>net','neutro','mal',0,3]],dur:2.4,topo:'Fora do ar',mal:['za'],nota:'O ALB não tem para quem mandar.',ganha:'e'},
+  fora:E=>E.nat?{v:[['za>alb>net','bom']],topo:'Saiu pelo NAT',nota:'Ele deixa sair e não deixa entrar. Mas cobra por hora e por gigabyte, mesmo parado.',ganha:'h'}:{v:[['za>alb','mal']],topo:'Sem saída',mal:['za'],nota:'Subnet privada não alcança a internet sozinha. Nem para baixar a imagem.',ganha:'g'}},
+ metas:[['e','Com um container só, derrube a zona A.','Um lugar só é um ponto único de falha.'],['f','Ponha um em cada zona e derrube de novo.','Ninguém percebeu.'],['g','Sem o NAT, chame uma API externa.','Privada vale para os dois lados.'],['h','Ligue o NAT e chame de novo.','Para serviços da própria AWS, um VPC endpoint costuma sair mais barato.']]}],
+nomes:[['VPC e subnet','A sua rede na AWS, dividida em pedaços. A pública tem rota para a internet, a privada não.'],['Security group','O firewall de cada recurso. Pode aceitar outro security group em vez de um endereço.'],['Zona de disponibilidade','Um ou mais prédios separados dentro da região.'],['Task e service','A task é o container rodando. O service mantém o número que você pediu.'],['Fargate','Você entrega o container, e a AWS cuida da máquina.']],
+cod:{f:'servico.js',intro:'É o que o service do ECS faz o tempo todo: descarta os containers doentes e sobe novos até dar o número pedido.',
+js:`function ajustar(tarefas, desejado) {
+  const vivas = tarefas.filter((t) => t.saudavel);
+  while (vivas.length < desejado) {
+    vivas.push(novaTarefa());
+  }
+  return vivas;
+}`,ask:[['Ficar com as saudáveis','tarefas.filter((t) => t.saudavel)',1],['Ainda falta?','vivas.length < desejado',2],['Subir mais uma','vivas.push(novaTarefa())',3]],
+L:{py:{n:'Python',f:'servico.py',c:`def ajustar(tarefas, desejado):
+    vivas = {0}
+    while {1}:
+        {2}
+    return vivas`,g:[
+ [['[t.saudavel for t in tarefas]','Daria uma lista de True e False, sem as tarefas.'],['[t for t in tarefas if t.saudavel]',1,'O if no fim é o filter.'],['tarefas.filter(t => t.saudavel)','Isto é JavaScript.']],
+ [['len(vivas) < desejado',1,'len é uma função.'],['vivas.length < desejado','Lista em Python não tem length.'],['vivas < desejado','Lista não se compara com número. Dá TypeError.']],
+ [['vivas.push(nova_tarefa())','push é do JavaScript.'],['vivas + [nova_tarefa()]','Cria outra lista e joga fora. O while nunca terminaria.'],['vivas.append(nova_tarefa())',1,'append muda a própria lista.']]],end:'Esse padrão, comparar o desejado com o atual e corrigir, também é o coração do Kubernetes.'},
+java:{n:'Java',f:'Servico.java',c:`List<Tarefa> ajustar(List<Tarefa> tarefas, int desejado) {
+  List<Tarefa> vivas = new ArrayList<>({0});
+  while ({1}) {
+    {2};
+  }
+  return vivas;
+}`,g:[
+ [['tarefas.stream().filter(t -> t.saudavel()).toList()',1,'O toList devolve uma lista que não aceita add. Por isso o new ArrayList em volta.'],['tarefas.filter(t -> t.saudavel())','List não tem filter. Abra um stream antes.'],['tarefas.stream().map(t -> t.saudavel()).toList()','map daria uma lista de true e false.']],
+ [['vivas.length < desejado','length é de array.'],['vivas.size() < desejado',1,'List usa size(), com parênteses.'],['vivas.size < desejado','size é método, então precisa de parênteses.']],
+ [['vivas.push(novaTarefa())','List não tem push.'],['vivas = vivas + novaTarefa()','+ só junta números e textos.'],['vivas.add(novaTarefa())',1,'add põe no fim da lista.']]],end:'Também dá para escrever Tarefa::saudavel no lugar da seta.'},
+go:{n:'Go',f:'servico.go',c:`func ajustar(tarefas []Tarefa, desejado int) []Tarefa {
+	vivas := []Tarefa{}
+	for _, t := range tarefas {
+		if {0} {
+			vivas = append(vivas, t)
+		}
+	}
+	for {1} {
+		{2}
+	}
+	return vivas
+}`,g:[
+ [['t.saudavel','Quase. Em Go, maiúscula e minúscula são nomes diferentes, e o campo é Saudavel.'],['t.Saudavel',1,'Já é bool, não precisa comparar com true.'],['t.Saudavel === true','Go não tem ===.']],
+ [['vivas.length < desejado','Slice em Go não tem propriedades.'],['while len(vivas) < desejado','Go não tem while. O for já está escrito.'],['len(vivas) < desejado',1,'O for só com a condição é o while de Go.']],
+ [['vivas = append(vivas, novaTarefa())',1,'append devolve a lista nova, então você guarda de volta.'],['vivas.push(novaTarefa())','Slice em Go não tem métodos.'],['append(vivas, novaTarefa())','A lista nova se perde, e Go nem compila.']]],end:'O Docker e o Kubernetes são escritos em Go, e fazem exatamente esse laço.'}}}});
+
+const missaoSegredos=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você tirou a senha do código, trocou ela sem publicar nada, achou o tempo certo de guardar em memória e escondeu um segredo do log em',
+ini:{onde:'cod',cache:'0'},
+ilhas:{d:[.14,.62,'~Você'],git:[.44,.36,'GitHub'],app:[.76,.4,'App','#7ee0c3'],cof:[.52,.8,'Cofre','#4f7cff']},
+cenas:[
+{t:'A senha do banco foi num commit',p:'Era só um teste, mas o repositório é público. Você percebeu dois minutos depois.',q:'O que você faz primeiro?',topo:'Enviado há 2 min',ilhas:['d','git'],rotas:['d>git'],vai:['d>git','mal'],legs:{git:'senha à vista'},mal:['git'],
+ ops:[['Apagar o commit','Robôs já copiaram. E o histórico pode continuar acessível por um tempo.'],['Trocar a senha','Isso. Considere vazada. A senha antiga precisa parar de funcionar agora.'],['Deixar o repositório privado','Quem copiou continua com a cópia.']]},
+{t:'Tire a senha do código',ilhas:['d','git','app','cof'],rotas:E=>['d>git','git>app',...(E.onde==='cofre'?['d>cof','cof>app']:[])],apaga:E=>({cof:E.onde==='cofre'?1:.35}),nota:'Três serviços usam a mesma senha.',
+ ctl:M=>msEsc(M,'onde','A senha fica',[['cod','No código'],['cofre','No cofre']]),bot:[['push','Enviar commit'],['trocar','Trocar a senha']],legs:E=>({git:E.onde==='cod'?'com a senha':'só o nome dela',app:'3 serviços',cof:E.onde==='cofre'?'Secrets Manager':'vazio'}),
+ acao:{push:E=>E.onde==='cod'?{v:[['d>git','mal']],topo:'Senha exposta',mal:['git'],nota:'Quem lê o repositório lê a senha. E ela fica no histórico para sempre.',ganha:'a'}:{v:[['d>git>app','bom']],topo:'Nada a esconder',nota:'No código só aparece "prod/banco", o nome do segredo.',ganha:'c'},
+  trocar:E=>E.onde==='cod'?{v:[['d>git>app','mal','mal',0,3]],dur:2.8,topo:'3 publicações',mal:['app'],nota:'Mudar a senha é mudar o código dos três, revisar e publicar. Enquanto isso, eles ficam sem banco.',ganha:'b'}:{v:[['d>cof>app','bom']],dur:2.2,topo:'Trocada',nota:'Os serviços leem o valor novo do cofre. Nenhum código mudou.',ganha:'d'}},
+ metas:[['a','Com a senha no código, envie um commit.','É assim que começa a maioria dos vazamentos.'],['b','Ainda no código, troque a senha.','Quando trocar dói, ninguém troca.'],['c','Mude para o cofre e envie um commit.','O código sabe o nome, não o valor.'],['d','Com o cofre, troque a senha.','Dá até para agendar a troca automática.']]},
+{t:'O cofre virou o gargalo',p:'O app lê a senha do cofre a cada requisição. Ficou mais lento, e cada leitura é cobrada.',q:'O que você faria?',ilhas:['app','cof'],rotas:['app>cof'],vai:['app>cof>app','mal'],legs:{app:'a cada requisição',cof:'milhões de leituras'},
+ ops:[['Voltar a senha para o código','Resolve a lentidão e traz o problema antigo de volta.'],['Guardar na memória por um tempo','Isso. A pergunta é quanto tempo.'],['Pedir um cofre mais rápido','Mesmo rápido, seriam milhões de leituras do mesmo valor.']]},
+{t:'Ache o tempo certo',ilhas:['d','app','cof'],rotas:['d>app','app>cof'],placar:[['lei','leituras'],['ms','a mais por pedido']],nota:'O app busca a senha e pode guardar na memória.',
+ ctl:M=>msEsc(M,'cache','Guardar por',[['0','Nada'],['5','5 minutos'],['s','Para sempre']]),bot:[['req','1.000 requisições'],['rot','Trocar a senha e usar']],legs:E=>({d:'Clientes',app:{0:'não guarda',5:'guarda 5 min',s:'guarda sempre'}[E.cache],cof:'cobra por leitura'}),
+ acao:{req(E){const z=E.cache==='0';return {v:[['d>app','neutro','',0,6],['app>cof>app',z?'mal':'bom','',.4,z?8:1]],dur:3,topo:z?'1.000 leituras':'1 leitura',placar:{lei:z?'1.000':'1',ms:z?'20 ms':'0 ms'},nota:z?'O mesmo valor, mil vezes.':'A primeira buscou, as outras usaram a memória.',ganha:z?'e':E.cache==='5'?'f':''}},
+  rot(E){const s=E.cache==='s';return {v:[['d>app',s?'mal':'bom'],...(s?[]:[['app>cof>app','bom','',.8]])],dur:2.6,topo:s?'Acesso negado':'Senha nova em uso',mal:s?['app']:[],nota:s?'A memória tem a senha antiga, e nada manda o app buscar de novo. Só reiniciando.':E.cache==='5'?'Em até 5 minutos o app busca a nova. E, se o banco recusar, ele pode buscar na hora.':'Como busca sempre, já pegou a nova.',ganha:s?'g':E.cache==='5'?'h':''}}},
+ metas:[['e','Sem guardar, mande 1.000 requisições.','Seguro, lento e caro.'],['f','Guarde por 5 minutos e mande de novo.','Uma leitura no lugar de mil.'],['g','Guarde para sempre e troque a senha.','Rápido, até o dia da troca.'],['h','Volte para 5 minutos e troque a senha.','O app se acerta sozinho.']]}],
+nomes:[['Secrets Manager','O cofre da AWS, com troca automática.'],['Parameter Store','Mais barato, para configuração e segredos simples.'],['Permissão no segredo','A role do app lê só o segredo dela, nunca todos.'],['Rotacionar','Trocar de tempos em tempos, e na hora em que vazar.'],['Onde não pôr','Código, Dockerfile, YAML do CI e log.']],
+cod:{f:'mascarar.js',intro:'Quando um segredo precisa aparecer num log, mostre só o fim dele. Dá para reconhecer sem revelar.',
+js:`function mascarar(segredo) {
+  if (segredo.length <= 4) {
+    return "****";
+  }
+  const fim = segredo.slice(-4);
+  return "*".repeat(segredo.length - 4) + fim;
+}`,ask:[['É curto demais?','segredo.length <= 4',1],['Pegar os 4 últimos','segredo.slice(-4)',4],['Repetir o asterisco','"*".repeat(segredo.length - 4)',5]],
+L:{py:{n:'Python',f:'mascarar.py',c:`def mascarar(segredo):
+    if {0}:
+        return "****"
+    fim = {1}
+    return {2} + fim`,g:[
+ [['segredo.length <= 4','Texto em Python não tem length.'],['len(segredo) <= 4',1,'len serve para texto, lista e dict.'],['segredo <= 4','Texto não se compara com número.']],
+ [['segredo[-4:]',1,'O fatiamento aceita número negativo, como o slice.'],['segredo[-4]','Sem os dois-pontos, vem uma letra só.'],['segredo.slice(-4)','slice é do JavaScript.']],
+ [['"*".repeat(len(segredo) - 4)','repeat é do JavaScript.'],['"*" + (len(segredo) - 4)','Não dá para somar texto com número em Python.'],['"*" * (len(segredo) - 4)',1,'Em Python, texto vezes número repete.']]],end:'O fatiamento funciona igual em listas: itens[-4:] são os quatro últimos.'},
+java:{n:'Java',f:'Mascarar.java',c:`String mascarar(String segredo) {
+  if ({0}) {
+    return "****";
+  }
+  String fim = {1};
+  return {2} + fim;
+}`,g:[
+ [['segredo.length() <= 4',1,'Em String, length é método. Em array, é propriedade.'],['segredo.length <= 4','Em String, precisa dos parênteses.'],['segredo.size() <= 4','size() é de List e Map.']],
+ [['segredo.substring(-4)','Java não aceita posição negativa. Dá exceção.'],['segredo.substring(segredo.length() - 4)',1,'Você calcula a posição de início.'],['segredo.slice(-4)','slice é do JavaScript.']],
+ [['"*" * (segredo.length() - 4)','* em Java é só para números.'],['"*" + (segredo.length() - 4)','Compila, mas junta o número: daria *12.'],['"*".repeat(segredo.length() - 4)',1,'Mesmo nome do JS, desde o Java 11.']]],end:'Para senhas em memória, algumas APIs de Java usam char[] em vez de String, porque dá para apagar depois.'},
+go:{n:'Go',f:'mascarar.go',c:`func mascarar(segredo string) string {
+	if {0} {
+		return "****"
+	}
+	fim := {1}
+	return {2} + fim
+}`,g:[
+ [['segredo.length <= 4','string em Go não tem propriedades.'],['segredo.len() <= 4','len é função, não método.'],['len(segredo) <= 4',1,'Conta bytes. Para letras com acento, use utf8.RuneCountInString.']],
+ [['segredo[-4:]','Go não aceita posição negativa. Nem compila.'],['segredo[len(segredo)-4:]',1,'O fatiamento existe, mas você calcula o início.'],['segredo.slice(-4)','slice é do JavaScript.']],
+ [['strings.Repeat("*", len(segredo)-4)',1,'As funções de texto moram no pacote strings.'],['"*" * (len(segredo) - 4)','* em Go é só para números.'],['"*".repeat(len(segredo) - 4)','string em Go não tem métodos.']]],end:'Em Go, muita coisa que no JS é método vira função de um pacote: strings, slices, maps.'}}}});
+
+const missaoObserv=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você achou os clientes que a média escondia, trocou o alerta que acordava à toa por um que importa e calculou um percentil em',
+ini:{sit:'lento',met:'med',al:'cpu',ev:'bkp'},
+ilhas:{c:[.14,.62,'~Clientes'],api:[.48,.38,'API','#7ee0c3'],p:[.8,.6,'Painel','#4f7cff'],v:[.8,.6,'Você','#4f7cff']},
+cenas:[
+{t:'O painel está verde, e o cliente reclama',p:'O tempo médio de resposta é 200 ms. Mesmo assim, toda semana alguém escreve que o site trava.',q:'Onde você olharia?',topo:'Média: 200 ms',ilhas:['c','api','p'],rotas:['c>api','api>p'],vai:['c>api>c','neutro','mal'],legs:{api:'às vezes trava',p:'tudo verde'},
+ ops:[['Na média da última hora','É a mesma média, só que mais recente. Ela continua escondendo.'],['Nos pedidos mais lentos','É a ideia desta missão. Os poucos que sofrem somem dentro da média.'],['Na CPU do servidor','Pode estar tranquila. O problema talvez seja uma chamada externa.']]},
+{t:'Meça o que o cliente sente',ilhas:['c','api','p'],rotas:['c>api','api>p'],placar:[['val','o painel mostra'],['ruim','clientes sofrendo']],nota:'São 100 pedidos. Escolha a situação e o número do painel.',
+ ctl:M=>msEsc(M,'sit','O que está acontecendo',[['bem','Tudo normal'],['lento','2 de 100 travam']])+msEsc(M,'met','O painel mostra',[['med','Média'],['p99','p99']]),bot:[['medir','Medir 100 pedidos']],legs:E=>({api:E.sit==='bem'?'rápida':'2 levam 5 s',p:E.met==='med'?'média':'p99'}),
+ acao:{medir(E){const l=E.sit==='lento',m=E.met==='med';return {v:[['c>api>p','bom','',0,6],...(l?[['c>api','mal','',.5,2]]:[])],dur:2.8,topo:l?(m?'198 ms':'5 s'):m?'100 ms':'150 ms',mal:l&&!m?['p']:[],placar:{val:l?(m?'198 ms':'5.000 ms'):m?'100 ms':'150 ms',ruim:l?'2 de 100':'nenhum'},nota:l?(m?'98 rápidos e 2 travados dão 198 ms. Parece ótimo.':'O p99 diz: 1 em cada 100 espera isso ou mais.'):m?'Todos rápidos, e a média concorda.':'Até os mais lentos estão bem.',ganha:l?(m?'a':'b'):m?'':'c'}}},
+ metas:[['a','Com 2 travando, veja a média.','Dois clientes esperando 5 segundos, e o painel verde.'],['b','Troque para o p99 e meça.','Ele mostra justamente quem a média esconde.'],['c','Com tudo normal, veja o p99.','Agora você sabe que o verde é verde.']]},
+{t:'200 alertas por dia',p:'O celular apita por qualquer coisa. O time colocou no silencioso. Ontem o pagamento caiu, e ninguém viu.',q:'O que você faria?',ilhas:['api','v'],rotas:['api>v'],vai:['api>v','mal'],legs:{api:'apita sempre',v:'no silencioso'},
+ ops:[['Pôr mais gente de plantão','Mais gente ignorando os mesmos 200 alertas.'],['Avisar só o que o cliente sente','Isso. Poucos alertas, e todos pedem uma ação.'],['Desligar todos','Silêncio total, até o cliente ligar.']]},
+{t:'Escolha o que vale acordar alguém',ilhas:['api','v'],rotas:['api>v'],fita:'Sua madrugada',nota:'São 3 da manhã. Escolha o alerta e o que acontece.',
+ ctl:M=>msEsc(M,'al','Avisar quando',[['cpu','CPU passar de 80%'],['err','Erros acima de 2% por 5 min']])+msEsc(M,'ev','Às 3 da manhã',[['bkp','Roda o backup'],['pag','Pagamento falha']]),bot:[['vai','Passar a madrugada']],legs:E=>({api:E.ev==='bkp'?'CPU 95%, sem erros':'CPU 30%, com erros',v:'dormindo'}),
+ acao:{vai(E){const c=E.al==='cpu',b=E.ev==='bkp',ap=c===b;return {v:ap?[['api>v',b?'mal':'bom','',0,2]]:[],topo:ap?'O celular apitou':'Silêncio',mal:ap===b?['v']:[],fita:[[ap?(b?'acordou à toa':'acordou na hora'):b?'dormiu bem':'ninguém viu',ap!==b]],nota:ap?(b?'A CPU subiu por causa do backup, como toda noite. Nenhum cliente notou.':'3% dos pagamentos falhando. O alerta trouxe o link do que fazer.'):b?'O backup rodou, ninguém sofreu, ninguém acordou.':'A CPU estava baixa, porque os pagamentos falhavam rápido.',ganha:c?(b?'d':'e'):b?'g':'f'}}},
+ metas:[['d','Com o alerta de CPU, rode o backup.','CPU alta é uma causa possível, não um problema.'],['e','Com o alerta de CPU, o pagamento falha.','O problema de verdade não mexeu na CPU.'],['f','Troque para o alerta de erros, com a mesma falha.','Ele olha o que o cliente sente.'],['g','Com o alerta de erros, rode o backup.','Só acorda quem precisa agir.']]}],
+nomes:[['Log, métrica e trace','O que aconteceu, os números no tempo, e o caminho de um pedido entre serviços.'],['Percentil (p99)','99 de cada 100 pedidos foram mais rápidos que isso.'],['RED','Para serviços: quantos pedidos, quantos erros, quanto demora.'],['Sintoma e causa','Alerte o que o cliente sente. Use as causas para investigar.'],['Runbook','O que fazer quando o alerta toca. Todo alerta tem um.']],
+cod:{f:'percentil.js',intro:'O p99 é simples: ponha os tempos em ordem e olhe quem está na posição 99 de 100.',
+js:`function percentil(tempos, p) {
+  const ordem = [...tempos].sort((a, b) => a - b);
+  const pos = Math.ceil((p / 100) * ordem.length) - 1;
+  return ordem[pos];
+}`,ask:[['Pôr em ordem','[...tempos].sort((a, b) => a - b)',1],['Achar a posição','Math.ceil((p / 100) * ordem.length) - 1',2],['Pegar o tempo','ordem[pos]',3]],
+L:{py:{n:'Python',f:'percentil.py',c:`import math
+
+def percentil(tempos, p):
+    ordem = {0}
+    pos = {1}
+    return {2}`,g:[
+ [['tempos.sort()','Ordena a lista original e devolve None.'],['sorted(tempos)',1,'Devolve uma lista nova, e já ordena números como números.'],['sorted(tempos, lambda a, b: a - b)','Python não recebe comparador assim. Nem precisa.']],
+ [['math.ceil(p / 100 * len(ordem)) - 1',1,'Com 100 tempos e p 99, dá a posição 98, que é a 99ª.'],['Math.ceil(p / 100 * len(ordem)) - 1','Em Python, o módulo é minúsculo.'],['round(p / 100 * len(ordem))','Pode passar do fim da lista.']],
+ [['ordem(pos)','Parênteses chamam função.'],['ordem.get(pos)','get é de dict.'],['ordem[pos]',1,'Igual ao JS. Mas, fora da lista, dá IndexError em vez de undefined.']]],end:'O módulo statistics já traz quantiles pronto.'},
+java:{n:'Java',f:'Percentil.java',c:`double percentil(double[] tempos, int p) {
+  double[] ordem = tempos.clone();
+  {0};
+  int pos = {1};
+  return {2};
+}`,g:[
+ [['ordem.sort()','Array em Java não tem métodos assim.'],['Collections.sort(ordem)','Collections trabalha com List.'],['Arrays.sort(ordem)',1,'Ordena no lugar. Por isso o clone antes.']],
+ [['(int) Math.ceil(p / 100 * ordem.length) - 1','99 / 100 entre inteiros dá 0. Falta o .0.'],['(int) Math.ceil(p / 100.0 * ordem.length) - 1',1,'O 100.0 evita a divisão de inteiros, e o (int) converte de volta.'],['Math.ceil(p / 100.0 * ordem.length) - 1','O resultado é double, e não cabe num int sem cast.']],
+ [['ordem[pos]',1,'Em array, colchetes.'],['ordem.get(pos)','get é de List.'],['ordem.at(pos)','at é do JavaScript.']]],end:'Em produção, bibliotecas como o Micrometer calculam isso sem guardar todos os tempos.'},
+go:{n:'Go',f:'percentil.go',c:`func percentil(tempos []float64, p int) float64 {
+	ordem := slices.Clone(tempos)
+	{0}
+	pos := {1}
+	return {2}
+}`,g:[
+ [['slices.Sort(ordem)',1,'Ordena no lugar. Por isso o Clone antes.'],['ordem.sort()','Slice em Go não tem métodos.'],['ordem = slices.Sort(ordem)','Sort não devolve nada. Ele muda a própria lista.']],
+ [['p / 100 * len(ordem) - 1','99 / 100 entre inteiros dá 0.'],['math.Ceil(p / 100 * len(ordem)) - 1','math.Ceil só aceita float64.'],['int(math.Ceil(float64(p)/100*float64(len(ordem)))) - 1',1,'Muitas conversões, mas nada acontece escondido.']],
+ [['ordem.get(pos)','Slice em Go não tem métodos.'],['ordem[pos]',1,'Fora da lista, o programa para com um panic.'],['ordem.at(pos)','at é do JavaScript.']]],end:'E uma pegadinha do JS: [10, 9].sort() sem comparador ordena como texto e devolve [10, 9].'}}}});
+
+const missaoCusto=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você achou quem fez a conta subir, criou um aviso para a próxima vez, escolheu como pagar cada carga e somou a conta por serviço em',
+ini:{ver:'total',bud:false,uso:'prod',pag:'dem'},
+ilhas:{v:[.14,.62,'~Você'],con:[.46,.36,'Conta','#4f7cff'],nat:[.8,.4,'NAT'],ec:[.68,.8,'EC2'],aws:[.72,.56,'Servidor','#7ee0c3']},
+cenas:[
+{t:'A conta foi de 5 para 120 dólares',p:'É a sua conta de estudos. Você não lembra de ter criado nada diferente este mês.',q:'O que você faz primeiro?',topo:'US$ 120',ilhas:['v','con'],rotas:['v>con'],vai:['con>v','mal'],legs:{con:'US$ 120'},mal:['con'],
+ ops:[['Apagar tudo','Resolve, mas leva junto o que você queria. E você não aprende o que foi.'],['Ver a conta separada por serviço','É a ideia desta missão. Quase sempre um serviço só explica a subida.'],['Esperar o mês que vem','O que está ligado continua cobrando enquanto você espera.']]},
+{t:'Ache o culpado',ilhas:['v','con','nat','ec'],rotas:['v>con','con>nat','con>ec'],fita:'O que o Cost Explorer mostra',nota:'Escolha como olhar a conta.',
+ ctl:M=>msEsc(M,'ver','Separar por',[['total','Só o total'],['serv','Serviço'],['tag','Projeto']])+M.chave('bud','Aviso ao passar de US$ 10'),bot:[['olhar','Abrir a conta'],['mes','Viver mais um mês']],legs:E=>({con:E.bud?'com aviso':'sem aviso',nat:E.ver==='serv'?'US$ 95':E.ver==='tag'?'tutorial de rede':'?',ec:E.ver==='serv'?'US$ 18':E.ver==='tag'?'portfólio':'?'}),
+ acao:{olhar(E){const s=E.ver==='serv',t=E.ver==='tag';return {v:[['v>con','neutro'],...(s||t?[['con>nat','mal','',.8],['con>ec','neutro','',.8]]:[])],dur:2.2,topo:s?'NAT: US$ 95':t?'Tutorial: US$ 98':'US$ 120',mal:s||t?['nat']:[],fita:s?[['NAT 95',false],['EC2 18',true],['outros 7',true]]:t?[['tutorial 98',false],['portfólio 22',true]]:[['total 120',false]],nota:s?'Um NAT Gateway criado num tutorial e nunca apagado. Ele cobra por hora, mesmo sem uso.':t?'A etiqueta diz de onde veio: aquele tutorial de rede.':'120 de quê?',ganha:s?'b':t?'c':'a'}},
+  mes(E){return {v:[['con>v',E.bud?'bom':'mal','',0,E.bud?1:4]],dur:2,topo:E.bud?'Aviso no dia 3':'Susto no dia 30',mal:E.bud?[]:['con'],fita:[[E.bud?'aviso: US$ 10':'fatura: US$ 120',E.bud]],nota:E.bud?'O e-mail chegou no dia 3, com 10 dólares gastos. Deu tempo de apagar.':'Você só soube quando a fatura fechou.',ganha:E.bud?'d':''}}},
+ metas:[['a','Abra a conta só com o total.','O total assusta, mas não explica.'],['b','Separe por serviço e abra.','95 dos 120 estão num lugar só.'],['c','Separe por projeto e abra.','Só funciona se você puser etiquetas ao criar.'],['d','Ligue o aviso e viva mais um mês.','Crie um budget no primeiro dia de qualquer conta.']]},
+{t:'O ambiente de testes fica ligado 24 horas',p:'O time usa das 9 às 19, de segunda a sexta. São 50 horas de uso numa semana de 168.',q:'Que mudança rende mais?',ilhas:['v','aws'],rotas:['v>aws'],vai:['aws>v','mal'],legs:{v:'Time',aws:'ligado no domingo'},
+ ops:[['Usar uma máquina 10% menor','Economiza 10%, e ela continua ligada no domingo.'],['Desligar fora do horário','Isso. São 118 horas pagas por semana sem ninguém usar.'],['Guardar menos logs','Vale fazer, mas costuma ser uma fatia menor.']]},
+{t:'Pague cada carga do jeito certo',ilhas:['v','aws'],rotas:['v>aws'],placar:[['cu','por mês'],['ri','risco']],nota:'Os valores são exemplos, partindo de US$ 100.',
+ ctl:M=>msEsc(M,'uso','O que roda',[['prod','Site, 24h'],['dev','Testes, 50h por semana'],['lote','Relatório que pode parar']])+msEsc(M,'pag','Como pagar',[['dem','Normal'],['comp','Contrato de 1 ano'],['spot','Spot']])+M.chave('desl','Desligar sem uso'),bot:[['calc','Fazer a conta']],legs:E=>({v:'Time',aws:{prod:'site',dev:'testes',lote:'relatório'}[E.uso]}),
+ acao:{calc(E){let c={dem:100,comp:70,spot:30}[E.pag],ri='baixo',no='',g='',m=false;
+  if(E.uso==='prod'){if(E.desl){m=true;ri='site fora';no='Desligou o site de madrugada, com gente comprando.'}else if(E.pag==='spot'){m=true;ri='pode cair';no='A AWS pode pedir a máquina de volta com 2 minutos de aviso. No site, isso é queda.';g='g'}else if(E.pag==='comp'){no='Está sempre ligado, então o contrato só dá desconto.';g='d'}else no='Funciona, e é o preço cheio.'}
+  else if(E.uso==='dev'){if(E.desl&&E.pag!=='comp'){c=Math.round(c*.3);no='Paga 50 das 168 horas.';if(E.pag==='dem')g='e'}else no=E.pag==='comp'?'O contrato cobra as 24 horas, usando ou não.':'Está pagando pelo domingo.'}
+  else{if(E.pag==='spot'){no='Se a máquina for tomada, o relatório continua depois. O desconto compensa.';g='f'}else no='Este trabalho aceita pausa. Dá para pagar bem menos.'}
+  return {v:[['v>aws',m?'mal':'bom','',0,3]],topo:`US$ ${c}`,mal:m?['aws']:[],placar:{cu:`US$ ${c}`,ri},nota:no,ganha:g}}},
+ metas:[['d','Pague o site com contrato de 1 ano.','Carga estável combina com compromisso.'],['e','Pague os testes no preço normal, desligando sem uso.','O recurso mais barato é o desligado.'],['f','Rode o relatório em Spot.','Sobra de máquina da AWS, com desconto grande.'],['g','Tente pôr o site em Spot.','Barato, mas sozinho não serve para o que não pode parar.']]}],
+nomes:[['O que é cobrado','Tempo ligado, uso, armazenamento e dados que saem.'],['Cost Explorer','A conta por serviço, por dia e por etiqueta.'],['Budget','Avisa quando o gasto, ou a previsão, passa do limite.'],['Savings Plans','Desconto em troca de um compromisso de 1 ou 3 anos.'],['Suspeitos de sempre','NAT Gateway, logs sem prazo, máquina parada e tráfego entre zonas.']],
+cod:{f:'conta.js',intro:'Soma os gastos de cada serviço. É o "agrupar por" que o Cost Explorer faz para você.',
+js:`function porServico(itens) {
+  const total = {};
+  for (const item of itens) {
+    const antes = total[item.servico] ?? 0;
+    total[item.servico] = antes + item.valor;
+  }
+  return total;
+}`,ask:[['Começar vazio','{}',1],['Quanto já tinha','total[item.servico] ?? 0',3],['Guardar a soma','total[item.servico] = antes + item.valor',4]],
+L:{py:{n:'Python',f:'conta.py',c:`def por_servico(itens):
+    total = {0}
+    for item in itens:
+        antes = {1}
+        {2}
+    return total`,g:[
+ [['{}',1,'Igual ao JS, mas aqui é um dict.'],['[]','Isso é uma lista, e só aceita posição numérica.'],['set()','Um set não guarda valores por chave.']],
+ [['total[item.servico] ?? 0','Python não tem ??.'],['total[item.servico] or 0','Se a chave falta, dá KeyError antes do or.'],['total.get(item.servico, 0)',1,'O segundo argumento é o valor quando não acha.']],
+ [['total.set(item.servico, antes + item.valor)','set é do Map do JavaScript.'],['total[item.servico] = antes + item.valor',1,'Cria a chave ou troca o valor.'],['total.item.servico = antes + item.valor','Dict em Python não aceita ponto.']]],end:'collections.Counter e defaultdict(float) fazem o mesmo com menos linhas.'},
+java:{n:'Java',f:'Conta.java',c:`Map<String, Double> porServico(List<Item> itens) {
+  Map<String, Double> total = {0};
+  for (Item item : itens) {
+    double antes = {1};
+    {2};
+  }
+  return total;
+}`,g:[
+ [['{}','Java não tem objeto literal.'],['new HashMap<>()',1,'HashMap é o mais comum. Para manter a ordem, LinkedHashMap.'],['new Map<>()','Map é uma interface. Você cria uma das classes que a cumprem.']],
+ [['total.get(item.servico())','Se não existe, vem null, e null não vira double. Quebra com NullPointerException.'],['total[item.servico()] ?? 0','Java não tem ?? nem colchetes em Map.'],['total.getOrDefault(item.servico(), 0.0)',1,'O 0.0 precisa da vírgula para ser double.']],
+ [['total.put(item.servico(), antes + item.valor())',1,'put cria ou troca.'],['total.set(item.servico(), antes + item.valor())','O Map de Java grava com put.'],['total.add(item.servico(), antes + item.valor())','add é de List e Set.']]],end:'Numa linha: total.merge(item.servico(), item.valor(), Double::sum).'},
+go:{n:'Go',f:'conta.go',c:`func porServico(itens []Item) map[string]float64 {
+	total := {0}
+	for _, item := range itens {
+		antes := {1}
+		{2}
+	}
+	return total
+}`,g:[
+ [['new(map[string]float64)','Dá um ponteiro para um map que ainda não existe.'],['{}','Go precisa do tipo das chaves e dos valores.'],['map[string]float64{}',1,'Chave texto, valor com vírgula.']],
+ [['total[item.Servico]',1,'Chave que não existe já vale 0. Não precisa de ??.'],['total[item.Servico] ?? 0','Go não tem ??.'],['total.get(item.Servico, 0)','Map em Go não tem métodos.']],
+ [['total[item.Servico] := antes + item.Valor',':= só cria variáveis novas.'],['total[item.Servico] = antes + item.Valor',1,'Para gravar num map, = simples.'],['total.set(item.Servico, antes + item.Valor)','Map em Go não tem métodos.']]],end:'Como a chave que falta vale 0, dá para resumir: total[item.Servico] += item.Valor.'}}}});
 /* ---------- missão: load balancer ---------- */
 const MS_COD_BALANCEADOR={f:'rodizio.js',intro:'É o rodízio que o balanceador faz: separa as máquinas vivas e manda uma visita para cada, em ordem.',
 js:`let vez = 0;

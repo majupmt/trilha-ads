@@ -499,6 +499,115 @@ html.app #ia .ia-hd{padding-top:14px}
 .avst:empty{display:none}
 @media(max-width:760px){#av [data-avx]{display:none}}
 /* avisos: fim */
+/* meta-diaria: inicio */
+.meta-diaria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+}
+.meta-diaria b, .meta-diaria small { display: block; }
+.meta-diaria small { color: var(--mute); }
+.meta-diaria .btn { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+.meta-diaria [data-anel] {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) var(--meta-progresso, 0%), var(--line) 0);
+}
+.meta-diaria [data-anel]::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.meta-editar { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.meta-editar[hidden] { display: none; }
+.meta-editar input {
+  width: 90px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px Geist, sans-serif;
+}
+.meta-editar small { flex: 1 1 100%; }
+.meta-editar small:empty { display: none; }
+/* meta-diaria: fim */
+/* conquistas: estilos: inicio */
+.conq.conq-medalhas {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+}
+.conq-medalhas > div:not(.ok) {
+  background: color-mix(in srgb, var(--mute) 7%, var(--panel));
+}
+.conq-medalhas .conq-icone { font-size: 17px; }
+.conq-medalhas > div:not(.ok) .conq-icone { filter: grayscale(1); }
+.conq-medalhas small { color: var(--mute); }
+/* conquistas: estilos: fim */
+/* previsao: estilos: inicio */
+.previsao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.previsao > div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.previsao h3, .previsao p { margin: 0 0 6px; }
+.previsao h3 { font-size: 15px; }
+.previsao p { font-size: 14px; }
+.previsao small { color: var(--mute); }
+.previsao time { font-weight: 700; }
+.previsao progress {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: 8px;
+  margin: 10px 0 5px;
+  accent-color: var(--mint);
+}
+#progMais .previsao { margin: 0; }
+#progMais .sec { margin-top: 0; color: #a9cbc6; }
+/* previsao: estilos: fim */
+/* retomar: estilos: inicio */
+.retomar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.retomar[hidden] { display: none; }
+.retomar > div { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.retomar h2 { margin: 0 0 5px; font-size: 16px; }
+.retomar p, .retomar small { margin: 0; color: var(--mute); }
+.retomar p { font-size: 13px; }
+.retomar small { display: block; }
+.retomar button { flex-shrink: 0; }
+/* retomar: estilos: fim */
 /* missoes: inicio */
 #ms{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;display:flex;flex-direction:column}
 #ms[hidden]{display:none}
@@ -970,7 +1079,10 @@ function gdAsk(){if(!GD||typeof iaSend!=='function')return;const p=GD.g.passos[M
   gdStop();if(typeof iaOpen==='function')iaOpen();iaSend(txt,'Dúvida no guia')}
 /* fim guia */
 let S={done:{},xp:0,mod:'1A',cur:'1A-0',dias:[],rev:{},dc:{},proj:{},projOk:{},projUrl:{},exp:{},nome:''},tmp={},timer=null,surprise=false,reviewing=false,missed=false,projView=false,lastWrong=null;
-const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem('bkp:'+KEY,j)}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem('bkp:'+KEY,j)}catch(e){}/* conquistas: salvar: inicio */
+conqRegistrar();
+/* conquistas: salvar: fim */
+};
 /* juntar: mescla o progresso de dois aparelhos (Mac e iPhone) sem perder o que foi feito em nenhum. a ganha nos campos simples. */
 let mesclou=false;
 function juntar(a,b){if(!a||!a.done)return b&&b.done?b:a;if(!b||!b.done)return a;
@@ -1074,6 +1186,12 @@ function win(msg){
   let extra='';
   if(first){S.done[c.id]=true;S.xp+=g;fx();extra=` +${g} XP${surprise?' (em dobro!)':''}`}
   else if(wasDue&&!wrong){S.xp+=5;extra=' +5 XP de revisão'}
+/* previsao: registrar: inicio */
+  if(first)previsaoRegistrar(c.id);
+/* previsao: registrar: fim */
+/* retomar: concluir: inicio */
+  retomarAoConcluir(c);
+/* retomar: concluir: fim */
   studied();const nt=schedule(c.id,wrong,wasDue);S.hist=(S.hist||[]).concat([{id:c.id,d:today(),ok:!wrong}]).slice(-40);
   save();header();badge();drawWorld();drawTrail();fb(msg+extra+(nt?' · '+nt:''),1);
   const nd=dueList();if(reviewing&&nd.length){$('nx').textContent=`Próxima revisão (faltam ${nd.length})`;const b=$('card').querySelector('.rvq b');if(b)b.textContent=`Revisão de hoje · faltam ${nd.length}`;['sw','rvP'].forEach(i=>{if($(i))$(i).hidden=true})}else{if(reviewing){const f=$('fb');if(f)f.textContent+=' · Revisão de hoje concluída!';const b=$('card').querySelector('.rvq');if(b)b.remove()}const rv=reviewing&&revVolta;reviewing=false;revPul.clear();revVolta=null;$('nx').textContent='Próximo';if(rv&&C.find(x=>x.id===rv)){$('nx').textContent='Voltar para a trilha';$('nx').onclick=()=>{open(rv);toCard()}}}$('nx').hidden=false;
@@ -1161,8 +1279,14 @@ function open(id){
     const end=()=>{clearInterval(timer);bt.hidden=true;const need=Math.ceil(tmp.q.length*.7);$('it').textContent=`${tmp.ok} de ${tmp.q.length} certas`;
       $('why').innerHTML=tmp.miss.length?`<p class="why"><b>Para revisar:</b><br>${tmp.miss.map(m=>`${esc(m[0])}: <b>${m[1]?'verdadeiro':'falso'}</b>${m[2]?'. '+esc(m[2]):''}`).join('<br>')}</p>`:'';
       if(tmp.ok>=need)win('Relâmpago vencido!');else{fb(`Precisava de ${need}. Bora de novo?`,0);go.hidden=false;go.textContent='Tentar de novo'}};
-    go.onclick=()=>{clearInterval(timer);tmp={i:0,ok:0,miss:[],q:shuf(c.s,c.id+Date.now())};go.hidden=true;bt.hidden=false;$('why').innerHTML='';$('rs2').textContent='Acertos: 0';fb('',1);ask();
-      const t0=Date.now();timer=setInterval(()=>{const left=40-(Date.now()-t0)/1000;$('tb').style.width=Math.max(0,left/40*100)+'%';if(left<=0){tmp.miss.push(...tmp.q.slice(tmp.i));end()}},100)};
+    go.onclick=()=>{clearInterval(timer);tmp={i:0,ok:0,miss:[],q:shuf(c.s,c.id+Date.now())};/* retomar: relampago: inicio */
+retomarRelampago(c);
+/* retomar: relampago: fim */
+go.hidden=true;bt.hidden=false;$('why').innerHTML='';$('rs2').textContent='Acertos: 0';fb('',1);ask();
+      const t0=Date.now()/* retomar: tempo: inicio */
+ - retomarDescontoRelampago()
+/* retomar: tempo: fim */
+;timer=setInterval(()=>{const left=40-(Date.now()-t0)/1000;$('tb').style.width=Math.max(0,left/40*100)+'%';if(left<=0){tmp.miss.push(...tmp.q.slice(tmp.i));end()}},100)};
     bt.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const it=tmp.q[tmp.i];if(+b.dataset.v===it[1])tmp.ok++;else tmp.miss.push(it);$('rs2').textContent='Acertos: '+tmp.ok;tmp.i++;tmp.i<tmp.q.length?ask():end()})}
 
   {const hs=(c.d||[]).concat(c.hint&&!c.sol?[`<code>${esc(c.hint)}</code>`]:[]),hb=$('hb');let hi=0;
@@ -1175,7 +1299,10 @@ function open(id){
    hb.onclick=reveal;if(!hs.length&&!extra)hb.hidden=true;label();if(fut&&hs.length)reveal();
    if(S.done[c.id]&&c.sol)hb.hidden=false;
    $('sw').onclick=()=>{const pool=(surprise?C:inMod(c.m)).filter(x=>x.id!==c.id&&!S.done[x.id]),alt=pool.length?pool:(surprise?C:inMod(c.m)).filter(x=>x.id!==c.id);if(alt.length)open(alt[Math.floor(Math.random()*alt.length)].id)};}
-  guiaBind(c);revBind(c);
+  guiaBind(c);revBind(c);/* retomar: abrir: inicio */
+  retomarAoAbrir(c);
+/* retomar: abrir: fim */
+
 }
 
 
@@ -1240,7 +1367,13 @@ function liText(){const dn=Object.keys(S.done).length,sk=streak(),top=M.map(m=>[
 function copyText(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Copiado!';setTimeout(()=>btn.textContent=o,1600)};
   const fall=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():(btn.textContent='Selecione e copie abaixo')};
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(ok,fall);else fall()}
-function openProg(){const p=$('prog');$('pcard').innerHTML=progHTML();$('pnome').value=pf().nome||'';$('ptext').hidden=true;p.hidden=false;usoRender();$('pnome').focus({preventScroll:true})}
+function openProg(){const p=$('prog');$('pcard').innerHTML=progHTML();/* previsao: progresso: inicio */
+previsaoRender(previsaoCaixa());
+/* previsao: progresso: fim */
+/* conquistas: progresso: inicio */
+conqNoProgresso();
+/* conquistas: progresso: fim */
+$('pnome').value=pf().nome||'';$('ptext').hidden=true;p.hidden=false;usoRender();$('pnome').focus({preventScroll:true})}
 $('progB').onclick=openProg;
 $('pclose').onclick=()=>$('prog').hidden=true;$('prog').querySelector('.shade').onclick=()=>$('prog').hidden=true;
 $('pnome').oninput=e=>{pf().nome=S.nome=e.target.value.slice(0,60);save();$('pcard').querySelector('h2').textContent=pf().nome||'Seu nome';navList()};
@@ -1325,7 +1458,13 @@ function openProj(id){clearInterval(timer);const m=mod(id),p=m.projeto;if(!p)ret
 function freshS(){return{done:{},xp:0,mod:M[0].id,cur:C[0].id,dias:[],rev:{},dc:{},proj:{},projOk:{},projUrl:{},exp:{},err:{},hist:[],nome:S&&S.nome||'',perfil:S&&S.perfil||null}}
 function loadState(data){S=freshS();let ls=null,bk=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}try{bk=JSON.parse(localStorage.getItem('bkp:'+KEY)||'null')}catch(e){}
   let s=juntar(ls,bk);if(data&&data.done)s=juntar(data,s);if(s&&s.done)S=Object.assign(S,s);mesclou=!!(s&&s.done&&(!ls||JSON.stringify(s)!==JSON.stringify(ls)));
-  if(!C.find(c=>c.id===S.cur))S.cur=C[0].id;if(!mod(S.mod))S.mod=M[0].id}
+  if(!C.find(c=>c.id===S.cur))S.cur=C[0].id;if(!mod(S.mod))S.mod=M[0].id/* retomar: carregar: inicio */
+;retomarDepoisDeCarregar();
+/* retomar: carregar: fim */
+/* conquistas: carregar: inicio */
+;conqRegistrar(true);
+/* conquistas: carregar: fim */
+}
 function applyCourse(){document.title=CUR.titulo||'Trilha';$('ttl').textContent=CUR.titulo||'Trilha';$('rodape').textContent=CUR.rodape||'';$('mods').hidden=!TP.length;requestAnimationFrame(()=>{const ib=$('iaB'),h=$('carH');if(h)h.style.display=$('mods').hidden&&(!ib||ib.hidden||getComputedStyle(ib).display==='none')?'none':''});$('world').setAttribute('aria-label',`Mapa com os ${M.length} módulos do curso`);$('crst').hidden=!CUSTOM;$('cnome').textContent=CUSTOM?`Curso: ${CUR.titulo||CUR.id}. `:''}
 function switchCourse(k,custom){CUR=k;CUSTOM=custom;try{custom?localStorage.setItem('trilhaCurso',JSON.stringify(k)):localStorage.removeItem('trilhaCurso')}catch(e){}
   loadCourse(k);loadState();applyCourse();const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);badge();window.scrollTo({top:0})}
@@ -1421,7 +1560,13 @@ function perfHTML(edit){const P=pf(),lv=Math.min(Math.floor(S.xp/80),LV.length-1
   <div><p class="sec">Pontos fortes</p>${fortes.length?`<ul class="plist">${fortes.map(([m,v])=>`<li><span><b>${esc(m.id)} · ${esc(m.n)}</b><small>${v}% de domínio</small></span></li>`).join('')}</ul>`:'<p class="pmute">Complete desafios para descobrir seus pontos fortes.</p>'}</div></div>
   <p class="sec">Conquistas</p><div class="conq">${CONQ.map(([n,d,f])=>{let ok=false;try{ok=f()}catch(e){}return `<div class="${ok?'ok':''}"><b>${ok?'★':'☆'} ${n}</b><span>${d}</span></div>`}).join('')}</div>
   ${hist.length?`<p class="sec">Atividade recente</p><ul class="plist">${hist.map(h=>{const c=C.find(x=>x.id===h.id);return `<li><span><b>${esc(c.h)}</b><small>${h.d.split('-').reverse().join('/')} · ${esc(c.m)}</small></span><span class="${h.ok?'okc':'noc'}">${h.ok?'de primeira':'com erro'}</span></li>`}).join('')}</ul>`:''}`}
-function openPerfil(edit){const md=$('perf');$('perfBox').innerHTML=perfHTML(edit);md.hidden=false;
+function openPerfil(edit){const md=$('perf');$('perfBox').innerHTML=perfHTML(edit);/* previsao: perfil: inicio */
+previsaoRender($('perfBox'), $('perfBox').querySelector('.tiles2'));
+/* previsao: perfil: fim */
+/* conquistas: perfil: inicio */
+conqRender($('perfBox').querySelector('.conq'));
+/* conquistas: perfil: fim */
+md.hidden=false;
   md.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>md.hidden=true);md.querySelector('.shade').onclick=()=>md.hidden=true;
   $('pfEd').onclick=()=>openPerfil(!edit);
   const f=$('pfF');if(f)f.onsubmit=e=>{e.preventDefault();const P=pf(),d=new FormData(f);['nome','meta','foco','github','linkedin'].forEach(k=>P[k]=String(d.get(k)||'').trim());P.fase=FASES[d.get('fase')]?d.get('fase'):'junior';P.avatar=AVS[d.get('avatar')]?d.get('avatar'):'';S.nome=P.nome;save();navList();openPerfil(false)};
@@ -1956,7 +2101,10 @@ function rfHTML(){const A=rfAnalise(),u=A.ult,P=rfMontar(A),fac=rfFac(),ab=A.ite
   return h}
 function rfAbrir(){const md=$('rf');if(!md)return;closeNav();$('rfBox').innerHTML=rfHTML();md.hidden=false;md.querySelector('.shade').onclick=rfFechar;const x=md.querySelector('[data-x]');if(x)x.focus({preventScroll:true})}
 function rfFechar(){const md=$('rf');if(md)md.hidden=true}
-function rfIr(id){rfFechar();surprise=false;reviewing=false;open(id);$('card').scrollIntoView({behavior:'smooth',block:'start'})}
+function rfIr(id){/* retomar: reforco: inicio */
+retomarAvulso = true;
+/* retomar: reforco: fim */
+rfFechar();surprise=false;reviewing=false;open(id);$('card').scrollIntoView({behavior:'smooth',block:'start'})}
 function rfComecar(soK){const P=rfMontar(rfAnalise(),soK);if(!P.q.length)return;RF.run={q:P.q,why:P.why,k:0,res:[],ini:Date.now()};rfIr(P.q[0])}
 function rfAvancar(r){const R=RF.run;if(!R)return;if(R.res[R.k]===undefined)R.res[R.k]=r;R.k++;if(R.k>=R.q.length){rfFim();return}rfIr(R.q[R.k])}
 function rfFim(){const R=RF.run;RF.run=null;if(!R)return;const bn=$('card').querySelector('.rfb');if(bn)bn.remove();const n=$('nx');if(n)n.textContent='Próximo';const ac=R.res.filter(x=>x===1).length,pl=R.res.filter(x=>x===undefined||x===-1).length;
@@ -2169,6 +2317,583 @@ async function avTestar(e){const b=e.target,o=avOnde(),c=avCfg(),corpo=avTexto(t
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab]'))avFechar()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('av')&&!$('av').hidden)avFechar()});
 /* avisos: fim */
+/* meta-diaria: inicio */
+{
+  const chave = 'trilha-ads:meta-diaria-minutos';
+  const padrao = 30;
+  const barra = document.createElement('section');
+  barra.className = 'meta-diaria';
+  barra.setAttribute('aria-label', 'Seu ritmo de estudo');
+  barra.innerHTML = `
+    <div><b data-sequencia></b><small data-recorde></small></div>
+    <div><b data-xp></b><small>XP total</small></div>
+    <button type="button" class="btn" aria-label="Editar meta diária">
+      <span data-anel aria-hidden="true"></span>
+      <span><b data-minutos></b><small>Editar meta</small></span>
+    </button>`;
+  document.querySelector('.mapc').before(barra);
+  const sequencia = barra.querySelector('[data-sequencia]');
+  const recorde = barra.querySelector('[data-recorde]');
+  const xp = barra.querySelector('[data-xp]');
+  const minutos = barra.querySelector('[data-minutos]');
+  const anel = barra.querySelector('[data-anel]');
+  const botao = barra.querySelector('button');
+
+  const valida = valor => Number.isInteger(valor) && valor >= 1 && valor <= 1440;
+  function lerMeta() {
+    try {
+      const salva = Number(localStorage.getItem(chave));
+      if (valida(salva)) return salva;
+    } catch {}
+    return padrao;
+  }
+
+  function pintarMeta() {
+    const meta = lerMeta();
+    const sk = streak();
+    const uso = Object.values(S.uso?.[today()] || {});
+    const segundos = uso.reduce((total, aparelho) => total + (Number(aparelho.s) || 0), 0);
+    const ativos = Math.floor((segundos + UZ.pend / 1000) / 60);
+    sequencia.textContent = `🔥 ${sk.cur} ${sk.cur === 1 ? 'dia' : 'dias'}`;
+    recorde.textContent = `Recorde: ${sk.best}`;
+    xp.textContent = Number(S.xp || 0).toLocaleString('pt-BR');
+    minutos.textContent = `${ativos}/${meta} min`;
+    anel.style.setProperty('--meta-progresso', `${Math.min(100, 100 * ativos / meta)}%`);
+    botao.setAttribute('aria-label', `Editar meta diária. ${ativos} de ${meta} minutos estudados hoje`);
+  }
+
+  // Campo na própria página: window.prompt não abre no app do Mac.
+  const form = document.createElement('form');
+  form.className = 'meta-editar';
+  form.hidden = true;
+  form.noValidate = true;
+  form.innerHTML = `
+    <label for="metaMin">Meta diária em minutos</label>
+    <input id="metaMin" type="number" inputmode="numeric" min="1" max="1440" step="1">
+    <button type="submit" class="btn go">Salvar</button>
+    <button type="button" class="btn" data-cancelar>Cancelar</button>
+    <small role="status"></small>`;
+  barra.append(form);
+  const campo = form.querySelector('input');
+  const aviso = form.querySelector('small');
+  botao.setAttribute('aria-expanded', 'false');
+
+  function abrirMeta(abrir) {
+    form.hidden = !abrir;
+    botao.setAttribute('aria-expanded', String(abrir));
+    aviso.textContent = '';
+    if (abrir) {
+      campo.value = lerMeta();
+      campo.focus();
+      campo.select();
+    } else {
+      botao.focus();
+    }
+  }
+
+  botao.addEventListener('click', () => abrirMeta(form.hidden));
+  form.querySelector('[data-cancelar]').addEventListener('click', () => abrirMeta(false));
+  form.addEventListener('submit', evento => {
+    evento.preventDefault();
+    const valor = Number(campo.value);
+    if (!valida(valor)) {
+      aviso.textContent = 'Digite um número inteiro entre 1 e 1440.';
+      return;
+    }
+    try {
+      localStorage.setItem(chave, String(valor));
+    } catch {
+      aviso.textContent = 'Não consegui salvar a meta neste aparelho.';
+      return;
+    }
+    pintarMeta();
+    conqRegistrar();
+    abrirMeta(false);
+  });
+
+  pintarMeta();
+  setTimeout(pintarMeta); // logo depois que o progresso carrega
+  window.setInterval(pintarMeta, 1000);
+}
+/* meta-diaria: fim */
+/* conquistas: logica: inicio */
+function conqCatalogo() {
+  const semData = '';
+  const diaValido = valor => typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor);
+  const primeiraData = datas => datas.filter(diaValido).sort()[0] || semData;
+  const concluidos = Object.keys(S.done);
+  const historico = S.hist || [];
+  const primeiraConclusao = new Map();
+  let acertosSeguidos = 0;
+  let dezAcertos;
+
+  for (const evento of historico) {
+    if (!evento) continue;
+    if (S.done[evento.id] && diaValido(evento.d)) {
+      const anterior = primeiraConclusao.get(evento.id);
+      if (!anterior || evento.d < anterior) primeiraConclusao.set(evento.id, evento.d);
+    }
+    acertosSeguidos = evento.ok ? acertosSeguidos + 1 : 0;
+    if (acertosSeguidos >= 10 && diaValido(evento.d) && !dezAcertos) dezAcertos = evento.d;
+  }
+  // O histórico retém somente os 40 eventos mais recentes.
+  const datasConclusao = historico.length < 40 && primeiraConclusao.size === concluidos.length
+    ? [...primeiraConclusao.values()].sort()
+    : [];
+  const datasSequencia = new Map();
+  let sequencia = 0;
+  let anterior;
+  for (const dia of [...new Set(S.dias.filter(diaValido))].sort()) {
+    sequencia = anterior && addDays(anterior, 1) === dia ? sequencia + 1 : 1;
+    if (!datasSequencia.has(sequencia)) datasSequencia.set(sequencia, dia);
+    anterior = dia;
+  }
+
+  const explicacoes = Object.values(S.exp || {}).filter(Boolean);
+  const dataExplicacao = nota => primeiraData(explicacoes.filter(e => e.nota >= nota).map(e => e.d));
+  const datasRevisao = Object.values(S.revFim || {})
+    .filter(t => Number.isFinite(t) && t > 0 && t <= Date.now()).map(t => ymd(new Date(t)));
+  const usoHoje = Object.values(S.uso?.[today()] || {});
+  const segundosHoje = usoHoje.reduce((total, aparelho) => total + (Number(aparelho.s) || 0), 0);
+  const metaSalva = Number(localStorage.getItem('trilha-ads:meta-diaria-minutos'));
+  const meta = Number.isInteger(metaSalva) && metaSalva >= 1 && metaSalva <= 1440 ? metaSalva : 30;
+
+  const existentes = [
+    ['primeiro-passo', '🌱', datasConclusao[0]],
+    ['dez-desafios', '🚀', datasConclusao[9]],
+    ['cinquenta-desafios', '🎯', datasConclusao[49]],
+    ['ilha', '🏝️'],
+    ['tres-dias', '🔥', datasSequencia.get(3)],
+    ['sete-dias', '🔥', datasSequencia.get(7)],
+    ['ciclo-revisao', '🐘', primeiraData(datasRevisao)],
+    ['dez-sem-erro', '🎯', dezAcertos],
+    ['explicacao', '💬', dataExplicacao(7)],
+    ['projeto', '🛠️', primeiraData(Object.values(S.projOk || {}))]
+  ];
+  const medalhas = CONQ.map(([nome, criterio, ganhou], i) => {
+    const [id, icone, data] = existentes[i];
+    return {
+      id, icone, nome: id === 'projeto' ? 'Construtor · No GitHub' : nome, criterio,
+      ganhou: ganhou() || (id === 'dez-sem-erro' && !!data), data
+    };
+  });
+  const adicionar = (id, icone, nome, criterio, ganhou, data) => {
+    medalhas.push({id, icone, nome, criterio, ganhou, data});
+  };
+
+  const perfeito = primeiraData(historico.filter(e => e?.ok).map(e => e.d));
+  adicionar('sem-errar', '✨', 'Sem errar', 'Concluiu um desafio de primeira', historico.some(e => e?.ok), perfeito);
+  for (const dias of [30, 100, 365]) {
+    const data = datasSequencia.get(dias);
+    adicionar(dias + '-dias', '🔥', dias + ' dias seguidos', 'Estudou por ' + dias + ' dias consecutivos', !!data, data);
+  }
+  adicionar('quinhentos-desafios', '🏆', '500 desafios', 'Concluiu 500 desafios', concluidos.length >= 500);
+  for (const xp of [1000, 10000]) {
+    const label = xp.toLocaleString('pt-BR') + ' XP';
+    adicionar('xp-' + xp, '💎', label, 'Acumulou ' + label, S.xp >= xp);
+  }
+  adicionar('professor', '🎓', 'Professor', 'Tirou pelo menos 9 de 10 explicando com suas palavras',
+    explicacoes.some(e => e.nota >= 9), dataExplicacao(9));
+  adicionar('meta-batida', '🏅', 'Meta batida', 'Cumpriu a meta diária de estudo',
+    segundosHoje + UZ.pend / 1000 >= meta * 60, today());
+  return medalhas;
+}
+
+function conqRegistrar(retroativo = false) {
+  try {
+    const prefixo = 'trilha-conquista:' + encodeURIComponent(KEY) + ':';
+    return conqCatalogo().map(medalha => {
+      const chave = prefixo + medalha.id;
+      let registro = localStorage.getItem(chave);
+      if (medalha.ganhou && (registro === null || (registro === 'sem-data' && medalha.data))) {
+        registro = medalha.data || (retroativo ? 'sem-data' : today());
+        localStorage.setItem(chave, registro);
+      }
+      return {...medalha, liberada: registro !== null, data: registro === 'sem-data' ? null : registro};
+    });
+  } catch {
+    // Uma falha de armazenamento não pode interromper o salvamento do estudo.
+    return [];
+  }
+}
+
+function conqRender(destino) {
+  const medalhas = conqRegistrar();
+  if (!medalhas.length) return;
+  destino.classList.add('conq-medalhas');
+  destino.innerHTML = medalhas.map(({id, icone, nome, criterio, liberada, data}) => {
+    const estado = !liberada ? 'Bloqueada'
+      : data ? `Liberada em <time datetime="${esc(data)}">${esc(data.split('-').reverse().join('/'))}</time>`
+      : 'Liberada · data indisponível';
+    return `<div class="${liberada ? 'ok' : ''}" data-medalha="${id}">
+      <b><span class="conq-icone" aria-hidden="true">${icone}</span> ${esc(nome)}</b>
+      <span>${esc(criterio)}</span><small>${estado}</small>
+    </div>`;
+  }).join('');
+}
+
+function conqNoProgresso() {
+  const cartao = $('progMais') || $('pcard');
+  const secao = document.createElement('section');
+  secao.setAttribute('aria-label', 'Conquistas');
+  secao.innerHTML = '<p class="sec">Conquistas</p><div class="conq"></div>';
+  conqRender(secao.lastElementChild);
+  if (secao.lastElementChild.childElementCount) cartao.append(secao);
+}
+
+document.querySelector('.meta-diaria button')?.addEventListener('click', () => conqRegistrar());
+/* conquistas: logica: fim */
+/* previsao: logica: inicio */
+function previsaoChave(id) {
+  return 'trilha-conclusao:' + encodeURIComponent(KEY) + ':' + encodeURIComponent(id);
+}
+
+function previsaoRegistrar(id) {
+  try {
+    const chave = previsaoChave(id);
+    if (!localStorage.getItem(chave)) localStorage.setItem(chave, today());
+  } catch {}
+}
+
+function previsaoConclusoes(hoje) {
+  const datas = new Map();
+  const incluir = (id, dia) => {
+    if (!S.done[id] || !/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia > hoje) return;
+    const anterior = datas.get(id);
+    if (!anterior || dia < anterior) datas.set(id, dia);
+  };
+  for (const c of C) {
+    if (!S.done[c.id]) continue;
+    try { incluir(c.id, localStorage.getItem(previsaoChave(c.id))); } catch {}
+  }
+  for (const evento of S.hist || []) {
+    if (evento) incluir(evento.id, evento.d);
+  }
+  for (const evento of S.rlog || []) {
+    if (evento?.ok !== 1 && evento?.ok !== 2) continue;
+    const instante = new Date(evento.t);
+    if (Number.isFinite(instante.getTime())) incluir(evento.id, ymd(instante));
+  }
+  return datas;
+}
+
+function previsaoTrilha(hoje) {
+  const grupos = new Map();
+  for (const c of C) {
+    const licao = lessonFor(c);
+    if (!licao) continue;
+    if (!grupos.has(licao)) grupos.set(licao, []);
+    grupos.get(licao).push(c.id);
+  }
+
+  const datas = previsaoConclusoes(hoje);
+  const janela = 14;
+  const inicio = addDays(hoje, 1 - janela);
+  let concluidas = 0;
+  let recentes = 0;
+
+  for (const ids of grupos.values()) {
+    if (!ids.every(id => S.done[id])) continue;
+    concluidas++;
+    if (!ids.every(id => datas.has(id))) continue;
+    const dia = ids.map(id => datas.get(id)).sort().at(-1);
+    if (dia >= inicio) recentes++;
+  }
+
+  const total = grupos.size;
+  const restantes = total - concluidas;
+  const ritmo = recentes / janela;
+  const termino = restantes && ritmo ? addDays(hoje, Math.ceil(restantes / ritmo)) : null;
+  return {total, concluidas, ritmo, termino};
+}
+
+function previsaoFase() {
+  const atual = pf().fase;
+  const ordem = Object.keys(FASES);
+  const proxima = FASES[ordem[ordem.indexOf(atual) + 1]];
+  if (!proxima) return {mensagem: 'Sênior é a última fase cadastrada.'};
+
+  const carreira = CUSTOM ? CUR.fases?.carreira : FZ?.carreira;
+  const niveis = Array.isArray(carreira)
+    ? carreira.find(fase => fase.id === atual)?.niveis || []
+    : [];
+  const idsValidos = new Set(C.map(c => c.id));
+  const topicos = TP.filter(t => niveis.some(n => t.lv === n || String(t.lv || '').startsWith(n + ' ')))
+    .map(t => (Array.isArray(t.rel) ? t.rel : []).filter(id => idsValidos.has(id)))
+    .filter(ids => ids.length);
+  if (!topicos.length) {
+    return {mensagem: `O roteiro para ${proxima.n} ainda não tem tópicos com prática vinculada.`};
+  }
+
+  const concluidos = topicos.filter(ids => ids.every(id => S.done[id])).length;
+  const total = topicos.length;
+  const restantes = total - concluidos;
+  const mensagem = restantes === 0 ? `Você concluiu os tópicos do roteiro para ${proxima.n}.`
+    : restantes === 1 ? `Falta 1 tópico no roteiro para ${proxima.n}.`
+    : `Faltam ${restantes} tópicos no roteiro para ${proxima.n}.`;
+  return {mensagem, total, concluidos};
+}
+
+// Quadro próprio abaixo do cartão: o cartão tem proporção fixa para o LinkedIn e não cabe mais nada.
+function previsaoCaixa() {
+  let caixa = $('progMais');
+  if (!caixa) {
+    caixa = document.createElement('section');
+    caixa.id = 'progMais';
+    caixa.className = 'uso';
+    caixa.setAttribute('aria-label', 'Previsão e conquistas');
+    $('usoBox').before(caixa);
+  }
+  caixa.innerHTML = '';
+  return caixa;
+}
+
+function previsaoRender(destino, depoisDe) {
+  const {total, concluidas, ritmo, termino} = previsaoTrilha(today());
+  const fase = previsaoFase();
+  const ritmoTexto = ritmo.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 2});
+  const mensagem = !total ? 'Este curso ainda não tem lições com desafios vinculados.'
+    : total === concluidas ? 'Você concluiu todas as lições da trilha com prática vinculada.'
+    : termino ? `No seu ritmo de ${ritmoTexto} lições por dia nos últimos 14 dias, você termina em <time datetime="${termino}">${termino.split('-').reverse().join('/')}</time>.`
+    : 'Sem conclusões de lição com data registrada nos últimos 14 dias para calcular a previsão.';
+  const bloco = document.createElement('section');
+  bloco.className = 'previsao';
+  bloco.setAttribute('aria-label', 'Previsão de estudo');
+  bloco.innerHTML = `
+    <div><h3>Previsão da trilha</h3><p>${mensagem}</p>
+      ${total ? `<small>${concluidas} de ${total} lições com todos os desafios vinculados concluídos</small>` : ''}
+    </div>
+    <div><h3>Próxima fase</h3><p>${esc(fase.mensagem)}</p>
+      ${fase.total ? `<progress value="${fase.concluidos}" max="${fase.total}" aria-label="Tópicos concluídos no roteiro para a próxima fase"></progress>
+      <small>${fase.concluidos} de ${fase.total} tópicos concluídos</small>` : ''}
+    </div>`;
+  if (depoisDe) depoisDe.after(bloco);
+  else destino.append(bloco);
+}
+/* previsao: logica: fim */
+/* retomar: logica: inicio */
+let retomarInicial = null;
+let retomarAberturaAutomatica = false;
+let retomarAtivo = false;
+let retomarAvulso = false;
+let retomarRestaurando = null;
+let retomarAberto = null;
+let retomarInicioRelampago = 0;
+
+function retomarChave() {
+  return 'trilha-retomar:' + encodeURIComponent(KEY);
+}
+
+function retomarLer() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(retomarChave()) || 'null');
+    if (salvo && C.some(c => c.id === salvo.id)) return salvo;
+    if (salvo?.fim && C.every(c => S.done[c.id])) return null;
+  } catch {}
+  return retomarInicial;
+}
+
+function retomarSalvar(ponto) {
+  retomarInicial = ponto;
+  try {
+    const chave = retomarChave();
+    const valor = JSON.stringify(ponto || {fim: true});
+    if (localStorage.getItem(chave) !== valor) localStorage.setItem(chave, valor);
+  } catch {}
+  retomarPintar();
+}
+
+function retomarDepoisDeCarregar() {
+  const atual = C.find(c => c.id === S.cur);
+  const destino = atual && !S.done[atual.id] ? atual
+    : (atual && nextIn(atual.m)) || C.find(c => !S.done[c.id]);
+  retomarInicial = destino ? {id: destino.id} : null;
+  retomarAberturaAutomatica = true;
+}
+
+function retomarAoAbrir(c) {
+  retomarAtivo = !reviewing && !retomarAvulso && RF.run?.q[RF.run.k] !== c.id;
+  retomarAvulso = false;
+  retomarInicioRelampago = 0;
+  const anterior = retomarLer();
+  const [passo] = anterior?.id === c.id ? retomarPasso(c, anterior) : [];
+  const temTentativa = anterior?.id === c.id
+    && (passo || anterior.rel || anterior.errou || !!anterior.surpresa !== surprise);
+  retomarAberto = retomarAtivo && !temTentativa ? tmp : null;
+  if (!retomarAberturaAutomatica && retomarAtivo && !retomarRestaurando && anterior?.id !== c.id) {
+    retomarSalvar({id: c.id, surpresa: surprise});
+  } else {
+    retomarPintar();
+  }
+  retomarAberturaAutomatica = false;
+}
+
+function retomarAoConcluir(c) {
+  if (!retomarAtivo || reviewing || RF.run?.q[RF.run.k] === c.id) return;
+  const proximo = nextIn(c.m) || C.find(x => !S.done[x.id]);
+  retomarSalvar(proximo ? {id: proximo.id} : null);
+}
+
+function retomarRelampago(c) {
+  const salvo = retomarRestaurando?.rel;
+  retomarInicioRelampago = salvo?.inicio || Date.now();
+  if (salvo) tmp.q = salvo.ordem.map(i => c.s[i]);
+}
+
+function retomarDescontoRelampago() {
+  return retomarRestaurando?.rel ? Math.max(0, Date.now() - retomarInicioRelampago) : 0;
+}
+
+function retomarRelValido(c, rel) {
+  return rel && Number.isFinite(rel.inicio) && Date.now() >= rel.inicio
+    && Date.now() - rel.inicio < 40000 && Array.isArray(rel.ordem)
+    && rel.ordem.length === c.s.length && new Set(rel.ordem).size === c.s.length
+    && rel.ordem.every(i => Number.isInteger(i) && i >= 0 && i < c.s.length)
+    && Array.isArray(rel.respostas) && rel.respostas.length < c.s.length
+    && rel.respostas.every(v => typeof v === 'boolean');
+}
+
+function retomarPasso(c, ponto) {
+  switch (c.t) {
+    case 'order': return [ponto.passos, c.items.length];
+    case 'sep': return [ponto.passos, c.i.length];
+    case 'pares': return [ponto.pares?.length, c.p.length];
+    case 'hunt': return [ponto.achados?.length, HN];
+    case 'rel': return [retomarRelValido(c, ponto.rel) ? ponto.rel.respostas.length : 0, c.s.length];
+    default: return [0, 0];
+  }
+}
+
+function retomarPintar() {
+  const ponto = retomarLer();
+  const c = C.find(x => x.id === ponto?.id);
+  retomarCard.hidden = !c;
+  if (!c) return;
+
+  const desafios = inMod(c.m);
+  const licao = lessonFor(c);
+  const [passo, total] = retomarPasso(c, ponto);
+  retomarCard.querySelector('[data-licao]').textContent = licao
+    ? `${mod(c.m).sh} · ${licao.t}`
+    : mod(c.m).sh;
+  retomarCard.querySelector('[data-desafio]').textContent = c.h;
+  const expirou = c.t === 'rel' && ponto.rel && !retomarRelValido(c, ponto.rel);
+  const posicao = `Desafio ${desafios.indexOf(c) + 1} de ${desafios.length}`;
+  const detalhe = expirou ? ' · Tempo esgotado. Comece outra tentativa.' : total > 0
+    ? ` · ${c.t === 'rel' ? 'Questão' : 'Etapa'} ${Math.min(total, (passo || 0) + 1)} de ${total}`
+    : '';
+  retomarCard.querySelector('[data-posicao]').textContent = posicao + detalhe;
+}
+
+function retomarGuardarPasso(evento) {
+  if (!retomarAtivo || retomarRestaurando || reviewing || projView || tmp.won) return;
+  if (!evento.target.closest('.opt, .bin, #mk [data-h], #rgo, #tfb button')) return;
+  const c = C.find(x => x.id === S.cur);
+  if (!c) return;
+
+  const ponto = {id: c.id, surpresa: surprise, errou: missed};
+  if (c.t === 'order' || c.t === 'sep') ponto.passos = tmp.n;
+  if (c.t === 'pares') ponto.pares = [...$('card').querySelectorAll('[data-l].right')].map(b => Number(b.dataset.l));
+  if (c.t === 'hunt') ponto.achados = [...tmp.f];
+  if (c.t === 'rel' && !$('tfb').hidden) {
+    ponto.rel = {
+      inicio: retomarInicioRelampago,
+      ordem: tmp.q.map(pergunta => c.s.indexOf(pergunta)),
+      respostas: tmp.q.slice(0, tmp.i).map(pergunta => tmp.miss.includes(pergunta) ? !pergunta[1] : !!pergunta[1])
+    };
+  }
+  retomarAberto = tmp;
+  retomarSalvar(ponto);
+}
+
+function retomarRestaurar(c, ponto) {
+  const card = $('card');
+  const clicar = seletor => card.querySelector(seletor)?.click();
+  const [passos, total] = retomarPasso(c, ponto);
+  const quantidade = Number.isInteger(passos) && passos > 0 && passos < total ? passos : 0;
+
+  switch (c.t) {
+    case 'order':
+      for (const texto of c.items.slice(0, quantidade)) {
+        [...card.querySelectorAll('.opt')].find(b => !b.disabled && b.dataset.t === texto)?.click();
+      }
+      break;
+    case 'sep':
+      for (const [, caixa] of tmp.q.slice(0, quantidade)) clicar(`.bin[data-b="${caixa}"]`);
+      break;
+    case 'pares':
+      for (const i of [...new Set(Array.isArray(ponto.pares) ? ponto.pares : [])].slice(0, quantidade)) {
+        if (!Number.isInteger(i) || i < 0 || i >= c.p.length) continue;
+        clicar(`[data-l="${i}"]`);
+        clicar(`[data-r="${i}"]`);
+      }
+      break;
+    case 'hunt':
+      for (const id of [...new Set(Array.isArray(ponto.achados) ? ponto.achados : [])].slice(0, quantidade)) {
+        if (!HUNT.some(h => h.id === id && h.p)) continue;
+        [...card.querySelectorAll('#mk [data-h]')].find(el => el.dataset.h === id)?.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+      }
+      break;
+    case 'rel':
+      if (!ponto.rel) break;
+      clicar('#rgo');
+      for (const resposta of ponto.rel.respostas) clicar(`#tfb [data-v="${Number(resposta)}"]`);
+      break;
+  }
+  missed = !!ponto.errou;
+}
+
+function retomarAgora() {
+  const ponto = retomarLer();
+  const c = C.find(x => x.id === ponto?.id);
+  if (!c) return;
+
+  if (projView || reviewing || RF.run || !retomarAtivo || S.cur !== c.id || tmp !== retomarAberto) {
+    const tentativa = {...ponto};
+    if (c.t === 'rel' && !retomarRelValido(c, ponto.rel)) delete tentativa.rel;
+    reviewing = false;
+    revPul.clear();
+    revVolta = null;
+    RF.run = null;
+    surprise = !!ponto.surpresa;
+    retomarRestaurando = tentativa;
+    try {
+      open(c.id);
+      retomarRestaurar(c, tentativa);
+      retomarAberto = tmp;
+    } finally {
+      retomarRestaurando = null;
+    }
+  }
+
+  const titulo = $('card').querySelector('h3');
+  if (titulo) {
+    titulo.tabIndex = -1;
+    titulo.focus({preventScroll: true});
+  }
+  toCard();
+}
+
+const retomarCard = document.createElement('section');
+retomarCard.className = 'retomar';
+retomarCard.hidden = true;
+retomarCard.setAttribute('aria-label', 'Continuar de onde parei');
+retomarCard.innerHTML = `
+  <div>
+    <h2>Continuar de onde parei</h2>
+    <p data-licao></p>
+    <b data-desafio></b>
+    <small data-posicao></small>
+  </div>
+  <button class="btn go" type="button">Continuar</button>`;
+document.querySelector('.mapc').before(retomarCard);
+retomarCard.querySelector('button').addEventListener('click', retomarAgora);
+retomarCard.querySelector('button').addEventListener('focus', retomarPintar);
+$('card').addEventListener('click', retomarGuardarPasso);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') retomarPintar();
+});
+/* retomar: logica: fim */
 /* missoes: inicio */
 /* Módulos em formato de missão. Cada missão: {id, t: título do tópico em curso.json, min, xp, chamada, jogar(R, ctx) -> função que encerra}.
    S.missoes[id] = dia em que concluiu (vai na junção entre aparelhos). A tentativa em andamento fica em localStorage trilhaMissoes. */

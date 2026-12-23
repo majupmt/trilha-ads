@@ -499,8 +499,102 @@ html.app #ia .ia-hd{padding-top:14px}
 .avst:empty{display:none}
 @media(max-width:760px){#av [data-avx]{display:none}}
 /* avisos: fim */
+/* missoes: inicio */
+#ms{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;display:flex;flex-direction:column}
+#ms[hidden]{display:none}
+#ms{*,*::before,*::after{box-sizing:border-box;min-width:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+h1{font-size:clamp(24px,2.6vw,34px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 14px;max-width:62ch}
+code{font:500 .92em "Geist Mono",ui-monospace,monospace}
+header{position:sticky;top:0;z-index:1;background:var(--deep);color:#fff;display:flex;align-items:center;gap:16px;padding:8px max(16px,2.5vw);padding-top:max(8px,env(safe-area-inset-top,0px))}
+header button{min-height:44px;padding:0 14px;border:1px solid #ffffff40;border-radius:10px;background:none;color:#fff;cursor:pointer}
+header b{font-weight:600;white-space:nowrap}
+#ms-bar{flex:1;display:flex;gap:5px;max-width:420px;margin-left:auto}
+#ms-bar i{flex:1;height:6px;border-radius:3px;background:#ffffff2b}
+#ms-bar i.on{background:var(--mint)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#ms-map{background:var(--sea);position:relative;min-height:240px;overflow:hidden}
+#ms-map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ms-map text{font-family:Geist,sans-serif}
+#ms-map [id^=ms-t-]{paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+#ms-panel{padding:clamp(20px,3vw,40px);background:var(--panel);display:flex;flex-direction:column;justify-content:center}
+&.m-wide main{grid-template-columns:minmax(0,1fr)}
+&.m-wide #ms-map{display:none}
+&.m-wide #ms-panel{background:var(--bg);width:100%;max-width:1160px;margin:auto}
+footer{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,2.5vw);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500;cursor:pointer}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--gold);border-color:transparent;color:#fff;font-weight:600}
+.btn[hidden]{display:none}
+.m-opts{display:grid;gap:10px;margin:4px 0 14px}
+.m-opt{text-align:left;padding:13px 16px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
+.m-opt[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.m-say{scroll-margin-bottom:96px;background:var(--soft);border-radius:12px;padding:13px 16px;margin:0 0 14px;max-width:none}
+.m-ctl{display:grid;gap:16px;margin:4px 0 18px}
+.m-ctl label.m-r{display:grid;gap:4px;font-weight:500}
+.m-ctl label.m-r span{display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;height:32px;accent-color:var(--gold);margin:0;cursor:pointer}
+.m-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;width:100%;background:none;border:0;padding:0;font-weight:500;cursor:pointer;text-align:left}
+.m-sw i{flex:none;width:50px;height:30px;border-radius:15px;background:var(--mute);position:relative;transition:background .15s}
+.m-sw i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.m-sw[aria-checked=true] i{background:#1f9f7c}.m-sw[aria-checked=true] i::after{left:23px}
+.m-seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.m-seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-weight:500;cursor:pointer;padding:6px 8px;line-height:1.2}
+.m-seg button[aria-pressed=true]{background:#1f7f64;color:#fff}
+.m-goals{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.m-goals li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;color:var(--mute)}
+.m-goals li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);margin-top:2px}
+.m-goals li.ok{color:var(--ink)}
+.m-goals li.ok::before{border-color:var(--ok);background:radial-gradient(var(--ok) 45%,transparent 50%)}
+.m-goals small{display:block;font-size:14.5px;color:var(--ok);font-weight:500}
+#ms-views{display:flex;gap:5px;overflow:hidden;justify-content:flex-end;height:36px;margin-top:6px}
+#ms-views b{flex:none;width:58px;border-radius:8px;font:600 13px/36px "Geist Mono",monospace;text-align:center;background:#1f7f64;color:#fff}
+#ms-views b.m-old{background:#c42b1c}
+.m-terms{margin:0;display:grid;gap:14px}
+.m-terms dt{font-weight:600}.m-terms dd{margin:0;color:var(--mute)}
+.m-code{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.m-ed{background:#0b2a31;border:2px solid #1d4a52;border-radius:14px;overflow:hidden;color:#d7e3f0}
+.m-ed>div{background:#082128;color:#a9c7c4;padding:8px 16px;font:500 13px "Geist Mono",monospace}
+.m-ed pre{margin:0;padding:12px 0;overflow-x:auto;font:14px/1.65 "Geist Mono",ui-monospace,monospace;font-variant-ligatures:none}
+.m-ed pre>span{display:block;padding:0 16px;min-height:1.65em;width:max-content;min-width:100%}
+.m-ed .m-hi{background:#7ee0c32e}
+.m-ed em{font-style:normal;color:#ff9d8c}.m-ed u{text-decoration:none;color:#8fb3b0}
+.m-gap{font:inherit;border:1.5px dashed #7ee0c3;background:none;color:#7ee0c3;border-radius:6px;padding:0 12px;cursor:pointer}
+.m-gap.m-cur{background:#7ee0c3;color:#0b2a31;border-style:solid}
+.m-gap.ok{border:0;padding:0;color:#7ee0c3;font-weight:600;cursor:default}
+.m-ask{grid-column:1/-1;order:-1}.m-ask .m-say{margin:0}[hidden]{display:none!important}
+.m-chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+.m-chips .btn{font:500 15px "Geist Mono",monospace}
+.m-fim{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.m-pick{max-width:420px;margin-bottom:18px}
+details{margin:0 0 14px;border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ #ms-map{height:236px;min-height:0}
+ #ms-panel{justify-content:flex-start;padding:20px 16px 24px}
+ .m-code{grid-template-columns:minmax(0,1fr)}.m-code .m-js{order:3}
+ header{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+}
+/* missão no tópico e na lista da aba Módulos */
+.mscard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 20px;background:var(--sea);color:#fff;border-radius:16px;padding:20px 22px;margin:4px 0 18px}
+.mscard b{display:block;font:600 19px/1.25 Geist,sans-serif;margin-bottom:4px}
+.mscard p{margin:0;color:#d3e8e5;font-size:15px;line-height:1.5}
+.mscard .btn{min-height:44px;padding:9px 20px;font-weight:600}
+.msfundo{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 18px}
+.msfundo>summary{cursor:pointer;padding:13px 0;font:600 16px Geist,sans-serif;min-height:44px}
+#side nav button .mstag{float:right;font:500 12px/1.5 Geist,sans-serif;margin-left:8px;padding:0 8px;border-radius:99px;background:var(--mint);color:#0b2a31}
+#side nav button.on .mstag{background:#0b2a31;color:var(--mint)}
+@media(max-width:560px){.mscard{grid-template-columns:minmax(0,1fr)}}
+/* missoes: fim */
 </style>
-<script>if(!window.claude)document.documentElement.classList.add("web")</script>
+<script>if(!window.claude&&!window.trilhaNativo)document.documentElement.classList.add("web")</script>
 <style>html.web #iaFab,html.web #iaB,html.web #ia{display:none!important}</style>
 </head>
 <body>
@@ -521,7 +615,6 @@ html.app #ia .ia-hd{padding-top:14px}
     <button class="ni" id="goLearn"><span class="ic">≡</span>Aprender a teoria</button>
     <button class="ni" id="goProj"><span class="ic">★</span>Projeto da ilha</button>
     <button class="ni" id="mods"><span class="ic">⌁</span>Módulos por fase</button>
-    
     <span hidden><button class="ni" id="goTrail"><span class="ic">◎</span>Trilha de desafios</button></span>
     <p class="nh" id="carH">Ajuda</p>
     <button class="ni" id="iaB"><span class="ic">◆</span>Assistente<em class="x2">⌥⇧A</em></button>
@@ -558,6 +651,7 @@ html.app #ia .ia-hd{padding-top:14px}
 <div id="rf" class="modal2" role="dialog" aria-label="Reforço" hidden><div class="shade"></div><div class="mpane" id="rfBox"></div></div>
 <div id="lic" class="modal2" role="dialog" aria-label="Lições da ilha" hidden><div class="shade"></div><div class="mpane" id="licBox"></div></div>
 <div id="av" class="modal2" role="dialog" aria-label="Lembretes" hidden><div class="shade"></div><div class="mpane" id="avBox"></div></div>
+<div id="ms" role="dialog" aria-modal="true" aria-label="Missão" hidden></div>
 <button id="iaFab" type="button" aria-label="Abrir assistente"><span class="ia-dot"></span>Assistente<kbd>⌥⇧A</kbd></button>
 <div id="ia" role="complementary" aria-label="Assistente"><div class="ia-pane">
   <div class="ia-hd"><h2>Assistente</h2><button class="ia-eng" id="iaEng" type="button" title="Trocar ou configurar a IA"><i></i><span>…</span></button><span class="ia-sp"></span><button class="ia-tb" id="iaClr" type="button" title="Apagar a conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg><span>Limpar</span></button><button class="ia-tb ic" id="iaSetB" type="button" aria-label="Configurar IA" title="Configurar IA"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button><button class="ia-tb ic" id="iaX" type="button" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -886,7 +980,7 @@ function juntar(a,b){if(!a||!a.done)return b&&b.done?b:a;if(!b||!b.done)return a
   o.done=un(a.done,b.done);if('xp' in a||'xp' in b)o.xp=Math.max(+a.xp||0,+b.xp||0);if('revDone' in a||'revDone' in b)o.revDone=Math.max(+a.revDone||0,+b.revDone||0);
   const ds=new Set(a.dias||[]);if((b.dias||[]).some(d=>!ds.has(d)))o.dias=[...new Set([...(a.dias||[]),...b.dias])].sort();
   ['dc','err','revFim'].forEach(k=>{if(a[k]||b[k])o[k]=mx(a[k],b[k])});
-  ['proj','projOk','projUrl','exp'].forEach(k=>{if(a[k]||b[k])o[k]=un(a[k],b[k])});
+  ['proj','projOk','projUrl','exp','missoes'].forEach(k=>{if(a[k]||b[k])o[k]=un(a[k],b[k])});
   const ra=a.rev||{},rb=b.rev||{},fim=o.revFim||{},rv={};
   [...new Set([...Object.keys(ra),...Object.keys(rb)])].forEach(id=>{const x=ra[id],y=rb[id];
     const e=!x?y:!y?x:(x.u||0)!==(y.u||0)?((x.u||0)>(y.u||0)?x:y):(x.s||0)!==(y.s||0)?((x.s||0)>(y.s||0)?x:y):(x.due>=y.due?x:y);
@@ -1085,7 +1179,7 @@ function open(id){
 }
 
 
-const sideNav=()=>{let lv='';$('snav').innerHTML='<h2>Módulos</h2>'+TP.map((t,i)=>{let h='';if(t.lv!==lv){lv=t.lv;h=`<h3>${esc(lv)}</h3>`}return h+`<button data-i="${i}">${esc(t.t)}</button>`}).join('')};
+let sideNav=()=>{let lv='';$('snav').innerHTML='<h2>Módulos</h2>'+TP.map((t,i)=>{let h='';if(t.lv!==lv){lv=t.lv;h=`<h3>${esc(lv)}</h3>`}return h+`<button data-i="${i}">${esc(t.t)}</button>`}).join('')};
 const relBtns=t=>t.rel.filter(id=>C.find(c=>c.id===id)).map(id=>{const c=C.find(x=>x.id===id);return `<button class="btn" data-go="${id}">${c.m} · ${esc(c.h)}${S.done[id]?' ✓':''}</button>`}).join('');
 const toc=t=>{const it=[['tw','Por quê',t.why],['tv','Visual',t.v],['ti','Por dentro',t.inside],['tc','Código',t.code],['tr','Caso real',t.real],['tt','Armadilhas',t.traps],['tb','Além',t.beyond],['tq','Entrevista',t.iv]].filter(x=>x[2]);return it.length>3?`<div class="toc">${it.map(x=>`<button data-sc="${x[0]}">${x[1]}</button>`).join('')}</div>`:''};
 function showTopic(i){const t=TP[i];$('snav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
@@ -2075,6 +2169,264 @@ async function avTestar(e){const b=e.target,o=avOnde(),c=avCfg(),corpo=avTexto(t
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tab]'))avFechar()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('av')&&!$('av').hidden)avFechar()});
 /* avisos: fim */
+/* missoes: inicio */
+/* Módulos em formato de missão. Cada missão: {id, t: título do tópico em curso.json, min, xp, chamada, jogar(R, ctx) -> função que encerra}.
+   S.missoes[id] = dia em que concluiu (vai na junção entre aparelhos). A tentativa em andamento fica em localStorage trilhaMissoes. */
+const MISSOES=[{id:'cache',t:'Cache: rápido, mas com prazo de validade',min:5,xp:30,chamada:'A promoção começou e a loja parou',texto:'Dê um palpite, mexa no mapa até salvar o banco e escreva o cache em Python, Java ou Go.',jogar:missaoCache}];
+const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
+const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
+const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
+let msFim=null,msVolta=null;
+function msConcluir(m){if(msFeita(m))return 0;S.missoes=S.missoes||{};S.missoes[m.id]=today();S.xp+=m.xp;studied();usoAtiv('x');save();header();fx();return m.xp}
+function msAbrir(m,t){if(msFim)msFechar();const R=$('ms');msVolta=document.activeElement;R.hidden=false;R.setAttribute('aria-label','Missão: '+strip(t.t));
+  R.innerHTML='<header><button type="button" id="ms-x">Sair</button><div id="ms-bar" role="img"></div></header><main><div id="ms-map"><svg id="ms-svg" role="img" aria-label="Mapa da missão"></svg></div><section id="ms-panel"></section></main><footer><button class="btn" id="ms-back">Voltar</button><button class="btn" id="ms-next">Continuar</button></footer>';
+  msFim=m.jogar(R,{xp:m.xp,iv:t.iv,ler:()=>msLer()[m.id],guardar:e=>msGuardar(m.id,e),concluir:()=>msConcluir(m),fechar:msFechar,fundo:()=>{msFechar();const d=$('sart').querySelector('.msfundo');if(d){d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus({preventScroll:true})}}});
+  $('ms-x').onclick=msFechar;$('ms-x').focus({preventScroll:true})}
+function msFechar(){if(!msFim)return;msFim();msFim=null;const R=$('ms');R.hidden=true;R.innerHTML='';R.className='';
+  if($('side').classList.contains('on')){sideNav();showTopic(S.topic||0);const b=$('msB');if(b)b.focus({preventScroll:true})}else if(msVolta&&msVolta.isConnected)msVolta.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&msFim){e.stopPropagation();msFechar()}},true);
+/* tópico com missão: a missão vem primeiro e o texto fica em "Quero ir mais fundo" */
+{const st0=showTopic;showTopic=function(i){const r=st0.apply(this,arguments),t=TP[i],m=msDe(t),A=$('sart');if(!m)return r;
+  const lead=A.querySelector('.lead'),d=document.createElement('details');d.className='msfundo';d.innerHTML='<summary>Quero ir mais fundo</summary>';
+  const fica=n=>n.matches('.aiOnly,.navx')||(n.matches('.sec')&&/Pratique na trilha/.test(n.textContent));
+  for(let n=lead.nextElementSibling;n&&!fica(n);){const p=n.nextElementSibling;d.append(n);n=p}
+  const em=msLer()[m.id],meio=!msFeita(m)&&em&&em.step>0;
+  lead.insertAdjacentHTML('afterend',`<div class="mscard"><div><b>${m.chamada}</b><p>${m.texto} Uns ${m.min} minutos${msFeita(m)?'. Você já concluiu.':`, ${m.xp} XP.`}</p></div><button class="btn go" type="button" id="msB">${msFeita(m)?'Rever missão':meio?'Continuar missão':'Começar missão'}</button></div>`);
+  A.querySelector('.mscard').after(d);$('msB').onclick=()=>msAbrir(m,t);return r}}
+{const sn0=sideNav;sideNav=()=>{sn0();$('snav').querySelectorAll('button[data-i]').forEach(b=>{const m=msDe(TP[+b.dataset.i]);if(m)b.insertAdjacentHTML('beforeend',`<span class="mstag">${msFeita(m)?'Missão ✓':'Missão'}</span>`)})}}
+/* ---------- missão: cache ---------- */
+function missaoCache(R,ctx){
+const $=s=>R.querySelector(s),CAP=800,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fresh=()=>({step:0,g1:-1,g2:-1,r:300,on:false,mix:false,ok:{},ttl:30,del:false,lang:'py',fill:{}});
+const salvo=ctx.ler();let E=salvo&&salvo.ok?{...fresh(),...salvo}:fresh();
+const save=()=>ctx.guardar(E);
+
+/* ---------- conteúdo ---------- */
+const G1=[
+ ['Trocar por um banco maior','Funciona, até a próxima promoção. Você paga mais para o banco responder a mesma pergunta milhares de vezes.'],
+ ['Guardar a resposta mais perto da API','É a ideia desta missão. A página do produto quase não muda, então dá para reaproveitar a resposta.'],
+ ['Aumentar o tempo limite das requisições','O erro some da tela, mas o cliente espera mais e a fila no banco continua crescendo.']];
+const G2=[
+ ['R$ 80, o preço novo','Seria o ideal, mas não é o que acontece. O banco sabe do preço novo e o cache não: ninguém avisou.'],
+ ['R$ 100, o preço antigo','Isso. O banco mudou, mas a cópia continua lá, e é ela que responde.'],
+ ['Um erro, porque os preços não batem','O cache não compara nada com o banco. Ele só devolve a cópia que tem, sem desconfiar.']];
+const JS=`const cache = new Map();
+
+function produto(chave) {
+  if (cache.has(chave)) {
+    return cache.get(chave);
+  }
+  const p = buscarNoBanco(chave);
+  cache.set(chave, p);
+  return p;
+}
+
+function mudarPreco(chave, preco) {
+  gravarNoBanco(chave, preco);
+  cache.delete(chave);
+}`;
+const ASK=[['Já tenho a cópia?','cache.has(chave)',3],['Guardar a cópia','cache.set(chave, p)',7],['Apagar a cópia','cache.delete(chave)',13]];
+const L={
+py:{n:'Python',f:'produto.py',c:`cache = {}
+
+def produto(chave):
+    if {0}:
+        return cache[chave]
+    p = buscar_no_banco(chave)
+    {1}
+    return p
+
+def mudar_preco(chave, preco):
+    gravar_no_banco(chave, preco)
+    {2}`,g:[
+ [['cache.has(chave)','Dicionário em Python não tem .has(). A pergunta é feita com uma palavra da linguagem.'],['chave in cache',1,'Em Python, in num dicionário olha as chaves. Cuidado: em JS, in serve para objeto, não para Map.'],['chave of cache','of só existe no for...of do JavaScript.']],
+ [['cache[chave] = p',1,'Colchetes leem e gravam, como em objeto do JavaScript.'],['cache.set(chave, p)','dict não tem .set(). Existe um tipo set em Python, mas é outra coisa: um conjunto.'],['cache.push(p)','push é de array do JS, e a cópia ficaria sem chave.']],
+ [['cache.delete(chave)','dict não tem .delete().'],['del cache[chave]','Quase. Se a chave não estiver no cache, del lança KeyError. O delete do Map em JS não reclama.'],['cache.pop(chave, None)',1,'O None é o valor padrão: se a chave não existir, segue sem erro, igual ao delete do Map.']]],
+ end:'Este dicionário vive na memória de um processo e não tem prazo. Em produção, o Redis resolve os dois: é compartilhado e tem TTL.'},
+java:{n:'Java',f:'Produtos.java',c:`Map<String, Produto> cache = new HashMap<>();
+
+Produto produto(String chave) {
+  if ({0}) {
+    return cache.get(chave);
+  }
+  Produto p = buscarNoBanco(chave);
+  {1};
+  return p;
+}
+
+void mudarPreco(String chave, double preco) {
+  gravarNoBanco(chave, preco);
+  {2};
+}`,g:[
+ [['cache.has(chave)','Mesmo conceito, outro nome. Em Java o método diz o que contém.'],['cache.containsKey(chave)',1,'Java separa containsKey de containsValue, por isso o nome é tão explícito.'],['chave in cache','in não existe em Java.']],
+ [['cache.set(chave, p)','set existe em List, para trocar por índice. Map usa outro verbo.'],['cache.add(chave, p)','add é de List e Set. Map guarda par de chave e valor.'],['cache.put(chave, p)',1,'put grava ou substitui, como o set do Map em JS.']],
+ [['cache.remove(chave)',1,'Se a chave não existir, devolve null e segue, sem erro.'],['cache.delete(chave)','Quase o nome certo. As coleções de Java usam outro verbo.'],['delete cache[chave]','delete como operador é do JavaScript.']]],
+ end:'Num servidor web, várias threads usam esse mapa ao mesmo tempo. Aí se usa ConcurrentHashMap, coisa que em JS você quase nunca precisa pensar.'},
+go:{n:'Go',f:'produto.go',c:`var cache = map[string]Produto{}
+
+func produto(chave string) Produto {
+	if p, ok := {0}; ok {
+		return p
+	}
+	p := buscarNoBanco(chave)
+	{1}
+	return p
+}
+
+func mudarPreco(chave string, preco float64) {
+	gravarNoBanco(chave, preco)
+	{2}
+}`,g:[
+ [['cache.has(chave)','Map em Go não tem métodos. Tudo é feito com sintaxe da linguagem.'],['cache[chave]',1,'A leitura devolve dois valores: o produto e ok, que diz se a chave existia. É o has e o get numa linha.'],['cache.get(chave)','Map em Go não tem métodos.']],
+ [['cache[chave] = p',1,'Igual a gravar em objeto no JavaScript.'],['cache[chave] := p',':= só cria variável nova. Para gravar numa posição que o mapa já controla, use =.'],['cache.set(chave, p)','Map em Go não tem métodos.']],
+ [['cache.delete(chave)','O nome é esse, mas em Go é uma função, não um método.'],['cache[chave] = nil','Não compila: Produto é uma struct, e struct não pode ser nil.'],['delete(cache, chave)',1,'delete é função embutida. Se a chave não existir, não faz nada.']]],
+ end:'Várias goroutines gravando no mesmo map derrubam o programa. Num servidor, proteja com sync.Mutex.'}};
+
+const steps=[
+{h:()=>`<h1>A promoção começou e a loja parou</h1><p>São 3.000 pessoas por segundo abrindo a mesma página de produto. Cada visita faz a mesma consulta, e o banco aguenta 800.</p><h2>O que você faria primeiro?</h2>${opts(G1,'g1')}`,done:()=>E.g1>=0},
+{h:()=>`<h1>Mexa até o banco respirar</h1><div class="m-ctl">
+ <label class="m-r" for="ms-r"><span>Visitas por segundo <b id="ms-rv"></b></span><input type="range" id="ms-r" min="100" max="3000" step="100" value="${E.r}"></label>
+ <button class="m-sw" id="ms-on" role="switch" aria-checked="${E.on}">Cache ligado<i></i></button>
+ <div class="m-seg" role="group" aria-label="O que as pessoas abrem"><button data-mix="0" aria-pressed="${!E.mix}">Todos veem o mesmo produto</button><button data-mix="1" aria-pressed="${E.mix}">Cada um vê um diferente</button></div></div>
+ ${goals([['a','Suba as visitas até o banco travar.','Cada consulta nova espera a anterior, e a fila só cresce.'],['b','Com 2.000 visitas ou mais, ligue o cache e salve o banco.','Só 2 de cada 100 visitas chegam ao banco.'],['c','Sem desligar o cache, faça ele não servir para quase nada.','Sem repetição não há o que reaproveitar.']])}`,done:()=>E.ok.a&&E.ok.b&&E.ok.c},
+{h:()=>`<h1>O dono baixou o preço</h1><p>O cache está ligado e guarda o produto por 30 segundos. No banco, o preço acabou de mudar de R$ 100 para R$ 80.</p><h2>O que o próximo cliente vê?</h2>${opts(G2,'g2')}`,done:()=>E.g2>=0},
+{h:()=>`<h1>Mude o preço sem enganar ninguém</h1>
+ <h2 id="ms-vl">O que cada cliente viu</h2><div id="ms-views" aria-labelledby="ms-vl"></div><p id="ms-stale" style="margin:8px 0 16px;color:var(--mute)"></p>
+ <div class="m-ctl"><button class="btn go" id="ms-chg"></button>
+ <div><h2>Prazo da cópia</h2><div class="m-seg" role="group" aria-label="Prazo da cópia">${[5,15,30].map(t=>`<button data-ttl="${t}" aria-pressed="${E.ttl===t}">${t} s</button>`).join('')}</div></div>
+ <button class="m-sw" id="ms-del" role="switch" aria-checked="${E.del}">Apagar a cópia quando o preço mudar<i></i></button></div>
+ ${goals([['d','Mude o preço e veja alguém receber o antigo.','A cópia não sabe que envelheceu.'],['e','Deixe o prazo em 5 s e mude de novo.','O erro dura menos, mas ainda acontece.'],['f','Agora mude sem nenhum cliente ver o preço antigo.','Sem cópia, a próxima leitura busca o preço novo no banco.']])}`,done:()=>E.ok.d&&E.ok.e&&E.ok.f},
+{h:()=>`<h1>Os nomes do que você acabou de fazer</h1><dl class="m-terms">
+ <div><dt>Hit e miss</dt><dd>Achou a cópia, ou teve que ir ao banco. A porcentagem de hits diz se o cache vale a pena.</dd></div>
+ <div><dt>TTL</dt><dd>O prazo da cópia. Todo cache precisa de um, porque ele conserta o erro que você esquecer.</dd></div>
+ <div><dt>Invalidação</dt><dd>Apagar a cópia quando o dado muda. Grave no banco primeiro e só depois apague.</dd></div>
+ <div><dt>Cache-aside</dt><dd>O padrão todo: procura no cache, se não achar lê do banco e guarda para o próximo.</dd></div></dl>`,done:()=>1},
+{wide:1,h:code,done:()=>(E.fill[E.lang]||0)>2},
+{h:fim,done:()=>1}];
+
+function fim(){
+ const falta=steps.map((s,i)=>s.done()?-1:i).filter(i=>i>=0),ganhou=falta.length?0:ctx.concluir();
+ return `<h1>${falta.length?'Quase lá':'Missão cumprida'}</h1>
+ <p>${falta.length?`${falta.length===1?'Ficou 1 parte':`Ficaram ${falta.length} partes`} para trás. Complete para ganhar ${ctx.xp} XP.`:`Você derrubou um banco, salvou com cache, viu a cópia envelhecer e escreveu o padrão em ${L[E.lang].n}.`}</p>
+ ${falta.length?`<p><button class="btn" data-ir="${falta[0]}">Voltar ao que faltou</button></p>`:ganhou?`<p class="m-say"><b>+${ganhou} XP</b></p>`:''}
+ ${ctx.iv?`<h2>Responda em voz alta, como numa entrevista</h2><p>${ctx.iv[0]}</p><details><summary>Comparar com uma boa resposta</summary><p>${ctx.iv[1]}</p></details>`:''}
+ <p class="m-fim"><button class="btn" id="ms-fundo">Quero ir mais fundo</button><button class="btn" id="ms-again">Refazer a missão</button></p>`}
+function opts(a,k){const s=E[k];return `<div class="m-opts">${a.map((o,i)=>`<button class="m-opt" data-k="${k}" data-i="${i}" aria-pressed="${s===i}">${o[0]}</button>`).join('')}</div><div aria-live="polite">${s>=0?`<p class="m-say">${a[s][1]}</p>`:''}</div>`}
+function goals(a){return `<ul class="m-goals">${a.map(([k,t,w])=>`<li data-g="${k}" class="${E.ok[k]?'ok':''}"><div>${t}<small ${E.ok[k]?'':'hidden'}>${w}</small></div></li>`).join('')}</ul>`}
+function win(k){if(E.ok[k])return;E.ok[k]=1;const li=$(`[data-g=${k}]`);if(li){li.className='ok';li.querySelector('small').hidden=false}nav()}
+
+/* ---------- código ---------- */
+const KW=/\b(const|new|function|return|if|def|void|var|func|map|string|double|float64|in)\b/g;
+let cur=0,msg='';
+function code(){
+ const l=L[E.lang],n=E.fill[E.lang]||0;cur=n;
+ const js=JS.split('\n').map((t,i)=>`<span class="${n<3&&ASK[n][2]===i?'m-hi':''}">${esc(t).replace(KW,'<em>$1</em>')}</span>`).join('');
+ const tx=l.c.split('\n').map(t=>`<span>${esc(t).replace(/\t/g,'    ').replace(KW,'<em>$1</em>').replace(/\{([012])\}/g,(_,i)=>+i<n?`<b class="m-gap ok">${esc(l.g[i].find(o=>o[1]===1)[0])}</b>`:`<b class="m-gap ${+i===n?'m-cur':''}">${ASK[i][0]}</b>`)}</span>`).join('');
+ return `<h1>Você já sabe isso em JavaScript</h1><p>É o mesmo cache que você usou no mapa, com um <code>Map</code>. Complete a versão na outra linguagem.</p>
+ <div class="m-seg m-pick" role="group" aria-label="Linguagem">${Object.entries(L).map(([k,v])=>`<button data-lang="${k}" aria-pressed="${k===E.lang}">${v.n}</button>`).join('')}</div>
+ <div class="m-code"><div class="m-ed m-js"><div>produto.js</div><pre tabindex="0">${js}</pre></div><div class="m-ed"><div>${l.f}</div><pre tabindex="0">${tx}</pre></div>
+ <div class="m-ask" aria-live="polite">${n<3?`<h2>${ASK[n][0]}</h2>Em JavaScript: <code>${esc(ASK[n][1])}</code><div class="m-chips">${l.g[n].map((o,i)=>`<button class="btn" data-c="${i}">${esc(o[0])}</button>`).join('')}</div>`:`<p class="m-say"><b>Trecho completo.</b> ${l.end}</p>`}${msg?`<p class="m-say" style="margin-top:10px">${msg}</p>`:''}</div></div>`}
+
+/* ---------- simulação ---------- */
+const load=()=>{ // modelo simplificado: banco leva 50 ms e aguenta 800 consultas/s
+ const q=E.step===0?{r:3000,on:false,mix:false}:E.step===1?E:{r:3000,on:true,mix:false};
+ const hit=q.on?(q.mix?.1:.98):0,db=q.r*(1-hit),jam=db>=CAP,ms=jam?null:hit+(1-hit)*50/(1-db/CAP);
+ return {...q,hit,db:Math.round(db),jam,ms}};
+const PR=[100,80,95,70];
+let P;const resetP=()=>{P={i:0,copy:null,left:0,log:[],old:0,chg:null}};resetP();
+const price=()=>PR[P.i%4];
+function read(){
+ P.left--;if(P.left<=0)P.copy=null;
+ const hit=P.copy!==null,v=hit?P.copy:price();
+ if(!hit){P.copy=v;P.left=E.ttl}
+ const ok=v===price();P.log.push([v,ok]);if(P.log.length>20)P.log.shift();
+ if(!ok){P.old++;win('d')}
+ else if(P.chg){if(P.chg.del){if(!P.old)win('f')}else if(P.chg.ttl===5&&P.old)win('e');P.chg=null}
+ if(!still)boats.push(boat(hit));
+ updP()}
+function updP(){
+ const v=$('#ms-views');if(!v)return;
+ v.innerHTML=P.log.map(([p,ok])=>`<b class="${ok?'':'m-old'}">R$ ${p}</b>`).join('');
+ $('#ms-stale').textContent=P.old?`${P.old} ${P.old===1?'cliente viu':'clientes viram'} o preço antigo desde a última mudança.`:'Nenhum cliente viu preço antigo desde a última mudança.';
+ $('#ms-chg').textContent=`Mudar o preço para R$ ${PR[(P.i+1)%4]}`;label()}
+
+/* ---------- mapa ---------- */
+let W=0,H=0,N={},boats=[],acc=0,sec=0;
+const isle=(k,name,col,ink)=>{const {x,y,s}=N[k];return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="13" rx="62" ry="22" fill="var(--deep)"/><ellipse cy="6" rx="54" ry="21" fill="#f5d9a8"/><path d="M-41 2C-38-17-14-22 4-20 28-18 42-9 40 3 30 15-28 16-41 2Z" fill="#5bc8a0"/><path d="M40 3C30 15-28 16-41 2-20 9 18 8 40 3Z" fill="#3aa584"/><path d="M-9-10V-66" stroke="#6b3f22" stroke-width="4" stroke-linecap="round"/><path id="ms-fl-${k}" d="M-7-66H${name.length*9+20}l-9 13 9 13H-7Z" fill="${col}"/><text x="3" y="-47.5" font-size="15" font-weight="600" fill="${ink}">${name}</text></g><text id="ms-t-${k}" x="${x}" y="${y+34*s+14}" text-anchor="middle" fill="#fff" font-size="14" font-weight="500"></text>`};
+function draw(){
+ const b=$('#ms-map').getBoundingClientRect();if(!b.width)return;W=b.width;H=b.height;
+ const s=Math.min(1.5,Math.max(.62,Math.min(W/620,H/300)));
+ N={cl:{x:W*.13,y:H*.76,s},api:{x:W*.36,y:H*.44,s},ca:{x:W*.62,y:H*.31,s},db:{x:W*.82,y:H*.74,s}};
+ const c=load().on,l=(a,b,o)=>`<path d="M${N[a].x} ${N[a].y}L${N[b].x} ${N[b].y}" stroke="#ffffff" stroke-opacity="${o}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 11"/>`;
+ let w='';for(let i=0;i<14;i++){const x=(i*173+40)%W,y=(i*97+30)%H;w+=`<path d="M${x} ${y}q7-7 14 0t14 0" fill="none" stroke="#7ee0c3" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>`}
+ $('#ms-svg').innerHTML=`${w}${l('cl','api',.6)}${c?l('api','ca',.6)+l('ca','db',.6):l('api','db',.6)}
+ <ellipse cx="${N.cl.x}" cy="${N.cl.y+5*s}" rx="${50*s}" ry="${18*s}" fill="var(--deep)"/><path d="M${N.cl.x-42*s} ${N.cl.y-4*s}h${84*s}l${-14*s} ${20*s}h${-56*s}Z" fill="#7a4526"/><path d="M${N.cl.x-3*s} ${N.cl.y-10*s}v${-56*s}l${-32*s} ${56*s}Z" fill="#ff6b57"/><path d="M${N.cl.x+3*s} ${N.cl.y-10*s}v${-64*s}q${32*s} ${28*s} ${34*s} ${64*s}Z" fill="#fff"/><text id="ms-t-cl" x="${N.cl.x}" y="${N.cl.y+34*s+14}" text-anchor="middle" fill="#fff" font-size="14" font-weight="500"></text>
+ ${isle('api','API','#4f7cff','#fff')}<g opacity="${c?1:.35}">${isle('ca','Cache','#7ee0c3','#0b2a31')}</g>${isle('db','Banco','#fff','#10262b')}<g id="ms-bt"></g>
+ <text id="ms-big" x="${Math.max(16,W*.03)}" y="${Math.max(30,H*.07)}" fill="#fff" font-weight="600" font-size="${Math.max(17,Math.min(26,W/28))}"></text>`;
+ label()}
+function label(){
+ if(!$('#ms-t-db'))return;const q=load(),f=n=>n.toLocaleString('pt-BR');
+ const set=(k,t)=>$('#ms-t-'+k).textContent=t;
+ if(E.step===2||E.step===3){
+  const p=E.step===3;set('cl','Clientes');set('api','');
+  set('ca',p?(P.copy===null?'sem cópia':`R$ ${P.copy}, vence em ${P.left} s`):'R$ 100');set('db',p?`R$ ${price()}`:'R$ 80');
+  $('#ms-fl-db').setAttribute('fill','#fff');$('#ms-big').textContent='';return}
+ set('cl',`${f(q.r)} por s`);set('api','');set('ca',q.on?`${Math.round(q.hit*100)}% de acerto`:'desligado');set('db',`${f(q.db)} consultas/s`);
+ $('#ms-fl-db').setAttribute('fill',q.jam?'#ff6b57':'#fff');
+ $('#ms-big').textContent=q.jam?(W<520?'Banco travado':'Banco travado, a fila só cresce'):`Resposta em ${q.ms<10?q.ms.toFixed(1).replace('.',','):Math.round(q.ms)} ms`}
+function boat(hit){const c=load().on;const go=c?(hit?['cl','api','ca']:['cl','api','ca','db']):['cl','api','db'];
+ return {p:[...go,...go.slice(0,-1).reverse()],top:go.length-1,i:0,t:0,o:Math.random()*16-8,c:hit?'#7ee0c3':'#ff6b57'}}
+function anim(dt){
+ const q=load(),price=E.step===3,jam=!price&&E.step!==2&&q.jam;
+ if(!price){acc+=dt*(.8+q.r/3000*6);while(acc>1){acc--;if(boats.length<44)boats.push(boat(Math.random()<q.hit))}}
+ let h='';
+ boats=boats.filter(b=>{
+  const A=N[b.p[b.i]],B=N[b.p[b.i+1]];if(!A||!B)return false;
+  const v=jam&&b.p[b.i+1]==='db'?.07+.5*Math.max(0,.55-b.t):1.25;b.t+=dt*v;
+  const x=A.x+(B.x-A.x)*b.t,y=A.y+(B.y-A.y)*b.t+b.o,back=b.i>=b.top;
+  h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-9 0H9L6 6H-6Z" fill="#7a4526"/><path d="M0-2V-15L9-2Z" fill="${back?b.c:'#fff'}"/></g>`;
+  if(b.t>=1){b.t=0;b.i++;if(b.i>=b.p.length-1)return false}return true});
+ const g=$('#ms-bt');if(g)g.innerHTML=h}
+let last=0,vivo=true;
+function loop(t){if(!vivo)return;const dt=Math.min(.1,(t-last)/1000);last=t;
+ if(E.step===3){sec+=dt;if(sec>=1){sec=0;read()}}
+ if(!still&&E.step!==5)anim(dt);
+ requestAnimationFrame(loop)}
+
+/* ---------- navegação ---------- */
+function sim(){ // passo 2
+ $('#ms-rv').textContent=E.r.toLocaleString('pt-BR');const q=load();
+ if(q.jam&&!E.on)win('a');if(E.on&&!q.jam&&E.r>=2000)win('b');if(E.on&&E.mix&&q.hit<.5)win('c');label();save()}
+function nav(){
+ const s=steps[E.step],end=E.step===steps.length-1,d=s.done();
+ $('#ms-back').style.visibility=E.step?'':'hidden';
+ const n=$('#ms-next');n.className='btn'+(d?' go':'');n.textContent=end?'Concluir':d?'Continuar':'Pular esta parte';
+ $('#ms-bar').innerHTML=steps.map((_,i)=>`<i class="${i<=E.step?'on':''}"></i>`).join('');$('#ms-bar').setAttribute('aria-label',`Passo ${E.step+1} de ${steps.length}`);save()}
+function render(){const s=steps[E.step];R.classList.toggle('m-wide',!!s.wide);$('#ms-panel').innerHTML=s.h();nav();if(E.step===1)sim();if(E.step===3)updP()}
+function go(i){E.step=Math.max(0,Math.min(steps.length-1,i|0));boats=[];sec=0;msg='';if(E.step===3){resetP();read()}render();draw();R.scrollTo(0,0)}
+$('#ms-next').onclick=()=>E.step===steps.length-1?ctx.fechar():go(E.step+1);$('#ms-back').onclick=()=>go(E.step-1);
+$('#ms-panel').addEventListener('input',e=>{if(e.target.id==='ms-r'){E.r=+e.target.value;sim()}});
+$('#ms-panel').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ const keep=q=>$(q)?.focus({preventScroll:true});
+ if(d.k){E[d.k]=+d.i;render();keep(`[data-k][data-i="${d.i}"]`);$('.m-say').scrollIntoView({block:'nearest'})}
+ else if(b.id==='ms-on'){E.on=!E.on;b.setAttribute('aria-checked',E.on);boats=[];draw();sim()}
+ else if(d.mix){E.mix=d.mix==='1';R.querySelectorAll('[data-mix]').forEach(x=>x.setAttribute('aria-pressed',x===b));sim()}
+ else if(d.ttl){E.ttl=+d.ttl;P.copy=null;P.left=0;R.querySelectorAll('[data-ttl]').forEach(x=>x.setAttribute('aria-pressed',x===b));read();save()}
+ else if(b.id==='ms-del'){E.del=!E.del;b.setAttribute('aria-checked',E.del);save()}
+ else if(b.id==='ms-chg'){P.i++;P.old=0;P.chg={del:E.del,ttl:E.ttl};if(E.del)P.copy=null;updP()}
+ else if(d.lang){E.lang=d.lang;msg='';render();keep(`[data-lang=${d.lang}]`)}
+ else if(d.c){const o=L[E.lang].g[cur][d.c];const good=o[1]===1;msg=`<b>${good?'Isso.':'Ainda não.'}</b> ${esc(good?o[2]:o[1])}`;if(good)E.fill[E.lang]=cur+1;render();if(!good)keep(`[data-c="${d.c}"]`)}
+ else if(d.ir)go(+d.ir);
+ else if(b.id==='ms-fundo')ctx.fundo();
+ else if(b.id==='ms-again'){E=fresh();go(0)}
+});
+const ro=new ResizeObserver(draw);ro.observe($('#ms-map'));
+requestAnimationFrame(loop);
+go(E.step);
+return ()=>{vivo=false;ro.disconnect();save()};
+}
+/* missoes: fim */
 function start(data){
   loadState(data);const bvN=bvNovo();applyCourse();
   const c=C.find(x=>x.id===S.cur);open(S.done[c.id]?(nextIn(c.m)||c).id:c.id);
@@ -2085,7 +2437,6 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-
 <!-- mob: inicio -->
 <style id="mob-css">
 /* mob: celular (até 760px). Barra de abas embaixo; cada aba abre uma tela inteira e trocar de aba fecha a anterior. No Mac nada muda. */

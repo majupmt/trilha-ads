@@ -3000,7 +3000,13 @@ const MISSOES=[
 {id:'outbox',t:'Eventos e outbox pattern',min:5,xp:30,chamada:'O pedido existe, mas ninguém separou',texto:'Veja um evento se perder de dois jeitos, feche a brecha e escreva o carteiro em Python, Java ou Go.',jogar:(R,c)=>missaoOutbox(R,c)},
 {id:'carga',t:'Teste de carga e gargalos',min:5,xp:30,chamada:'A promoção começa sexta',texto:'Derrube o sistema com robôs, conserte o lugar certo e calcule o limite em Python, Java ou Go.',jogar:(R,c)=>missaoCarga(R,c)},
 {id:'postmortem',t:'Postmortem e registro de decisões (ADR)',min:5,xp:30,chamada:'Alguém apagou a tabela errada',texto:'Pergunte até achar a causa, troque promessa por trava e guarde o porquê das decisões. Código em Python, Java ou Go.',jogar:(R,c)=>missaoPostmortem(R,c)},
-{id:'review',t:'Code review e entrega ponta a ponta',min:5,xp:30,chamada:'2.300 linhas e um "aprovado"',texto:'Ache o bug que o PR gigante escondia, entregue em partes e escreva um revisor em Python, Java ou Go.',jogar:(R,c)=>missaoReview(R,c)}];
+{id:'review',t:'Code review e entrega ponta a ponta',min:5,xp:30,chamada:'2.300 linhas e um "aprovado"',texto:'Ache o bug que o PR gigante escondia, entregue em partes e escreva um revisor em Python, Java ou Go.',jogar:(R,c)=>missaoReview(R,c)},
+{id:'padroes',t:'Padrões de projeto que você vai usar de verdade',min:5,xp:30,chamada:'O arquivo de 14 ifs',texto:'Troque ifs por peças, proteja-se de um fornecedor e escreva um Strategy em Python, Java ou Go.',jogar:(R,c)=>missaoPadroes(R,c)},
+{id:'solid',t:'SOLID sem decoreba',min:5,xp:30,chamada:'Mudou o relatório, errou o imposto',texto:'Separe responsabilidades, pare de mandar e-mail no teste e injete uma dependência em Python, Java ou Go.',jogar:(R,c)=>missaoSolid(R,c)},
+{id:'camadas',t:'Camadas, hexagonal e clean architecture',min:5,xp:30,chamada:'A regra de desconto está na rota',texto:'Troque o banco sem tocar na regra, veja quando é exagero e escreva um caso de uso em Python, Java ou Go.',jogar:(R,c)=>missaoCamadas(R,c)},
+{id:'ddd',t:'DDD: falar a língua do negócio',min:5,xp:30,chamada:'setStatus(3)',texto:'Separe uma palavra com dois sentidos e escreva um pedido que se protege em Python, Java ou Go.',jogar:(R,c)=>missaoDdd(R,c)},
+{id:'monolito',t:'Monolito modular ou microsserviços?',min:5,xp:30,chamada:'3 devs, 15 serviços',texto:'Compare o preço de cada escolha, quebre uma corrente de quedas e vigie as fronteiras em Python, Java ou Go.',jogar:(R,c)=>missaoMono(R,c)},
+{id:'escalar',t:'Escalar e manter no ar: horizontal, réplicas e CAP',min:5,xp:30,chamada:'A maior máquina já não basta',texto:'Multiplique servidores, conviva com uma réplica atrasada e escolha o banco em Python, Java ou Go.',jogar:(R,c)=>missaoEscalar(R,c)}];
 const msDe=t=>t&&MISSOES.find(m=>m.t===t.t),msFeita=m=>!!(S.missoes&&S.missoes[m.id]);
 const msLer=()=>{try{return JSON.parse(localStorage.getItem('trilhaMissoes')||'{}')||{}}catch(e){return {}}};
 const msGuardar=(id,e)=>{try{const x=msLer();x[id]=e;localStorage.setItem('trilhaMissoes',JSON.stringify(x))}catch(e2){}};
@@ -4413,6 +4419,438 @@ go:{n:'Go',f:'revisor.go',c:`func avaliar(arquivos []Arquivo) string {
  [['linhas := linhas + a.Linhas','Criaria outra linhas, só dentro do for.'],['linhas += a.Linhas',1,'Soma na variável de fora.'],['linhas =+ a.Linhas','A ordem é +=. Assim, só guardaria o último.']],
  [['a.Nome.includes("test")','string em Go não tem métodos.'],['"test" in a.Nome','in é do Python.'],['strings.Contains(a.Nome, "test")',1,'As funções de texto moram no pacote strings.']],
  [['!temTeste',1,'Igual ao JS.'],['temTeste == nil','bool em Go nunca é nil.'],['not temTeste','not por extenso é do Python.']]],end:'Um for só faz a soma e a busca. Em Go, é assim que se escreve no dia a dia.'}}}});
+/* ---------- missões de Arquitetura a fundo ---------- */
+const missaoPadroes=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você trocou uma pilha de ifs por peças, protegeu o código de um fornecedor, viu quando o padrão atrapalha e escreveu um Strategy em',
+ini:{jeito:'if',tam:'gra',lig:'dir'},
+ilhas:{v:[.14,.62,'~Você'],cod:[.46,.38,'Frete','#4f7cff'],cli:[.78,.6,'Clientes','#7ee0c3'],ad:[.46,.38,'Adaptador','#7ee0c3'],fo:[.76,.6,'Fornecedor']},
+cenas:[
+{t:'O arquivo de 14 ifs',p:'O cálculo de frete tem um if por transportadora. Você acrescentou mais uma, e o frete de outra parou de funcionar.',q:'Por que isso aconteceu?',topo:'Frete errado',ilhas:['v','cod','cli'],rotas:['v>cod','cod>cli'],vai:['v>cod>cli','mal'],legs:{cod:'14 ifs',cli:'frete errado'},mal:['cli'],
+ ops:[['Faltou atenção','Com 14 casos no mesmo lugar, uma hora alguém erra. A forma do código ajuda no erro.'],['Todas as regras moram juntas','Isso. Mexer em uma é mexer no arquivo de todas.'],['if é ruim','if é ótimo. O problema é o que cresce sem parar dentro dele.']]},
+{t:'Acrescente uma transportadora',ilhas:['v','cod','cli'],rotas:['v>cod','cod>cli'],placar:[['mex','regras no arquivo mexido'],['arq','arquivos']],nota:'Strategy é cada regra numa peça, todas com o mesmo formato.',
+ ctl:M=>msEsc(M,'jeito','O código usa',[['if','Um if por caso'],['str','Strategy']])+msEsc(M,'tam','Transportadoras',[['peq','2'],['gra','14']]),bot:[['nova','Acrescentar uma']],legs:E=>({cod:E.jeito==='if'?'um arquivo':'peças trocáveis',cli:'compram'}),
+ acao:{nova(E){const g=E.tam==='gra',s=E.jeito==='str';return {v:[['v>cod>cli',s||!g?'bom':'mal']],dur:2.4,topo:s?(g?'Só a nova mudou':'Funciona, com 4 arquivos'):g?'Quebrou outra':'Uma linha a mais',mal:!s&&g?['cli']:[],placar:{mex:s?'1':g?'15':'3',arq:s?(g?'17':'5'):'1'},
+  nota:s?(g?'Você criou uma peça e registrou o nome dela. As outras 14 nem foram abertas.':'Para 3 regras de uma linha, agora são 5 arquivos para ler. O if era melhor.'):g?'O arquivo inteiro precisa ser testado de novo, e um caso escapou.':'Três ifs cabem na cabeça. Não precisa de padrão nenhum.',ganha:s?(g?'b':'d'):g?'a':'c'}}},
+ metas:[['a','Com 14 e ifs, acrescente uma.','Uma regra nova põe todas em risco.'],['b','Troque por Strategy e acrescente.','Regra nova é código novo, sem mexer no antigo.'],['c','Com só 2 transportadoras, use ifs.','Às vezes o if resolve.'],['d','Com 2, use Strategy.','Padrão sem o problema dele só dá trabalho.']]},
+{t:'O fornecedor mudou o formato',p:'A API de CEP trocou "logradouro" por "street". O nome antigo aparece em 32 arquivos seus.',q:'Como evitar na próxima?',ilhas:['v','cod','fo'],rotas:['v>cod','cod>fo'],vai:['fo>cod','mal'],legs:{cod:'32 arquivos',fo:'"street"'},mal:['cod'],
+ ops:[['Pedir para eles não mudarem','A API é deles. Uma hora muda.'],['Ter um tradutor na entrada','Isso. É o Adapter: só ele conhece o formato de fora.'],['Buscar e trocar nos 32','Resolve hoje. Na próxima mudança, são 32 de novo.']]},
+{t:'Ponha um adaptador no meio',ilhas:['v','ad','fo'],rotas:E=>E.lig==='dir'?['v>fo']:['v>ad','ad>fo'],apaga:E=>({ad:E.lig==='ad'?1:.3}),placar:[['mud','arquivos mexidos'],['tes','para testar']],nota:'O barco é o seu código.',
+ ctl:M=>msEsc(M,'lig','Seu código fala',[['dir','Direto com ele'],['ad','Com o adaptador']]),bot:[['muda','Ele muda o formato'],['teste','Rodar os testes']],legs:E=>({v:'Seu código',ad:E.lig==='ad'?'traduz':'',fo:'API de CEP'}),
+ acao:{muda:E=>E.lig==='dir'?{v:[['fo>v','mal','',0,4]],topo:'32 arquivos quebrados',mal:['fo'],placar:{mud:'32'},nota:'Cada arquivo conhecia o formato de fora.',ganha:'e'}:{v:[['fo>ad','mal'],['ad>v','bom','',1]],dur:2.4,topo:'1 arquivo mudou',placar:{mud:'1'},nota:'O adaptador passou a ler "street" e continua entregando "logradouro".',ganha:'g'},
+  teste:E=>E.lig==='dir'?{v:[['v>fo>v','mal','',0,3]],dur:3,topo:'Testes pela internet',placar:{tes:'40 s'},nota:'Os testes chamam a API de verdade. Se ela cair, seus testes caem.',ganha:'f'}:{v:[['v>ad>v','bom','',0,3]],topo:'Testes na memória',placar:{tes:'0,2 s'},nota:'No teste, você troca o adaptador por um de mentira.',ganha:'h'}},
+ metas:[['e','Direto, deixe ele mudar o formato.','A mudança dos outros vira trabalho seu.'],['f','Direto, rode os testes.','Lento, e depende de alguém de fora.'],['g','Com o adaptador, deixe ele mudar.','A mudança para na porta.'],['h','Com o adaptador, rode os testes.','Trocar a peça ficou fácil.']]}],
+nomes:[['Strategy','Várias regras com o mesmo formato, trocadas por nome.'],['Adapter','Traduz o formato de fora para o seu.'],['Factory','Um lugar só que decide qual peça criar.'],['Observer','Quem avisa não conhece quem escuta. addEventListener é um.'],['Decorator','Acrescenta algo por fora, como log ou cache, sem mexer dentro.'],['Repository','Esconde o banco atrás de métodos como buscarPorId.']],
+cod:{f:'frete.js',intro:'Um Strategy é quase sempre isto: um objeto que liga um nome a uma função. Sem classe nenhuma.',
+js:`const regras = {
+  correio: (peso) => 10 + peso * 2,
+  moto: (peso) => 15,
+};
+
+function frete(tipo, peso) {
+  const regra = regras[tipo];
+  if (!regra) throw new Error("sem regra: " + tipo);
+  return regra(peso);
+}`,ask:[['Uma regra é uma função','(peso) => 10 + peso * 2',1],['Achar pelo nome','regras[tipo]',6],['Usar a regra','regra(peso)',8]],
+L:{py:{n:'Python',f:'frete.py',c:`regras = {
+    "correio": {0},
+    "moto": lambda peso: 15,
+}
+
+def frete(tipo, peso):
+    regra = {1}
+    if not regra:
+        raise ValueError(f"sem regra: {tipo}")
+    return {2}`,g:[
+ [['(peso) => 10 + peso * 2','A seta é do JavaScript.'],['lambda peso: 10 + peso * 2',1,'lambda é a arrow function do Python, de uma linha só.'],['def (peso): 10 + peso * 2','def precisa de um nome e de um bloco.']],
+ [['regras[tipo]','Se não existe, dá KeyError aqui, antes da sua mensagem.'],['regras.tipo','Procuraria um atributo chamado tipo.'],['regras.get(tipo)',1,'Devolve None quando não acha.']],
+ [['regra(peso)',1,'Função guardada numa variável se chama igual ao JS.'],['regra.call(peso)','call é do JavaScript.'],['regra','Devolveria a função, sem calcular.']]],end:'Para regras com mais de uma linha, escreva uma função com def e ponha o nome dela no dict.'},
+java:{n:'Java',f:'Frete.java',c:`Map<String, IntUnaryOperator> regras = Map.of(
+  "correio", {0},
+  "moto", peso -> 15
+);
+
+int frete(String tipo, int peso) {
+  IntUnaryOperator regra = {1};
+  if (regra == null) throw new IllegalArgumentException("sem regra: " + tipo);
+  return {2};
+}`,g:[
+ [['peso => 10 + peso * 2','=> é do JavaScript.'],['peso -> 10 + peso * 2',1,'A seta de Java é -> .'],['lambda peso: 10 + peso * 2','lambda é do Python.']],
+ [['regras.get(tipo)',1,'Devolve null quando não acha.'],['regras[tipo]','Colchetes em Java são só para arrays.'],['regras.tipo','Map não tem campos com o nome das chaves.']],
+ [['regra(peso)','Em Java, uma função guardada é um objeto. Não dá para chamar direto.'],['regra.call(peso)','O método desta interface tem outro nome.'],['regra.applyAsInt(peso)',1,'Cada interface tem o seu: apply, accept, test, applyAsInt.']]],end:'Antes do Java 8, cada regra seria uma classe inteira. Por isso os livros antigos fazem Strategy parecer enorme.'},
+go:{n:'Go',f:'frete.go',c:`var regras = map[string]func(int) int{
+	"correio": {0},
+	"moto":    func(peso int) int { return 15 },
+}
+
+func frete(tipo string, peso int) (int, error) {
+	regra, ok := {1}
+	if !ok {
+		return 0, fmt.Errorf("sem regra: %s", tipo)
+	}
+	return {2}
+}`,g:[
+ [['(peso) => 10 + peso*2','Go não tem seta.'],['func(peso) { 10 + peso*2 }','Faltam os tipos e o return.'],['func(peso int) int { return 10 + peso*2 }',1,'Não há forma curta. Sempre func, tipos e return.']],
+ [['regras[tipo]',1,'Com dois nomes à esquerda, o segundo diz se achou.'],['regras.get(tipo)','Map em Go não tem métodos.'],['regras.tipo','Map não tem campos com o nome das chaves.']],
+ [['regra(peso)','A função promete dois valores. Falta o erro.'],['regra(peso), nil',1,'nil no lugar do erro quer dizer que deu certo.'],['throw regra(peso)','Go não tem throw.']]],end:'Em Go, função também é valor, como no JS. O Strategy sai de graça.'}}}});
+
+const missaoSolid=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você separou duas responsabilidades, trocou o e-mail de verdade por um de mentira no teste e escreveu uma dependência injetada em',
+ini:{sep:'junto',dep:'new',fim:'teste'},
+ilhas:{rh:[.14,.34,'~RH'],fin:[.14,.8,'~Financeiro'],mod:[.5,.52,'Folha','#4f7cff'],mod2:[.52,.8,'Imposto','#7ee0c3'],mod1:[.52,.36,'Relatório','#4f7cff'],v:[.14,.62,'~Você'],ped:[.46,.38,'Pedido','#4f7cff'],em:[.76,.6,'E-mail']},
+cenas:[
+{t:'Mudou o relatório, errou o imposto',p:'O RH pediu uma coluna nova no relatório. No fim do mês, o imposto de todo mundo saiu errado.',q:'O que o código fez de errado?',topo:'Imposto errado',ilhas:['rh','fin','mod'],rotas:['rh>mod','fin>mod'],vai:['rh>mod>fin','neutro','mal'],legs:{mod:'relatório e imposto'},mal:['mod'],
+ ops:[['O RH pediu demais','Pedir mudança é o normal. O código precisa aguentar.'],['Juntou dois assuntos no mesmo lugar','Isso. É a letra S: um módulo deve ter um motivo só para mudar.'],['Faltou comentário','O comentário não impede uma mudança de afetar a outra.']]},
+{t:'Um motivo para mudar',ilhas:['rh','fin','mod1','mod2'],rotas:E=>E.sep==='junto'?['rh>mod1','fin>mod1']:['rh>mod1','fin>mod2'],apaga:E=>({mod2:E.sep==='junto'?.3:1}),fita:'Depois da mudança',nota:'Cada barco é alguém que pede mudanças.',
+ ctl:M=>msEsc(M,'sep','O código está',[['junto','Num módulo só'],['sep','Separado']]),bot:[['rh','RH pede uma mudança'],['fin','Financeiro pede']],legs:E=>({mod1:E.sep==='junto'?'faz tudo':'só do RH',mod2:E.sep==='junto'?'':'só do Financeiro'}),
+ acao:{rh:E=>E.sep==='junto'?{v:[['rh>mod1>fin','neutro','mal']],dur:2.4,topo:'O imposto mudou junto',mal:['mod1'],fita:[['imposto errado',false]],nota:'Os dois usavam a mesma função de somar horas. O RH mudou, e o Financeiro pagou.',ganha:'a'}:{v:[['rh>mod1','bom']],topo:'Só o relatório mudou',fita:[['imposto igual',true]],nota:'O módulo do imposto nem foi aberto.',ganha:'b'},
+  fin:E=>E.sep==='junto'?{v:[['fin>mod1>rh','neutro','mal']],dur:2.4,topo:'O relatório mudou junto',mal:['mod1'],fita:[['relatório errado',false]],nota:'O mesmo problema, no sentido contrário.'}:{v:[['fin>mod2','bom']],topo:'Só o imposto mudou',fita:[['relatório igual',true]],nota:'Cada um tem o seu lugar.',ganha:'c'}},
+ metas:[['a','Num módulo só, o RH pede uma mudança.','Dois donos no mesmo código.'],['b','Separe e repita o pedido do RH.','Responsabilidade é sobre quem pede, não sobre tamanho.'],['c','Separado, o Financeiro pede.','Agora cada mudança fica no seu canto.']]},
+{t:'O teste mandou 300 e-mails',p:'Você rodou os testes do pedido, e 300 clientes de verdade receberam "compra confirmada".',q:'Como o código deixou isso acontecer?',ilhas:['v','ped','em'],rotas:['v>ped','ped>em'],vai:['v>ped>em','mal'],legs:{v:'Teste',ped:'cria o e-mail dentro',em:'300 enviados'},mal:['em'],
+ ops:[['O teste estava errado','O teste não tinha escolha: o e-mail era criado lá dentro.'],['O pedido escolhe o e-mail sozinho','Isso. É a letra D: quem usa não deveria criar o que usa.'],['Não se testa pedido','Testa-se, sim. É a regra mais importante da loja.']]},
+{t:'Receba em vez de criar',ilhas:['v','ped','em'],rotas:['v>ped','ped>em'],placar:[['env','e-mails de verdade'],['mex','arquivos mexidos']],nota:'Escolha de onde vem o notificador.',
+ ctl:M=>msEsc(M,'dep','O pedido',[['new','Cria o notificador'],['rec','Recebe pronto']]),bot:[['teste','Rodar os testes'],['zap','Trocar por WhatsApp']],legs:E=>({v:'Quem chama',ped:E.dep==='new'?'new Email()':'recebe um',em:'Notificador'}),
+ acao:{teste:E=>E.dep==='new'?{v:[['v>ped>em','mal','',0,4]],dur:2.6,topo:'E-mails enviados',mal:['em'],placar:{env:'300'},nota:'Não existe jeito de trocar o que está preso lá dentro.',ganha:'d'}:{v:[['v>ped>v','bom','',0,3]],dur:2.4,topo:'Nenhum enviado',placar:{env:'0'},nota:'O teste passou um notificador de mentira, que só anota o que receberia.',ganha:'e'},
+  zap:E=>E.dep==='new'?{v:[['v>ped','mal']],topo:'Mexeu na regra',mal:['ped'],placar:{mex:'9'},nota:'Todo lugar que escrevia new Email() precisou mudar.',ganha:'f'}:{v:[['v>ped>em','bom']],dur:2.2,topo:'Trocou a peça',placar:{mex:'1'},nota:'Só o lugar que monta o app escolhe qual notificador passar.',ganha:'g'}},
+ metas:[['d','Criando dentro, rode os testes.','300 pessoas confusas.'],['e','Recebendo pronto, rode os testes.','Um parâmetro resolveu. Não precisa de framework.'],['f','Criando dentro, troque por WhatsApp.','A regra de negócio mudou por causa do envio.'],['g','Recebendo pronto, troque.','A regra nem ficou sabendo.']]}],
+nomes:[['S, responsabilidade única','Um motivo para mudar, ou seja, um dono.'],['O, aberto e fechado','Regra nova entra como código novo.'],['L, Liskov','Onde cabe o tipo pai, qualquer filho precisa funcionar.'],['I, interfaces pequenas','Ninguém deveria implementar método vazio.'],['D, inversão de dependência','A regra diz do que precisa, e alguém de fora entrega.']],
+cod:{f:'confirmar.js',intro:'A letra D inteira cabe num parâmetro: a função recebe quem avisa, em vez de criar.',
+js:`function confirmar(pedido, notificador) {
+  if (pedido.total <= 0) {
+    return false;
+  }
+  notificador.enviar(pedido.cliente, "Compra confirmada");
+  return true;
+}`,ask:[['Receber de fora','function confirmar(pedido, notificador)',0],['Recusar o inválido','return false',2],['Usar sem saber qual é','notificador.enviar(pedido.cliente, "Compra confirmada")',4]],
+L:{py:{n:'Python',f:'confirmar.py',c:`from typing import Protocol
+
+class Notificador(Protocol):
+    def enviar(self, para: str, texto: str) -> None: ...
+
+{0}
+    if pedido.total <= 0:
+        {1}
+    {2}
+    return True`,g:[
+ [['def confirmar(pedido, notificador: Notificador):',1,'Qualquer objeto com enviar serve. Não precisa declarar nada na classe dele.'],['def confirmar(pedido, Notificador notificador):','Tipo antes do nome é Java. Em Python vem depois, com dois-pontos.'],['function confirmar(pedido, notificador):','Em Python é def.']],
+ [['return false','Em Python, False tem maiúscula.'],['return False',1,'True e False têm maiúscula.'],['raise False','raise só aceita exceções.']],
+ [['notificador->enviar(pedido.cliente, "Compra confirmada")','-> não acessa nada em Python.'],['Notificador.enviar(pedido.cliente, "Compra confirmada")','Isso chama a definição, não o objeto que você recebeu.'],['notificador.enviar(pedido.cliente, "Compra confirmada")',1,'Igual ao JS.']]],end:'Protocol é o "se tem o método, serve", parecido com as interfaces do TypeScript.'},
+java:{n:'Java',f:'Confirmar.java',c:`interface Notificador {
+  void enviar(String para, String texto);
+}
+
+{0} {
+  if (pedido.total() <= 0) {
+    {1};
+  }
+  {2};
+  return true;
+}`,g:[
+ [['boolean confirmar(Pedido pedido, new Notificador())','new cria um objeto. No parâmetro vai só o tipo e o nome.'],['boolean confirmar(Pedido pedido, Notificador notificador)',1,'O tipo é a interface, não a classe Email.'],['boolean confirmar(pedido, notificador)','Em Java, todo parâmetro tem tipo.']],
+ [['return False','Em Java, false é minúsculo.'],['return null','boolean não aceita null.'],['return false',1,'Igual ao JS.']],
+ [['notificador.enviar(pedido.cliente(), "Compra confirmada")',1,'O Java chama a classe certa na hora de rodar.'],['new Email().enviar(pedido.cliente(), "Compra confirmada")','Voltou a criar dentro. O teste mandaria e-mail.'],['Notificador.enviar(pedido.cliente(), "Compra confirmada")','A interface não é um objeto.']]],end:'A classe que envia precisa dizer implements Notificador. No teste, dá para passar um lambda, porque a interface tem um método só.'},
+go:{n:'Go',f:'confirmar.go',c:`type Notificador interface {
+	Enviar(para, texto string)
+}
+
+{0} {
+	if pedido.Total <= 0 {
+		{1}
+	}
+	{2}
+	return true
+}`,g:[
+ [['func confirmar(Pedido pedido, Notificador n) bool','Em Go, o nome vem antes do tipo.'],['func confirmar(pedido Pedido, n *Email) bool','Assim só aceita Email. O teste não consegue trocar.'],['func confirmar(pedido Pedido, n Notificador) bool',1,'Nome, tipo, e o que devolve no fim.']],
+ [['return false',1,'Igual ao JS.'],['return nil','bool não aceita nil.'],['return False','Em Go, false é minúsculo.']],
+ [['n.enviar(pedido.Cliente, "Compra confirmada")','O método da interface é Enviar, com maiúscula.'],['n.Enviar(pedido.Cliente, "Compra confirmada")',1,'Funciona com qualquer tipo que tenha esse método.'],['Notificador.Enviar(pedido.Cliente, "Compra confirmada")','Chama a definição, não o valor recebido.']]],end:'Em Go não existe implements: se o tipo tem os métodos, ele já serve. E a interface costuma ficar do lado de quem usa.'}}}});
+
+const missaoCamadas=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você trocou o banco sem tocar na regra, viu quando as camadas são exagero e escreveu um caso de uso sem banco nenhum em',
+ini:{arq:'rota',tam:'gra',cam:'nao'},
+ilhas:{ro:[.14,.62,'~Pedido HTTP'],dom:[.46,.38,'Regra','#4f7cff'],bd:[.78,.6,'Banco','#7ee0c3'],v:[.14,.62,'~Você'],app:[.72,.56,'Sistema','#7ee0c3']},
+cenas:[
+{t:'A regra de desconto está na rota',p:'Agora o app do celular e um robô noturno precisam da mesma regra. Ela está misturada com HTTP e SQL.',q:'O que você faria?',topo:'3 lugares, 1 regra',ilhas:['ro','bd'],rotas:['ro>bd'],vai:['ro>bd','mal'],legs:{ro:'Rota com tudo',bd:'SQL no meio'},
+ ops:[['Copiar a regra nos três','Funciona até alguém mudar só dois.'],['Tirar a regra da rota','Isso. A regra fica no centro, e cada entrada só chama.'],['O robô chama a rota','Dá, mas ele passa a depender de HTTP, login e servidor no ar.']]},
+{t:'Troque o mundo em volta da regra',ilhas:['ro','dom','bd'],rotas:E=>E.arq==='rota'?['ro>bd']:['ro>dom','dom>bd'],apaga:E=>({dom:E.arq==='rota'?.3:1}),placar:[['mex','arquivos mexidos'],['tes','testes da regra']],nota:'Numa hexagonal, a regra define uma porta, e o banco se encaixa nela.',
+ ctl:M=>msEsc(M,'arq','A regra fica',[['rota','Dentro da rota'],['dom','No centro']]),bot:[['banco','Trocar o banco'],['teste','Testar a regra'],['robo','Chamar pelo robô']],legs:E=>({ro:E.arq==='rota'?'Rota com tudo':'Entrada',dom:E.arq==='rota'?'':'não conhece ninguém',bd:'Saída'}),
+ acao:{banco:E=>E.arq==='rota'?{v:[['bd>ro','mal','',0,4]],topo:'24 rotas mexidas',mal:['bd'],placar:{mex:'24'},nota:'O SQL estava em cada rota, no meio das contas.',ganha:'a'}:{v:[['bd>dom','neutro','bom']],topo:'1 adaptador novo',placar:{mex:'1'},nota:'A regra pede "salvar pedido" e não sabe quem salva.',ganha:'b'},
+  teste:E=>E.arq==='rota'?{v:[['ro>bd>ro','mal','',0,3]],dur:3,topo:'Precisa de banco e servidor',placar:{tes:'25 s'},nota:'Para testar uma conta de desconto, você sobe o sistema inteiro.'}:{v:[['ro>dom>ro','bom','',0,3]],topo:'Só a regra',placar:{tes:'5 ms'},nota:'É uma função com entrada e saída. No lugar do banco, uma lista na memória.',ganha:'c'},
+  robo:E=>E.arq==='rota'?{v:[['ro>bd','mal']],topo:'Copiou a regra',mal:['ro'],placar:{mex:'1 cópia'},nota:'Sem um lugar próprio, a regra vai se espalhando.'}:{v:[['ro>dom>bd','bom']],dur:2.2,topo:'Outra entrada, mesma regra',placar:{mex:'1'},nota:'HTTP, robô, fila e teste são só entradas diferentes.',ganha:'d'}},
+ metas:[['a','Com a regra na rota, troque o banco.','O detalhe estava grudado na regra.'],['b','Ponha a regra no centro e troque.','O banco virou uma peça de fora.'],['c','Com a regra no centro, teste.','Teste rápido é teste que se roda.'],['d','Com a regra no centro, chame pelo robô.','A regra não sabe quem chamou.']]},
+{t:'Dez pastas para cadastrar uma cor',p:'O sistema novo só salva e lista cores. Cada campo novo passa por oito arquivos que não fazem nada.',q:'O que você acha?',ilhas:['v','app'],rotas:['v>app'],vai:['v>app','neutro'],legs:{app:'8 arquivos por campo'},
+ ops:[['Está certo, é boa arquitetura','Boa para quem tem regra. Aqui não há nada para proteger.'],['É exagero para um cadastro','Isso. Camada protege regra de negócio. Sem regra, só dá trabalho.'],['Faltam mais camadas','Seriam mais arquivos passando o mesmo valor adiante.']]},
+{t:'Escolha o tamanho da estrutura',ilhas:['v','app'],rotas:['v>app'],placar:[['hoje','campo novo hoje'],['ano','mudança daqui a 1 ano']],nota:'Escolha o sistema e a estrutura. Os tempos são exemplos.',
+ ctl:M=>msEsc(M,'tam','O sistema',[['peq','Cadastro de cores'],['gra','Pedidos com regras']])+msEsc(M,'cam','A estrutura',[['nao','Direto ao ponto'],['sim','Três camadas']]),bot:[['viver','Viver um ano']],legs:E=>({app:E.tam==='peq'?'sem regra':'40 regras'}),
+ acao:{viver(E){const g=E.tam==='gra',s=E.cam==='sim',ok=g===s;return {v:[['v>app',ok?'bom':'mal','',0,4]],dur:2.4,topo:ok?'Boa escolha':g?'Ninguém quer mexer':'Trabalho à toa',mal:ok?[]:['app'],placar:{hoje:s?(g?'1 h':'1 h'):'10 min',ano:g?(s?'2 h':'3 dias'):s?'1 h':'10 min'},
+  nota:g?(s?'Um pouco mais de trabalho por campo, e as regras continuam fáceis de achar e testar.':'Começou rápido. Um ano depois, cada regra está espalhada em cinco lugares.'):s?'Oito arquivos para guardar o nome de uma cor.':'Uma rota e uma consulta. Pronto.',ganha:g?(s?'g':'f'):s?'e':'h'}}},
+ metas:[['e','Cadastro de cores com três camadas.','Estrutura sem regra é só peso.'],['f','Pedidos com regras, direto ao ponto.','O custo aparece depois.'],['g','Pedidos com três camadas.','Domínio, aplicação e adaptadores já bastam.'],['h','Cadastro de cores, direto ao ponto.','Dá para crescer depois, se surgir regra.']]}],
+nomes:[['Porta','O que a regra precisa do mundo, escrito como interface.'],['Adaptador','Quem cumpre a porta: Postgres, Stripe, ou uma lista no teste.'],['Caso de uso','Uma ação do sistema, como criar pedido.'],['Regra da dependência','Os imports apontam para dentro. O domínio não importa nada de fora.'],['Entidade anêmica','Objeto só com dados, e a regra perdida em outro lugar.']],
+cod:{f:'criar-pedido.js',intro:'Um caso de uso: aplica a regra e pede para guardar. Repare que não aparece banco nenhum.',
+js:`function criarPedido(itens, repo) {
+  if (itens.length === 0) {
+    throw new Error("pedido vazio");
+  }
+  const total = itens.reduce((s, i) => s + i.preco * i.qtd, 0);
+  const pedido = { itens, total };
+  repo.salvar(pedido);
+  return pedido;
+}`,ask:[['Recusar o vazio','throw new Error("pedido vazio")',2],['Calcular o total','itens.reduce((s, i) => s + i.preco * i.qtd, 0)',4],['Pedir para guardar','repo.salvar(pedido)',6]],
+L:{py:{n:'Python',f:'criar_pedido.py',c:`def criar_pedido(itens, repo):
+    if not itens:
+        {0}
+    total = {1}
+    pedido = {"itens": itens, "total": total}
+    {2}
+    return pedido`,g:[
+ [['throw ValueError("pedido vazio")','Em Python é raise.'],['raise ValueError("pedido vazio")',1,'raise no lugar de throw, e sem new.'],['return ValueError("pedido vazio")','Devolveria o erro como se fosse um pedido.']],
+ [['sum(i.preco * i.qtd for i in itens)',1,'O for vem depois da conta.'],['sum(i.preco) * sum(i.qtd)','Somaria preços e quantidades separados. A conta sai errada.'],['itens.reduce(lambda s, i: s + i.preco * i.qtd, 0)','Lista em Python não tem reduce.']],
+ [['await repo.salvar(pedido)','await só funciona dentro de async def.'],['db.execute("INSERT ...", pedido)','O banco voltou para dentro da regra.'],['repo.salvar(pedido)',1,'Pode ser Postgres ou uma lista. Aqui não importa.']]],end:'Dinheiro de verdade pede Decimal, ou centavos em número inteiro. Vale para o JS também.'},
+java:{n:'Java',f:'CriarPedido.java',c:`Pedido criarPedido(List<Item> itens, PedidoRepo repo) {
+  if (itens.isEmpty()) {
+    {0};
+  }
+  int total = {1};
+  Pedido pedido = new Pedido(itens, total);
+  {2};
+  return pedido;
+}`,g:[
+ [['throw new Error("pedido vazio")','Existe em Java, mas Error é para falhas graves da máquina virtual.'],['raise IllegalArgumentException("pedido vazio")','raise é do Python.'],['throw new IllegalArgumentException("pedido vazio")',1,'O nome já diz qual foi o problema.']],
+ [['itens.stream().mapToInt(i -> i.preco() * i.qtd()).sum()',1,'Transforma em números e soma.'],['itens.stream().sum(i -> i.preco() * i.qtd())','sum não recebe função.'],['itens.reduce((s, i) -> s + i.preco() * i.qtd(), 0)','List não tem reduce. E em Java o zero vem primeiro.']],
+ [['new PostgresRepo().salvar(pedido)','A regra voltou a escolher o banco.'],['repo.salvar(pedido)',1,'repo é uma interface. Quem monta o app escolhe a classe.'],['PedidoRepo.salvar(pedido)','A interface não é um objeto.']]],end:'Aqui o preço está em centavos, então int basta e não há erro de arredondamento.'},
+go:{n:'Go',f:'criar_pedido.go',c:`func criarPedido(itens []Item, repo PedidoRepo) (Pedido, error) {
+	if len(itens) == 0 {
+		{0}
+	}
+	total := 0
+	for _, i := range itens {
+		{1}
+	}
+	pedido := Pedido{itens, total}
+	return pedido, {2}
+}`,g:[
+ [['throw errors.New("pedido vazio")','Go não tem throw.'],['return Pedido{}, errors.New("pedido vazio")',1,'Devolve um pedido em branco e o erro.'],['return nil, errors.New("pedido vazio")','Pedido é um struct, e struct não pode ser nil.']],
+ [['total := total + i.Preco*i.Qtd','Criaria outra total, só dentro do for.'],['total =+ i.Preco * i.Qtd','A ordem é +=. Assim só guardaria o último.'],['total += i.Preco * i.Qtd',1,'Soma na variável de fora.']],
+ [['repo.Salvar(pedido)',1,'Se Salvar devolver um erro, ele já segue para quem chamou.'],['nil','Aí ninguém salvou nada.'],['repo.salvar(pedido)','O método da interface é Salvar, com maiúscula.']]],end:'Em Go, o erro é só mais um valor devolvido. Quem chama decide o que fazer com ele.'}}}});
+
+const missaoDdd=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você acabou com uma palavra que queria dizer duas coisas, protegeu uma regra dentro do pedido e escreveu essa regra em',
+ini:{mod:'um',onde:'fora'},
+ilhas:{cat:[.14,.62,'~Catálogo'],es:[.76,.62,'Estoque','#7ee0c3'],pr:[.46,.36,'Produto','#4f7cff'],te:[.14,.62,'~Telas'],pe:[.48,.38,'Pedido','#4f7cff'],bd:[.78,.6,'Banco','#7ee0c3']},
+cenas:[
+{t:'setStatus(3)',p:'O negócio diz "cancelar a assinatura". No código está setStatus(3). Uma pessoa nova pôs 4, e cancelou como fraude.',q:'O que mudaria isso?',topo:'Status 4?',ilhas:['te','pe'],rotas:['te>pe'],vai:['te>pe','mal'],legs:{te:'status 4',pe:'virou fraude'},mal:['pe'],
+ ops:[['Uma tabela explicando os números','Ajuda, mas alguém ainda precisa lembrar de olhar.'],['Um método chamado cancelar()','Isso. O código fala a língua de quem entende do negócio.'],['Só gente antiga mexe aí','O conhecimento sai da empresa junto com a pessoa.']]},
+{t:'Uma palavra, dois sentidos',ilhas:['cat','pr','es'],rotas:E=>E.mod==='um'?['cat>pr','es>pr']:['cat>es'],apaga:E=>({pr:E.mod==='um'?1:.3}),placar:[['cam','campos no Produto'],['mex','times afetados']],nota:'Catálogo e Estoque usam a palavra "produto".',
+ ctl:M=>msEsc(M,'mod','O Produto é',[['um','Um só para todos'],['dois','Um por contexto']]),bot:[['foto','Catálogo quer mais fotos'],['venda','Vender um item']],legs:E=>E.mod==='um'?{pr:'80 campos',es:'só quer a quantidade'}:{cat:'Catálogo: fotos',es:'quantidade e galpão'},
+ acao:{foto:E=>E.mod==='um'?{v:[['cat>pr>es','neutro','mal']],dur:2.4,topo:'O Estoque quebrou',mal:['es'],placar:{cam:'83',mex:'2'},nota:'O Estoque carregava as fotos junto, sem precisar, e ficou lento.',ganha:'a'}:{v:[['cat>cat','bom']],dur:.8,topo:'Só o Catálogo mudou',placar:{cam:'12 e 6',mex:'1'},nota:'O Produto do Estoque nem tem foto.',ganha:'b'},
+  venda:E=>E.mod==='um'?{v:[['es>pr','neutro']],topo:'Trava o produto inteiro',placar:{cam:'80',mex:'2'},nota:'Para baixar uma unidade, grava os 80 campos.'}:{v:[['cat>es','bom']],topo:'Avisou o Estoque',placar:{cam:'12 e 6',mex:'1'},nota:'"Item 7 vendido". Só o id e o fato atravessam a fronteira.',ganha:'c'}},
+ metas:[['a','Com um Produto só, peça mais fotos.','Um modelo que serve a todos não serve bem a ninguém.'],['b','Separe por contexto e peça de novo.','A mesma palavra pode ter um sentido em cada lugar.'],['c','Separado, venda um item.','Os contextos conversam por eventos.']]},
+{t:'Um pedido pago mudou de valor',p:'A regra é clara: pedido pago não muda. Mas uma das cinco telas esqueceu de conferir.',q:'Onde a regra deveria estar?',ilhas:['te','pe'],rotas:['te>pe'],vai:['te>pe','mal'],legs:{te:'5 telas',pe:'pago, e mudou'},mal:['pe'],
+ ops:[['Em cada tela','São cinco lugares para lembrar. Amanhã, seis.'],['Dentro do próprio pedido','Isso. Ninguém mexe nos itens sem passar por ele.'],['Num documento do time','Documento não impede ninguém.']]},
+{t:'O pedido se protege',ilhas:['te','pe','bd'],rotas:['te>pe','pe>bd'],fita:'Tentativas',nota:'O agregado é o que muda junto: o pedido e os itens dele.',
+ ctl:M=>msEsc(M,'onde','A regra está',[['fora','Nas telas'],['dentro','No pedido']]),bot:[['abe','Item em pedido aberto'],['pago','Item em pedido pago']],legs:E=>({te:'5 telas',pe:E.onde==='fora'?'só dados':'com regra',bd:'grava'}),
+ acao:{abe:E=>({v:[['te>pe>bd','bom']],dur:2.2,topo:'Item incluído',fita:[['incluído',true]],nota:'Pedido aberto aceita item.',ganha:E.onde==='dentro'?'f':''}),
+  pago:E=>E.onde==='fora'?{v:[['te>pe>bd','mal']],dur:2.2,topo:'Pedido pago mudou',mal:['bd'],fita:[['mudou depois de pago',false]],nota:'A tela nova escreveu direto na lista de itens. Nada impediu.',ganha:'d'}:{v:[['te>pe>te','neutro','mal']],topo:'Recusado',fita:[['recusado',true]],nota:'"Pedido pago não muda." O próprio pedido respondeu, para qualquer tela.',ganha:'e'}},
+ metas:[['d','Com a regra nas telas, mude um pedido pago.','Basta uma tela esquecer.'],['e','Ponha a regra no pedido e tente de novo.','Não existe caminho que pule a regra.'],['f','Com a regra no pedido, mude um aberto.','O que é permitido continua fácil.']]}],
+nomes:[['Linguagem ubíqua','As mesmas palavras na reunião e no código.'],['Contexto delimitado','A fronteira onde uma palavra tem um sentido só.'],['Entidade','Tem identidade: o pedido 81 é o 81, mesmo mudando tudo.'],['Value object','Vale pelo conteúdo: R$ 10 é igual a R$ 10.'],['Agregado','O que muda junto, com uma porta de entrada só.']],
+cod:{f:'pedido.js',intro:'Um agregado pequeno: a lista é privada, e só se mexe nela pelo método que tem a regra.',
+js:`class Pedido {
+  #itens = [];
+  #pago = false;
+
+  adicionar(item) {
+    if (this.#pago) throw new Error("pedido pago não muda");
+    this.#itens.push(item);
+  }
+
+  pagar() { this.#pago = true; }
+  get quantos() { return this.#itens.length; }
+}`,ask:[['Esconder a lista','#itens = []',1],['Proteger a regra','if (this.#pago)',5],['Só então incluir','this.#itens.push(item)',6]],
+L:{py:{n:'Python',f:'pedido.py',c:`class Pedido:
+    def __init__(self):
+        {0}
+        self._pago = False
+
+    def adicionar(self, item):
+        {1}:
+            raise ValueError("pedido pago não muda")
+        {2}
+
+    def pagar(self):
+        self._pago = True
+
+    @property
+    def quantos(self):
+        return len(self._itens)`,g:[
+ [['self._itens = []',1,'O _ é um combinado: "não mexa de fora". O Python não impede.'],['#itens = []','Em Python, # começa um comentário.'],['private self.itens = []','Python não tem private.']],
+ [['if this._pago','Em Python é self.'],['if _pago','Sem self, procuraria uma variável solta.'],['if self._pago',1,'self sempre aparece, até para os próprios campos.']],
+ [['self._itens.push(item)','push é do JavaScript.'],['self._itens.append(item)',1,'append põe no fim.'],['self._itens = self._itens.append(item)','append devolve None. Você perderia a lista.']]],end:'Criar a lista dentro do __init__ importa: fora dele, todos os pedidos dividiriam a mesma lista.'},
+java:{n:'Java',f:'Pedido.java',c:`class Pedido {
+  {0};
+  private boolean pago = false;
+
+  void adicionar(String item) {
+    {1} throw new IllegalStateException("pedido pago não muda");
+    {2};
+  }
+
+  void pagar() { pago = true; }
+  int quantos() { return itens.size(); }
+}`,g:[
+ [['#itens = new ArrayList<>()','O # é do JavaScript. Em Java é private.'],['private final List<String> itens = new ArrayList<>()',1,'private esconde, e final impede trocar a lista por outra.'],['public List<String> itens = new ArrayList<>()','Assim qualquer um mexe, e a regra não vale nada.']],
+ [['if (pago)',1,'O this é opcional quando não há confusão.'],['if (self.pago)','self é do Python.'],['if pago','Em Java, os parênteses do if são obrigatórios.']],
+ [['itens.push(item)','List não tem push.'],['itens = itens.add(item)','add devolve um boolean, e a lista é final.'],['itens.add(item)',1,'add põe no fim.']]],end:'Se um método devolver a lista, devolva List.copyOf(itens). Senão, quem recebe consegue mexer nela.'},
+go:{n:'Go',f:'pedido.go',c:`type Pedido struct {
+	{0}
+	pago  bool
+}
+
+func {1} Adicionar(item string) error {
+	if p.pago {
+		return errors.New("pedido pago não muda")
+	}
+	{2}
+	return nil
+}
+
+func (p *Pedido) Pagar()      { p.pago = true }
+func (p *Pedido) Quantos() int { return len(p.itens) }`,g:[
+ [['Itens []string','Com maiúscula, qualquer pacote enxerga e mexe.'],['private itens []string','Go não tem private.'],['itens []string',1,'Minúscula é privado do pacote. A regra é só essa.']],
+ [['(p Pedido)','Receberia uma cópia. O item sumiria no fim da função.'],['(p *Pedido)',1,'O * faz o método mexer no pedido de verdade.'],['(this)','Go não tem this. Você dá o nome e o tipo.']],
+ [['p.itens = append(p.itens, item)',1,'append devolve a lista nova, então você guarda de volta.'],['p.itens.push(item)','Slice em Go não tem métodos.'],['append(p.itens, item)','A lista nova se perde, e Go nem compila.']]],end:'O privado de Go vale para o pacote inteiro, não só para o tipo. Por isso cada contexto costuma ter o seu pacote.'}}}});
+
+const missaoMono=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você comparou o preço de cada arquitetura, viu uma queda se espalhar em cadeia, extraiu um módulo por vez e escreveu um vigia de fronteiras em',
+ini:{arq:'mic',time:'peq',cad:'sync'},
+ilhas:{t:[.14,.62,'~Time'],s:[.72,.56,'Sistema','#7ee0c3'],c:[.14,.62,'~Cliente'],pe:[.42,.36,'Pedidos','#4f7cff'],es:[.76,.42,'Estoque','#7ee0c3'],nf:[.6,.82,'Nota fiscal']},
+cenas:[
+{t:'3 devs, 15 serviços',p:'Para mudar o nome de um campo, vocês publicam quatro serviços, na ordem certa. Os 15 usam o mesmo banco.',q:'O que é isso?',topo:'Publicação 3 de 4',ilhas:['t','s'],rotas:['t>s'],vai:['t>s','mal'],legs:{t:'3 pessoas',s:'15 serviços, 1 banco'},
+ ops:[['Microsserviços, o jeito moderno','Se precisam subir juntos, não são independentes.'],['Um monolito espalhado','Isso. Tem a dificuldade dos dois e a vantagem de nenhum.'],['Falta de gente','Mais gente ajudaria a carregar o peso, não a tirar.']]},
+{t:'Compare para o seu time',ilhas:['t','s'],rotas:['t>s'],placar:[['pub','uma mudança leva'],['cui','para cuidar']],nota:'Os números são exemplos.',
+ ctl:M=>msEsc(M,'time','O time tem',[['peq','3 pessoas'],['gra','80 pessoas']])+msEsc(M,'arq','A arquitetura',[['bag','Monolito bagunçado'],['mod','Monolito modular'],['mic','Vários serviços']]),bot:[['muda','Fazer uma mudança']],legs:E=>({t:E.time==='peq'?'3 pessoas':'80 pessoas',s:{bag:'tudo se mistura',mod:'módulos com fronteira',mic:'15 serviços'}[E.arq]}),
+ acao:{muda(E){const g=E.time==='gra',a=E.arq;const T={bag:g?['2 semanas','1 sistema']:['3 dias','1 sistema'],mod:g?['3 dias','1 sistema']:['2 horas','1 sistema'],mic:g?['2 horas','15 sistemas']:['2 dias','15 sistemas']}[a];const ok=(a==='mod'&&!g)||(a==='mic'&&g);return {v:[['t>s',ok?'bom':a==='mod'?'neutro':'mal','',0,3]],topo:ok?'Boa combinação':a==='mod'?'Começou a fila':'Pesado',mal:ok||a==='mod'?[]:['s'],placar:{pub:T[0],cui:T[1]},
+  nota:a==='bag'?'O problema não é ser um só. É tudo depender de tudo.':a==='mod'?(g?'O código está em ordem, mas 80 pessoas esperam a vez na mesma publicação.':'Fronteiras claras, uma publicação só, e nenhuma chamada de rede entre as partes.'):g?'Cada time publica o seu, sem esperar os outros.':'Cada pessoa cuida de cinco serviços, com log, deploy e alerta para cada um.',ganha:g?(a==='mod'?'d':a==='mic'?'c':''):a==='mic'?'a':a==='mod'?'b':''}}},
+ metas:[['a','3 pessoas com microsserviços.','O trabalho extra não tem quem faça.'],['b','3 pessoas com monolito modular.','Para a maioria dos produtos, é o melhor começo.'],['c','80 pessoas com microsserviços.','Eles resolvem um problema de muita gente.'],['d','80 pessoas com monolito modular.','Aqui começa a fazer sentido separar um módulo.']]},
+{t:'A nota fiscal caiu, e ninguém compra',p:'Pedidos chama Estoque, que chama Nota fiscal, e cada um espera o outro. A Nota ficou fora 10 minutos.',q:'O que mudaria isso?',ilhas:['c','pe','es','nf'],rotas:['c>pe','pe>es','es>nf'],vai:['c>pe>es>nf','mal','mal'],legs:{pe:'esperando',es:'esperando',nf:'fora do ar'},mal:['nf','es','pe'],
+ ops:[['Mais cópias da Nota fiscal','Ajuda um pouco. A próxima queda ainda derruba todo mundo.'],['Não esperar por ela','Isso. O cliente não precisa da nota no segundo da compra.'],['Juntar os três','Às vezes é mesmo a resposta. Mas a espera continuaria.']]},
+{t:'Quebre a corrente',ilhas:['c','pe','es','nf'],rotas:E=>E.cad==='sync'?['c>pe','pe>es','es>nf']:['c>pe','pe>es','pe>nf'],fita:'Compras',nota:'Se cada serviço funciona 99% do tempo, três em corrente funcionam 97%.',
+ ctl:M=>msEsc(M,'cad','A Nota fiscal',[['sync','É chamada e esperada'],['ev','Recebe um evento']]),bot:[['ok','Comprar'],['cai','Comprar com a Nota fora']],legs:E=>({pe:'confirma',es:'reserva',nf:E.cad==='sync'?'no caminho':'quando puder'}),
+ acao:{ok:E=>({v:E.cad==='sync'?[['c>pe>es>nf>es>pe>c','bom']]:[['c>pe>es>pe>c','bom'],['pe>nf','neutro','',1.2]],dur:3.6,topo:E.cad==='sync'?'Comprou em 900 ms':'Comprou em 300 ms',fita:[[E.cad==='sync'?'900 ms':'300 ms',true]],nota:E.cad==='sync'?'O cliente esperou os três, um depois do outro.':'A nota sai alguns segundos depois. O cliente nem nota.',ganha:E.cad==='sync'?'':'g'}),
+  cai:E=>E.cad==='sync'?{v:[['c>pe>es>nf','mal','mal']],dur:2.8,topo:'Ninguém compra',mal:['nf','es','pe'],fita:[['falhou',false]],nota:'A queda subiu a corrente até o cliente.',ganha:'e'}:{v:[['c>pe>es>pe>c','bom'],['pe>nf','mal','',1.2]],dur:3.4,topo:'Comprou, nota depois',mal:['nf'],fita:[['nota na fila',true]],nota:'O evento espera. Quando a Nota voltar, ela emite as atrasadas.',ganha:'f'}},
+ metas:[['e','Com a Nota no caminho, deixe ela cair.','Corrente quebra no elo mais fraco.'],['f','Mande um evento e deixe ela cair.','A falha ficou no lugar dela.'],['g','Com evento, compre normalmente.','E ainda ficou mais rápido.']]}],
+nomes:[['Monolito modular','Uma publicação só, com fronteiras claras por dentro.'],['Monolito distribuído','Vários serviços que só funcionam juntos. Evite.'],['Lei de Conway','O sistema copia o jeito como as pessoas conversam.'],['Strangler fig','Tirar um módulo por vez, enquanto o resto continua no ar.'],['Consistência eventual','Os dados ficam iguais daqui a pouco, não na hora.']],
+cod:{f:'fronteiras.js',intro:'O vigia de um monolito modular: aponta os imports que entram num módulo sem passar pela porta dele.',
+js:`function atalhos(imports) {
+  const ruins = [];
+  for (const { de, para } of imports) {
+    const [modulo, arquivo] = para.split("/");
+    if (modulo !== de && arquivo !== "index") {
+      ruins.push(de + " > " + para);
+    }
+  }
+  return ruins;
+}`,ask:[['Separar módulo e arquivo','const [modulo, arquivo] = para.split("/")',3],['Outro módulo, sem a porta','modulo !== de && arquivo !== "index"',4],['Anotar o atalho','ruins.push(de + " > " + para)',5]],
+L:{py:{n:'Python',f:'fronteiras.py',c:`def atalhos(imports):
+    ruins = []
+    for de, para in imports:
+        {0}
+        if {1}:
+            {2}
+    return ruins`,g:[
+ [['modulo, arquivo = para.split("/")',1,'Desempacota sem colchetes. Se vierem três partes, dá erro.'],['const [modulo, arquivo] = para.split("/")','const é do JavaScript.'],['{modulo, arquivo} = para.split("/")','Chaves aqui não funcionam em Python.']],
+ [['modulo !== de && arquivo !== "index"','!== e && são do JavaScript.'],['modulo != de and arquivo != "index"',1,'!= já compara valor e tipo, e o && vira and.'],['modulo is not de and arquivo is not "index"','is compara se é o mesmo objeto na memória, não o valor.']],
+ [['ruins.push(de + " > " + para)','push é do JavaScript.'],['ruins += de + " > " + para','Juntaria letra por letra na lista.'],['ruins.append(f"{de} > {para}")',1,'O f antes das aspas é o template string.']]],end:'Cada import aqui é uma tupla ("de", "para"), por isso o for já separa os dois.'},
+java:{n:'Java',f:'Fronteiras.java',c:`List<String> atalhos(List<Import> imports) {
+  List<String> ruins = new ArrayList<>();
+  for (Import i : imports) {
+    {0};
+    if ({1}) {
+      {2};
+    }
+  }
+  return ruins;
+}`,g:[
+ [['var [modulo, arquivo] = i.para().split("/")','Java não desestrutura arrays.'],['String[] p = i.para().split("/")',1,'split dá um array. Você usa p[0] e p[1].'],['String p = i.para().split("/")','split devolve vários textos, não um.']],
+ [['!p[0].equals(i.de()) && !p[1].equals("index")',1,'Texto se compara com equals.'],['p[0] != i.de() && p[1] != "index"','Em textos, != compara se é o mesmo objeto. Daria atalho em tudo.'],['p[0] !== i.de() && p[1] !== "index"','!== é do JavaScript.']],
+ [['ruins.push(i.de() + " > " + i.para())','List não tem push.'],['ruins.append(i.de() + " > " + i.para())','append é de StringBuilder.'],['ruins.add(i.de() + " > " + i.para())',1,'add põe no fim.']]],end:'Em Java, a biblioteca ArchUnit faz essa verificação dentro dos testes.'},
+go:{n:'Go',f:'fronteiras.go',c:`func atalhos(imports []Import) []string {
+	ruins := []string{}
+	for _, i := range imports {
+		{0}
+		if {1} {
+			{2}
+		}
+	}
+	return ruins
+}`,g:[
+ [['modulo, arquivo := i.Para.split("/")','string em Go não tem métodos.'],['modulo, arquivo := strings.Split(i.Para, "/")','Split devolve uma lista só, e Go não a desmonta em dois nomes.'],['modulo, arquivo, _ := strings.Cut(i.Para, "/")',1,'Cut corta em dois e ainda diz se achou a barra.']],
+ [['modulo != i.De && arquivo != "index"',1,'Em Go, != compara o conteúdo dos textos.'],['modulo !== i.De && arquivo !== "index"','!== é do JavaScript.'],['!modulo.equals(i.De) && arquivo != "index"','equals é de Java.']],
+ [['ruins.push(i.De + " > " + i.Para)','Slice em Go não tem métodos.'],['ruins = append(ruins, i.De+" > "+i.Para)',1,'append devolve a lista nova, então você guarda de volta.'],['ruins += i.De + " > " + i.Para','+= não junta item em lista.']]],end:'Go já tem isso pronto: o que está numa pasta internal só pode ser importado por quem está perto.'}}}});
+
+const missaoEscalar=(R,ctx)=>msCenas(R,ctx,{
+resumo:'Você tirou o login da memória para poder multiplicar servidores, leu dado atrasado de uma réplica, escolheu entre parar e errar e escreveu a escolha do banco em',
+ini:{ses:'mem',n:'1',alvo:'rep',op:'saldo',esc:'cp'},
+ilhas:{c:[.14,.62,'~Clientes'],a:[.5,.38,'App','#4f7cff'],rd:[.78,.66,'Redis','#7ee0c3'],p:[.72,.38,'Primário','#4f7cff'],r:[.72,.8,'Réplica','#7ee0c3'],x:[.44,.4,'São Paulo','#4f7cff'],y:[.76,.72,'Virgínia','#7ee0c3']},
+cenas:[
+{t:'A maior máquina já não basta',p:'Você aumentou o servidor quatro vezes. Este é o maior que existe, e a Black Friday é mês que vem.',q:'E agora?',topo:'CPU 100%',ilhas:['c','a'],rotas:['c>a'],vai:['c>a','mal'],legs:{a:'o maior possível'},mal:['a'],
+ ops:[['Esperar uma máquina maior','Além de cara, é uma só. Se cair, cai tudo.'],['Pôr várias iguais lado a lado','Isso. É escalar na horizontal. Mas o app precisa estar pronto.'],['Limitar os clientes','É um freio de emergência, não um plano de vendas.']]},
+{t:'Prepare o app para ter cópias',ilhas:['c','a','rd'],rotas:E=>E.ses==='mem'?['c>a']:['c>a','a>rd'],apaga:E=>({rd:E.ses==='mem'?.3:1}),fita:'O cliente',nota:'O login do cliente precisa ficar guardado em algum lugar.',
+ ctl:M=>msEsc(M,'n','Servidores',[['1','1'],['4','4']])+msEsc(M,'ses','O login fica',[['mem','Na memória do app'],['red','No Redis']]),bot:[['nav','Navegar no site'],['cai','Um servidor cai']],legs:E=>({a:E.n==='1'?'1 servidor':'4 servidores',rd:E.ses==='mem'?'':'guarda os logins'}),
+ acao:{nav(E){const m=E.ses==='mem',q=E.n==='4';if(m&&q)return {v:[['c>a','mal','mal',0,4]],dur:2.4,topo:'Faça login de novo',mal:['a'],fita:[['deslogado',false]],nota:'O login ficou na memória do servidor 1, e o clique seguinte caiu no 3.',ganha:'a'};return {v:[[m?'c>a>c':'c>a>rd>a>c','bom']],dur:2.6,topo:'Navegando',fita:[['logado',true]],nota:m?'Com um servidor só, a memória funciona. É por isso que ninguém percebe antes.':'Qualquer servidor pergunta ao Redis quem é o cliente.',ganha:!m&&q?'b':''}},
+  cai(E){const m=E.ses==='mem',q=E.n==='4';return !q?{v:[['c>a','mal','mal']],topo:'Fora do ar',mal:['a'],fita:[['site fora',false]],nota:'Era o único.'}:{v:[['c>a>c',m?'mal':'bom']],topo:m?'Um quarto deslogado':'Ninguém percebeu',mal:m?['a']:[],fita:[[m?'1/4 deslogado':'todos logados',!m]],nota:m?'Quem estava naquele servidor perdeu o login e o carrinho.':'Os outros três assumiram, e os logins estavam fora deles.',ganha:m?'':'c'}}},
+ metas:[['a','Com 4 servidores e login na memória, navegue.','Estado dentro do app impede cópias.'],['b','Passe o login para o Redis e navegue.','Agora todas as cópias são iguais.'],['c','Com o Redis, derrube um servidor.','Escalar para os lados também protege.']]},
+{t:'"Salvei, e não apareceu"',p:'Você pôs uma réplica do banco para dividir as leituras. Uma pessoa trocou o nome, e a tela mostrou o antigo.',q:'O que houve?',ilhas:['c','p','r'],rotas:['c>p','p>r','c>r'],vai:['c>r>c','neutro','mal'],legs:{p:'nome novo',r:'nome antigo'},mal:['r'],
+ ops:[['A gravação falhou','Gravou no primário. A tela é que leu de outro lugar.'],['A réplica ainda não tinha recebido','Isso. Ela copia com um pequeno atraso.'],['O navegador guardou a tela','Pode acontecer, mas aqui a resposta velha veio do banco.']]},
+{t:'Decida o que pode atrasar',ilhas:['c','x','y'],rotas:['c>x','x>y','c>y'],fita:'Respostas',nota:'A ligação entre as duas regiões caiu. As duas ainda atendem clientes.',
+ ctl:M=>msEsc(M,'op','O cliente quer',[['saldo','Sacar dinheiro'],['curt','Curtir uma foto']])+msEsc(M,'esc','Sem ligação',[['cp','Recusar'],['ap','Responder assim mesmo']]),bot:[['ped','Pedir às duas']],legs:E=>E.op==='saldo'?{x:'saldo 100',y:'saldo 100'}:{x:'40 curtidas',y:'40 curtidas'},
+ acao:{ped(E){const s=E.op==='saldo',cp=E.esc==='cp';return {v:[['c>x>c','bom'],['c>y>c',cp?'neutro':'bom',cp?'mal':'bom',.5]],dur:2.8,topo:s?(cp?'Um saque recusado':'Sacou 100 duas vezes'):cp?'"Não foi possível curtir"':'Curtiu',mal:s&&!cp?['y']:!s&&cp?['y']:[],fita:[[s?(cp?'saldo certo':'saldo -100'):cp?'cliente irritado':'acerta depois',s===cp]],
+  nota:s?(cp?'Virgínia não sabia se o saldo ainda valia, então recusou. Chato, e certo.':'Cada região achava que ainda havia 100. O banco perdeu 100.'):cp?'Recusou uma curtida para manter a contagem exata. Quem ligava?':'Por alguns minutos, cada região mostra um número. Depois se acertam.',ganha:s?(cp?'e':'d'):cp?'f':'g'}}},
+ metas:[['d','Saque, respondendo assim mesmo.','Disponível, e errado.'],['e','Saque, recusando.','Para dinheiro, melhor parar que errar.'],['f','Curtida, recusando.','Certo demais para algo que não importa tanto.'],['g','Curtida, respondendo assim mesmo.','Este é o teorema CAP: na falha de rede, você escolhe.']]}],
+nomes:[['Vertical e horizontal','Uma máquina maior, ou mais máquinas.'],['Stateless','O app não guarda nada de quem está usando. Por isso dá para copiar.'],['Réplica de leitura','Cópia do banco para consultas, com um pequeno atraso.'],['Sharding','Dividir os dados entre bancos. Deixe por último, porque é difícil de desfazer.'],['CAP','Quando a rede falha: recusar para não errar, ou responder arriscando.'],['99,9%','São quase 9 horas fora do ar por ano.']],
+cod:{f:'escolher.js',intro:'Manda a leitura para uma réplica, menos quando a pessoa acabou de salvar. Aí lê do primário.',
+js:`function escolher(op, msDesdeEscrita, replicas) {
+  if (op === "escrita") return "primario";
+  if (msDesdeEscrita < 2000) return "primario";
+  if (replicas.length === 0) return "primario";
+  const i = Math.floor(Math.random() * replicas.length);
+  return replicas[i];
+}`,ask:[['É escrita?','op === "escrita"',1],['Sem réplicas?','replicas.length === 0',3],['Sortear uma','Math.floor(Math.random() * replicas.length)',4]],
+L:{py:{n:'Python',f:'escolher.py',c:`import random
+
+def escolher(op, ms_desde_escrita, replicas):
+    if {0}:
+        return "primario"
+    if ms_desde_escrita < 2000:
+        return "primario"
+    if {1}:
+        return "primario"
+    return {2}`,g:[
+ [['op = "escrita"','Um = só grava. Em Python, isso nem roda dentro do if.'],['op === "escrita"','Python não tem ===.'],['op == "escrita"',1,'== já não mistura tipos.']],
+ [['not replicas',1,'Lista vazia conta como falso.'],['replicas.length == 0','Lista em Python não tem length.'],['replicas is None','Uma lista vazia não é None.']],
+ [['replicas[random.random()]','Dá um número com vírgula, e lista só aceita inteiro.'],['random.choice(replicas)',1,'Sorteia direto um item da lista.'],['replicas.random()','Lista não tem esse método.']]],end:'random.choice numa lista vazia dá erro. Por isso a conferência vem antes.'},
+java:{n:'Java',f:'Escolher.java',c:`String escolher(String op, long msDesdeEscrita, List<String> replicas) {
+  if ({0}) return "primario";
+  if (msDesdeEscrita < 2000) return "primario";
+  if ({1}) return "primario";
+  int i = {2};
+  return replicas.get(i);
+}`,g:[
+ [['op == "escrita"','Compara se é o mesmo objeto. Às vezes funciona, e isso é pior.'],['op.equals("escrita")',1,'Compara o texto.'],['op === "escrita"','Java não tem ===.']],
+ [['!replicas','Em Java, ! só funciona com boolean.'],['replicas.length == 0','length é de array.'],['replicas.isEmpty()',1,'Também daria replicas.size() == 0.']],
+ [['ThreadLocalRandom.current().nextInt(replicas.size())',1,'De 0 até o tamanho menos 1. Já é inteiro.'],['Math.floor(Math.random() * replicas.size())','Math.floor devolve double, e não cabe em int sem cast.'],['Math.random(replicas.size())','Math.random não recebe nada.']]],end:'"escrita".equals(op) é um truque comum: funciona mesmo se op for null.'},
+go:{n:'Go',f:'escolher.go',c:`func escolher(op string, msDesdeEscrita int, replicas []string) string {
+	if {0} {
+		return "primario"
+	}
+	if msDesdeEscrita < 2000 {
+		return "primario"
+	}
+	if {1} {
+		return "primario"
+	}
+	return {2}
+}`,g:[
+ [['op === "escrita"','Go não tem ===.'],['op.equals("escrita")','equals é de Java.'],['op == "escrita"',1,'Em Go, == compara o conteúdo do texto.']],
+ [['len(replicas) == 0',1,'Vale para vazia e para nil.'],['!replicas','Em Go, ! só funciona com bool.'],['replicas.length === 0','Slice em Go não tem propriedades.']],
+ [['replicas[rand.Float64()]','Posição precisa ser inteiro.'],['replicas[rand.IntN(len(replicas))]',1,'IntN(n) dá de 0 até n menos 1. É do math/rand/v2.'],['rand.Choice(replicas)','Go não tem choice pronto.']]],end:'rand.IntN com zero dá panic. A ordem das conferências protege você.'}}}});
 /* ---------- missão: load balancer ---------- */
 const MS_COD_BALANCEADOR={f:'rodizio.js',intro:'É o rodízio que o balanceador faz: separa as máquinas vivas e manda uma visita para cada, em ordem.',
 js:`let vez = 0;
